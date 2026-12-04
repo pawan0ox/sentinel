@@ -116,3 +116,34 @@ def test_runtime_recovers_incidents_from_storage(tmp_path):
     rt2.incidents.transition(iid, "suspicious", "analyst", "restart check")
     assert rt2.storage.incident(iid)["status"] == "suspicious"
     assert len(rt2.storage.decisions()) == n_dec  # no duplicate policy decision after recovery
+
+
+
+def test_runtime_replay_ingest_starts_and_stops_tpad_worker():
+    rt = runtime()
+    events = [
+        proc(1, 0, "systemd", uid=0, event_type=EventType.PROCESS_OBSERVED),
+        proc(100, 1, "bash", event_type=EventType.PROCESS_OBSERVED),
+    ]
+
+    assert rt.tpad.diagnostics()["worker_running"] == 0
+    assert rt.ingest(events) == 2
+
+    tpad = rt.status()["tpad"]
+    assert tpad["events_enqueued"] == 2
+    assert tpad["events_processed"] == 2
+    assert tpad["worker_running"] == 0
+    assert not any(s["name"] == "tpad" for s in rt.fabric.subscriptions())
+
+
+def test_runtime_collector_lifecycle_starts_and_stops_tpad_worker():
+    rt = runtime()
+
+    rt.start_collectors()
+    assert rt.status()["tpad"]["worker_running"] == 1
+    assert any(s["name"] == "tpad" for s in rt.fabric.subscriptions())
+
+    assert rt.stop()
+    assert rt.status()["tpad"]["worker_running"] == 0
+    assert not any(s["name"] == "tpad" for s in rt.fabric.subscriptions())
+    assert rt.status()["shutdown"]["state"] == "complete"
