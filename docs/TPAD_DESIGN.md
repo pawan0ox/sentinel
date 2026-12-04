@@ -95,9 +95,18 @@ Implemented components:
   and JSON-compatible state export/import. Fit separate normalizers for
   system-level and process-level vectors. Fit only on reviewed-benign training
   samples; reuse the fitted state unchanged for validation and inference.
+- Framework-neutral GraphSAGE model input construction. Each window is
+  converted into a deterministic numeric node-feature matrix, directed edge
+  index, and edge-feature matrix. Node features encode node kind, graph degree,
+  edge-confidence counts, safe numeric context counters, and process-attributed
+  event category/type counts. Edge features encode a fixed relationship
+  vocabulary, confidence, and event-time offset. Raw node keys are retained
+  only as evidence mappings and are not model features. Unknown relationships
+  fail closed rather than silently changing the training schema.
 
-Feature extraction and normalization are deterministic preprocessing stages,
-not an anomaly model. GraphSAGE training/inference, anomaly scoring,
+Feature extraction, normalization, and graph model-input construction are
+preprocessing stages, not an anomaly model. GraphSAGE encoder/decoder training
+and inference, anomaly scoring,
 window-quality/degradation scoring, and dashboard integration remain future
 work.
 
