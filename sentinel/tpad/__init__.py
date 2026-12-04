@@ -1,6 +1,6 @@
 """Self-supervised Temporal Provenance Anomaly Detection (TPAD)."""
 
 from .buffer import EventAggregate, TemporalBufferStats, TemporalEventBuffer
-from .worker import TpadWorker
+from .graph import ProcessTemporalSubgraph, TemporalEventRecord, TemporalGraphBuilder, TemporalGraphWindow\nfrom .worker import TpadWorker
 
-__all__ = ["EventAggregate", "TemporalBufferStats", "TemporalEventBuffer", "TpadWorker"]
+__all__ = ["EventAggregate", "TemporalBufferStats", "TemporalEventBuffer", "ProcessTemporalSubgraph", "TemporalEventRecord", "TemporalGraphBuilder", "TemporalGraphWindow", "TpadWorker"]
