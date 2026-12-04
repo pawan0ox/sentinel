@@ -80,9 +80,11 @@ class TemporalGraphBuilder:
     ) -> list[TemporalGraphWindow]:
         """Build each newly complete window represented by the supplied history.
 
-        The latest aggregate timestamp is the watermark. A window is emitted
-        only after its end boundary is strictly later than that watermark, so
-        events at the watermark are included in the half-open interval.
+        The latest aggregate timestamp is treated as the event-time watermark.
+        Only windows whose end boundary is at or before that watermark are
+        emitted. Events exactly at the end belong to the next window. This
+        assumes the caller supplies an ordered stream without arbitrarily late
+        events; production lateness handling is a separate concern.
         """
         if not aggregates:
             return []
@@ -90,7 +92,7 @@ class TemporalGraphBuilder:
         earliest = min(item.first_ts for item in ordered)
         latest = max(item.last_ts for item in ordered)
         first_end = self._ceil_boundary(earliest + self.window)
-        latest_end = self._floor_boundary(latest) + timedelta(seconds=self.stride_seconds)
+        latest_end = self._floor_boundary(latest)
 
         if self._last_emitted_end is not None:
             next_end = self._last_emitted_end + timedelta(seconds=self.stride_seconds)
