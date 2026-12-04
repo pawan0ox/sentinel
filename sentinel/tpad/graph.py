@@ -13,6 +13,7 @@ from typing import Mapping, Sequence
 
 from ..context.engine import ContextGraphSnapshot, ContextNodeSnapshot
 from ..context.graph import Edge, NodeKind
+from ..schema import SecurityEvent
 from .buffer import EventAggregate
 
 
@@ -20,7 +21,7 @@ from .buffer import EventAggregate
 class TemporalEventRecord:
     """An event aggregate assigned to one temporal window."""
 
-    event: object
+    event: SecurityEvent
     first_ts: datetime
     last_ts: datetime
     first_seq: int
