@@ -46,7 +46,7 @@ def test_extractor_builds_process_level_features():
     process_values = features.processes[process_key].as_dict()
     assert process_values["event_count"] == 4
     assert process_values["process_count"] == 1
-    assert process_values["node_kind_count__process"] == 1
+    # The process-centred subgraph includes the worker and its parent context node.\n    assert process_values["node_kind_count__process"] == 2
     assert process_values["unattributed_event_count"] == 0
 
 
