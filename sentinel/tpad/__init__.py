@@ -1,7 +1,7 @@
 """Self-supervised Temporal Provenance Anomaly Detection (TPAD)."""
 
 from .buffer import EventAggregate, TemporalBufferStats, TemporalEventBuffer
-from .graph import (
+from .features import FeatureVector, TemporalFeatureExtractor, TemporalWindowFeatures\nfrom .graph import (
     ProcessTemporalSubgraph,
     TemporalEventRecord,
     TemporalGraphBuilder,
@@ -16,6 +16,6 @@ __all__ = [
     "ProcessTemporalSubgraph",
     "TemporalEventRecord",
     "TemporalGraphBuilder",
-    "TemporalGraphWindow",
+    "TemporalGraphWindow",\n    "FeatureVector",\n    "TemporalFeatureExtractor",\n    "TemporalWindowFeatures",
     "TpadWorker",
 ]
