@@ -71,8 +71,9 @@ def test_queue_saturation_is_counted_without_blocking_submit():
             entered.set()
             assert release.wait(2)
 
+    fabric = EventFabric()
     worker = TpadWorker(BlockingBuffer(), queue_capacity=1)
-    worker._accepting = True
+    worker.start(fabric)
     assert worker.submit(make_event(1))
     assert entered.wait(1)
     assert worker.submit(make_event(2))
@@ -104,8 +105,9 @@ def test_stop_can_discard_pending_events():
             entered.set()
             assert release.wait(2)
 
+    fabric = EventFabric()
     worker = TpadWorker(BlockingBuffer(), queue_capacity=3)
-    worker._accepting = True
+    worker.start(fabric)
     assert worker.submit(make_event(1))
     assert entered.wait(1)
     assert worker.submit(make_event(2))
