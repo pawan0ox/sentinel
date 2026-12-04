@@ -1,19 +1,19 @@
-"""Deterministic numerical feature extraction for TPAD temporal graph windows.
+"""Deterministic numerical feature extraction for TPAD graph windows.
 
-Features are numeric and schema-stable. High-cardinality identifiers such as
-paths, addresses, command lines, and process names remain in graph evidence,
-not in the model feature vector.
+Identifiers such as paths, addresses, command lines, and process names remain
+in investigation evidence; they are not copied into model feature vectors.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from math import log1p
 from types import MappingProxyType
 from typing import Mapping, Sequence
 
 from ..context.graph import Confidence, NodeKind
 from ..schema import EventCategory, EventType
-from .graph import ProcessTemporalSubgraph, TemporalEventRecord, TemporalGraphWindow
+from .graph import TemporalEventRecord, TemporalGraphWindow
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,10 +38,10 @@ class FeatureVector:
 
 @dataclass(frozen=True, slots=True)
 class TemporalWindowFeatures:
-    """System-level features and per-process feature vectors for one window."""
+    """System-level features and per-process vectors for one temporal window."""
 
-    start: object
-    end: object
+    start: datetime
+    end: datetime
     system: FeatureVector
     processes: Mapping[str, FeatureVector]
 
@@ -51,12 +51,14 @@ class TemporalFeatureExtractor:
 
     def extract(self, window: TemporalGraphWindow) -> TemporalWindowFeatures:
         self._validate_window(window)
+        duration = (window.end - window.start).total_seconds()
         system = self._feature_vector(
-            window.events, len(window.process_subgraphs), len(window.nodes), window.edges
+            window.events, len(window.process_subgraphs), window.nodes,
+            window.edges, duration,
         )
         processes = {
             key: self._feature_vector(
-                subgraph.events, 1, len(subgraph.nodes), subgraph.edges
+                subgraph.events, 1, subgraph.nodes, subgraph.edges, duration
             )
             for key, subgraph in sorted(window.process_subgraphs.items())
         }
@@ -83,13 +85,10 @@ class TemporalFeatureExtractor:
     def _feature_vector(
         events: Sequence[TemporalEventRecord],
         process_count: int,
-        node_count: int,
+        nodes,
         edges,
+        window_duration: float,
     ) -> FeatureVector:
-        duration = max(
-            0.0,
-            (events[-1].last_ts - events[0].first_ts).total_seconds()
-        ) if events else 0.0
         total_events = sum(record.count for record in events)
         aggregate_count = len(events)
         coalesced = sum(record.count - 1 for record in events)
@@ -110,8 +109,14 @@ class TemporalFeatureExtractor:
         mean_interval = sum(intervals) / len(intervals) if intervals else 0.0
         min_interval = min(intervals) if intervals else 0.0
         max_interval = max(intervals) if intervals else 0.0
-        ema_values = [record.delta_t_ema for record in events if record.delta_t_ema is not None]
-        mean_repeat_interval = sum(ema_values) / len(ema_values) if ema_values else 0.0
+        repeat_intervals = [
+            record.delta_t_ema for record in events
+            if record.delta_t_ema is not None
+        ]
+        mean_repeat_interval = (
+            sum(repeat_intervals) / len(repeat_intervals)
+            if repeat_intervals else 0.0
+        )
 
         values: dict[str, float] = {
             "event_count": float(total_events),
@@ -120,13 +125,17 @@ class TemporalFeatureExtractor:
             "coalesced_event_count": float(coalesced),
             "coalesced_ratio": coalesced / total_events if total_events else 0.0,
             "process_count": float(process_count),
-            "node_count": float(node_count),
+            "node_count": float(len(nodes)),
             "edge_count": float(len(edges)),
-            "unattributed_event_count": float(sum(record.count for record in events if record.process_key is None)),
+            "unattributed_event_count": float(sum(
+                record.count for record in events if record.process_key is None
+            )),
             "unique_file_target_count": float(len(file_targets)),
             "unique_network_target_count": float(len(network_targets)),
             "unique_source_count": float(len(sources)),
-            "event_rate_per_second": total_events / duration if duration > 0 else 0.0,
+            "event_rate_per_second": (
+                total_events / window_duration if window_duration > 0 else 0.0
+            ),
             "mean_inter_aggregate_seconds": mean_interval,
             "min_inter_aggregate_seconds": min_interval,
             "max_inter_aggregate_seconds": max_interval,
@@ -148,8 +157,9 @@ class TemporalFeatureExtractor:
             values[f"category_count__{category.value}"] = float(count)
 
         for kind in NodeKind:
-            count = sum(1 for node in _nodes_for_edges_placeholder if False)  # replaced below
-            values[f"node_kind_count__{kind.value}"] = 0.0
+            values[f"node_kind_count__{kind.value}"] = float(
+                sum(1 for node in nodes if node.kind == kind.value)
+            )
 
         for confidence in Confidence:
             values[f"edge_confidence_count__{confidence.value}"] = float(
