@@ -19,8 +19,10 @@ from __future__ import annotations
 
 import threading
 from collections import deque
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from types import MappingProxyType
 from typing import Any, Iterable
 
 from ..schema import EventCategory, EventType, SecurityEvent
@@ -51,6 +53,36 @@ class Correlation:
 
 def user_key(uid: int) -> str:
     return f"user:{uid}"
+
+
+@dataclass(frozen=True, slots=True)
+class ContextNodeSnapshot:
+    key: str
+    kind: str
+    label: str
+    first_seen: datetime
+    last_seen: datetime
+    attrs: Mapping[str, Any]
+
+
+@dataclass(frozen=True, slots=True)
+class ContextGraphSnapshot:
+    """Detached, read-only graph view captured under the ContextEngine lock."""
+
+    captured_at: datetime | None
+    nodes: tuple[ContextNodeSnapshot, ...]
+    edges: tuple[Edge, ...]
+
+
+def _freeze_snapshot_value(value: Any) -> Any:
+    """Recursively freeze container values so snapshots share no mutable state."""
+    if isinstance(value, dict):
+        return MappingProxyType({key: _freeze_snapshot_value(item) for key, item in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze_snapshot_value(item) for item in value)
+    if isinstance(value, (set, frozenset)):
+        return frozenset(_freeze_snapshot_value(item) for item in value)
+    return value
 
 
 class ContextEngine:
@@ -397,6 +429,32 @@ class ContextEngine:
         with self._lock:
             return {**self.graph.stats(), "events_in_window": len(self._events), "processed": self.processed,
                     "tracked_pids": len(self._pid_key), "uncertain_lifecycles": self.uncertain_lifecycles}
+
+    def graph_snapshot(self) -> ContextGraphSnapshot:
+        """Return a consistent, detached, read-only snapshot for external consumers.
+
+        The ContextEngine lock protects the complete copy. Nested attribute
+        mappings and sequences are recursively frozen, so TPAD cannot mutate
+        the live ContextGraph or accidentally modify a snapshot after capture.
+        """
+        with self._lock:
+            nodes = tuple(
+                ContextNodeSnapshot(
+                    key=node.key,
+                    kind=node.kind.value,
+                    label=node.label,
+                    first_seen=node.first_seen,
+                    last_seen=node.last_seen,
+                    attrs=_freeze_snapshot_value(node.attrs),
+                )
+                for node in sorted(self.graph.nodes.values(), key=lambda item: item.key)
+            )
+            edges = tuple(
+                edge
+                for key in sorted(self.graph._out)
+                for edge in self.graph._out[key]
+            )
+            return ContextGraphSnapshot(self.latest, nodes, edges)
 
     def process_context(self, pid: int, depth: int = 2, key: str | None = None) -> dict[str, Any] | None:
         """Context around a process. Pass ``key`` (pid:starttime identity) to avoid resolving a reused pid."""
