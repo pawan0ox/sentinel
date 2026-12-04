@@ -143,3 +143,35 @@ def test_no_temporal_edges_in_graph():
     ctx.handle(ev(EventType.NETWORK_CONNECTION, 4, pid=300, target="1.1.1.1:53", metadata={"proto": "udp"}))
     confs = {e.confidence for n in ctx.graph.nodes for e in ctx.graph.out_edges(n)}
     assert confs == {Confidence.OBSERVED}
+
+
+def test_graph_snapshot_is_detached_and_read_only():
+    ctx = ContextEngine()
+    build_chain(ctx)
+
+    snapshot = ctx.graph_snapshot()
+    process = next(node for node in snapshot.nodes if node.key == ctx.process_key(300))
+    assert process.kind == "process"
+    assert process.attrs["pid"] == 300
+    assert any(edge.relation == "spawned" for edge in snapshot.edges)
+
+    # Snapshot containers are immutable, including nested attribute mappings.
+    import pytest
+    with pytest.raises(TypeError):
+        process.attrs["pid"] = 999
+
+    # Later live graph changes do not alter an earlier snapshot.
+    original_node_count = len(snapshot.nodes)
+    ctx.handle(proc(999, 1, "later-process", t=10))
+    assert len(snapshot.nodes) == original_node_count
+    assert all(node.key != ctx.process_key(999) for node in snapshot.nodes)
+
+
+def test_graph_snapshot_preserves_confidence_and_does_not_expose_live_nodes():
+    ctx = ContextEngine()
+    build_chain(ctx)
+    snapshot = ctx.graph_snapshot()
+
+    assert all(edge.confidence is Confidence.OBSERVED for edge in snapshot.edges)
+    assert all(not hasattr(node, "attrs") or not isinstance(node, type(ctx.graph.nodes.get(node.key)))
+               for node in snapshot.nodes)
