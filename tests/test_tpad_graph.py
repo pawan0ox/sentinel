@@ -46,14 +46,13 @@ def test_scheduler_emits_overlapping_windows_once_in_stride_order():
 
     builder = TemporalGraphBuilder()
     first = builder.build_ready_windows(buffer.snapshot(), context.graph_snapshot())
-    assert [window.end for window in first] == [at(60), at(70), at(80)]
+    assert [window.end for window in first] == [at(60), at(70)]
     assert first[0].start == at(0)
     assert first[1].start == at(10)
     assert first[0].events[-1].event.timestamp == at(50)
     assert first[1].events[-1].event.timestamp == at(60)
-    assert first[2].events[-1].event.timestamp == at(70)
 
-    # No duplicate windows are emitted without new time coverage.
+    # A window ending at 80 is incomplete until the event-time watermark reaches 80.\n    assert builder.build_ready_windows(buffer.snapshot(), context.graph_snapshot()) == []\n\n    # No duplicate windows are emitted without new time coverage.
     assert builder.build_ready_windows(buffer.snapshot(), context.graph_snapshot()) == []
 
 
