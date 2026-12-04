@@ -31,6 +31,7 @@ from .response_workflow import ResponseWorkflow
 from .schema import SecurityEvent, utcnow
 from .scoring import ThreatScorer
 from .storage import Storage
+from .tpad.worker import TpadWorker
 
 log = logging.getLogger("sentinel.runtime")
 
@@ -65,6 +66,7 @@ class SentinelRuntime:
                  storage: Storage | None = None) -> None:
         self.cfg = cfg or SentinelConfig()
         self.fabric = EventFabric(self.cfg.fabric.max_buffer, self.cfg.fabric.quarantine_after)
+        self.tpad = TpadWorker()
         self.normalizer = Normalizer()
         self.context = ContextEngine(self.cfg.context.window_seconds, exited_retention_seconds=self.cfg.context.exited_retention_seconds,
                                      max_process_nodes=self.cfg.context.max_process_nodes,
@@ -170,6 +172,8 @@ class SentinelRuntime:
             self.detection.reset_behaviour()
             self.incidents.separate_behaviour_episodes()
         self.recover()
+        if not self.tpad.diagnostics()["worker_running"]:
+            self.tpad.start(self.fabric)
         for c in self.collectors:
             try:
                 c.start()
@@ -185,10 +189,17 @@ class SentinelRuntime:
         with self._processing_lock:
             if self._stop.is_set():
                 raise RuntimeError("runtime is stopping")
-            n = self.fabric.publish_many(events)
-            self.fabric.dispatch()
-            self.storage.flush()
-            return n
+            started_here = not self.tpad.diagnostics()["worker_running"]
+            if started_here:
+                self.tpad.start(self.fabric)
+            try:
+                n = self.fabric.publish_many(events)
+                self.fabric.dispatch()
+                self.storage.flush()
+                return n
+            finally:
+                if started_here and not self.tpad.stop(drain=True):
+                    log.error("TPAD worker did not stop after replay ingestion")
 
     def _publish_observations(self, observations: list[RawObservation]) -> int:
         self.delivery["polled"] += len(observations)
@@ -295,9 +306,11 @@ class SentinelRuntime:
                 log.exception("collector %s failed to stop", collector.name)
         try:
             self.fabric.dispatch(max_events=self.fabric.max_buffer)
+            if not self.tpad.stop(drain=True):
+                failures.append("TPAD worker did not stop")
             self.storage.flush()
         except Exception:
-            failures.append("dispatch or storage flush failed")
+            failures.append("dispatch, TPAD shutdown, or storage flush failed")
             log.exception("runtime shutdown delivery failed")
         pending = self.storage.delivery_status()["pending"]
         fabric_pending = self.fabric.pending
@@ -346,6 +359,7 @@ class SentinelRuntime:
                            "unknown": self.normalizer.unknown, "discarded": self.normalizer.discarded},
             "delivery": dict(self.delivery), "shutdown": {**self.shutdown_status, "wait_timeouts": self.shutdown_wait_timeouts},
             "fabric": self.fabric.snapshot(),
+            "tpad": self.tpad.diagnostics(),
             "context": self.context.snapshot(),
             "detection": self.detection.snapshot(),
             "incidents": {**self.incidents.snapshot(), "listener_errors": self.incidents.listener_errors},

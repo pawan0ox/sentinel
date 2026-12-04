@@ -75,9 +75,38 @@ second OS telemetry collection path.
 
 ## Current implementation status
 
-The first implementation slice is `sentinel/tpad/buffer.py`: a bounded,
-single-owner temporal history with FILE_ACCESSED coalescing, causal barriers,
-sequence/timing markers, explicit low-signal shedding, and diagnostics.
-USEF subscription, bounded ingress worker, safe ContextGraph snapshots, graph
-window construction, model training/inference, and dashboard integration remain
-subsequent implementation steps.
+Implemented components:
+
+- Bounded temporal event buffer with causal-aware FILE_ACCESSED coalescing,
+  explicit low-signal shedding, sequence markers, and diagnostics.
+- USEF ingress worker and Sentinel runtime lifecycle integration.
+- Detached, read-only ContextGraph snapshots.
+- Temporal graph builder with 60-second windows and 10-second stride. Windows
+  are half-open and emitted only when the event-time watermark reaches the end
+  boundary. The current scheduler assumes no arbitrarily late events; explicit
+  lateness handling remains future work.
+- Deterministic system-level and process-level numerical feature extraction.
+  Feature vectors include event-type/category counts, coalescing statistics,
+  activity rates, inter-aggregate timing, graph node/edge counts, and edge
+  confidence counts. Raw identifiers remain in evidence and are not model
+  features.
+- Training-only feature normalization using population z-scores, safe handling
+  of constant columns, finite-value/schema validation, configurable clipping,
+  and JSON-compatible state export/import. Fit separate normalizers for
+  system-level and process-level vectors. Fit only on reviewed-benign training
+  samples; reuse the fitted state unchanged for validation and inference.
+- Framework-neutral GraphSAGE model input construction. Each window is
+  converted into a deterministic numeric node-feature matrix, directed edge
+  index, and edge-feature matrix. Node features encode node kind, graph degree,
+  edge-confidence counts, safe numeric context counters, and process-attributed
+  event category/type counts. Edge features encode a fixed relationship
+  vocabulary, confidence, and event-time offset. Raw node keys are retained
+  only as evidence mappings and are not model features. Unknown relationships
+  fail closed rather than silently changing the training schema.
+
+Feature extraction, normalization, and graph model-input construction are
+preprocessing stages, not an anomaly model. GraphSAGE encoder/decoder training
+and inference, anomaly scoring,
+window-quality/degradation scoring, and dashboard integration remain future
+work.
+

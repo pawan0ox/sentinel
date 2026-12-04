@@ -49,6 +49,7 @@ Handler = Callable[[SecurityEvent], None]
 
 # Conventional stages. Lower runs first for each event.
 STAGE_CONTEXT = 10
+STAGE_TPAD = 15
 STAGE_DETECTION = 20
 STAGE_STORAGE = 30
 STAGE_DEFAULT = 50
