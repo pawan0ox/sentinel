@@ -173,5 +173,4 @@ def test_graph_snapshot_preserves_confidence_and_does_not_expose_live_nodes():
     snapshot = ctx.graph_snapshot()
 
     assert all(edge.confidence is Confidence.OBSERVED for edge in snapshot.edges)
-    assert all(not hasattr(node, "attrs") or not isinstance(node, type(ctx.graph.nodes.get(node.key)))
-               for node in snapshot.nodes)
+    assert all(node is not ctx.graph.nodes.get(node.key) for node in snapshot.nodes)
