@@ -54,7 +54,7 @@ def test_scheduler_emits_only_complete_overlapping_windows_once():
     # The next window is not complete until the watermark reaches 80 seconds.
     assert builder.build_ready_windows(buffer.snapshot(), context.graph_snapshot()) == []
     buffer.add(ev(EventType.FILE_ACCESSED, 80, pid=100, target="/tmp/80",
-                  metadata={"starttime": 1000}), 8)
+                  metadata={"starttime": 1000}), 9)
     next_windows = builder.build_ready_windows(buffer.snapshot(), context.graph_snapshot())
     assert [window.end for window in next_windows] == [at(80)]
     assert next_windows[0].start == at(20)
