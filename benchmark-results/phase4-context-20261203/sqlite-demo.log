@@ -1,0 +1,1 @@
+{"fixture_replay": true, "incidents": [{"id": "721175592cd84c1b", "rules": ["SEN-104"]}, {"id": "c6516e1296f84412", "rules": ["SEN-103"]}, {"id": "58928c3b0ec44156", "rules": ["SEN-101"]}]}

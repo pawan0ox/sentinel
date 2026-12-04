@@ -1,0 +1,56 @@
+{
+  "started_at": "2026-11-24T09:53:15.835859+00:00",
+  "finished_at": "2026-11-24T09:54:18.759871+00:00",
+  "kind": "Phase 3C controlled enrichment experiment (harness-correlated own children; NOT the production path, which refuses to run in this PID namespace)",
+  "environment": {
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "python": "3.14.4",
+    "wsl": true,
+    "cpu_count": 16,
+    "uid": 1000
+  },
+  "poll_interval_s": 0.5,
+  "reap_immediately": true,
+  "poller_cpu_s": 0.58880523,
+  "polls": 123,
+  "enobufs": 0,
+  "self_global_tgid": 4590,
+  "self_local_pid": 415,
+  "lifetimes": [
+    [
+      "~1ms",
+      0.0,
+      200
+    ],
+    [
+      "5ms",
+      0.005,
+      200
+    ],
+    [
+      "10ms",
+      0.01,
+      200
+    ],
+    [
+      "50ms",
+      0.05,
+      100
+    ],
+    [
+      "100ms",
+      0.1,
+      50
+    ],
+    [
+      "500ms",
+      0.5,
+      20
+    ],
+    [
+      "long_2s",
+      2.0,
+      10
+    ]
+  ]
+}

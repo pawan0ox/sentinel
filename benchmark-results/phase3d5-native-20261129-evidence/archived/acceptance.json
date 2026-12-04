@@ -1,0 +1,106 @@
+{
+ "experiment": "phase3d5-native-comparison-20261129T181930Z",
+ "preconditions": {
+  "historical_inputs_unchanged": true,
+  "environment_matches_expected": true,
+  "environment": {
+   "kernel": "6.16.8+kali-amd64",
+   "python": "3.14.7",
+   "python_path": "/usr/bin/python3",
+   "cpus": 2,
+   "mem_gib": 4.79,
+   "matches_expected": true,
+   "expected": {
+    "kernel": "6.16.8+kali-amd64",
+    "python": "3.14.7",
+    "cpus": 2,
+    "mem_gib": 4.8,
+    "mem_tolerance_gib": 0.3
+   }
+  },
+  "regression_suite_rc": 0,
+  "preflight_rc": 0,
+  "sequence": [
+   "A:1",
+   "B:1",
+   "D:1",
+   "C:1",
+   "B:2",
+   "D:2",
+   "C:2",
+   "A:2",
+   "D:3",
+   "C:3",
+   "A:3",
+   "B:3"
+  ]
+ },
+ "configurations": {
+  "A": {
+   "planned": 3,
+   "valid": 3,
+   "invalid": [],
+   "source_hashes_consistent": true
+  },
+  "B": {
+   "planned": 3,
+   "valid": 3,
+   "invalid": [],
+   "source_hashes_consistent": true
+  },
+  "C": {
+   "planned": 3,
+   "valid": 3,
+   "invalid": [],
+   "source_hashes_consistent": true
+  },
+  "D": {
+   "planned": 3,
+   "valid": 3,
+   "invalid": [],
+   "source_hashes_consistent": true
+  }
+ },
+ "all_planned_runs_valid": true,
+ "historical_inputs_unchanged": true,
+ "environment_matches_expected": true,
+ "environment": {
+  "kernel": "6.16.8+kali-amd64",
+  "python": "3.14.7",
+  "python_path": "/usr/bin/python3",
+  "cpus": 2,
+  "mem_gib": 4.79,
+  "matches_expected": true,
+  "expected": {
+   "kernel": "6.16.8+kali-amd64",
+   "python": "3.14.7",
+   "cpus": 2,
+   "mem_gib": 4.8,
+   "mem_tolerance_gib": 0.3
+  }
+ },
+ "blockers": [],
+ "experiment_status": "complete",
+ "comparability": {
+  "comparable_across_layouts": [
+   "receipt_to_processing_start",
+   "procfs_child",
+   "parent_lookup_listener",
+   "handle_exec",
+   "queue_residence",
+   "poll_total"
+  ],
+  "layout_specific": [
+   "ingest_lock_wait",
+   "ingest_lock_hold",
+   "poll_lock_wait",
+   "poll_lock_hold",
+   "poll_queue_lock_wait",
+   "poll_queue_lock_hold",
+   "grace_scan"
+  ],
+  "a_vs_d": "not a clean instrumentation-overhead measurement (see caveat)"
+ },
+ "architectural_decision": "NOT DETERMINED AUTOMATICALLY: owner review against the documented decision framework (docs/PHASE3D5_CONCURRENCY_AND_NATIVE_EXPERIMENT_PLAN.md section 19)",
+ "unavailable_note": "null values are measurements not collected by that configuration"
+}

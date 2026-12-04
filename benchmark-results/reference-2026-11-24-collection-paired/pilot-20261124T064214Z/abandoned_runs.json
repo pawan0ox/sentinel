@@ -1,0 +1,307 @@
+{
+ "policy": "Phase 2F recovery policy. Every calibration and every run is appended to journal.jsonl (fsync'd, SHA-256 per record) the moment it completes. The BLOCK is the unit of completion: a block is complete only when its pre-calibration, all three runs (in planned order) and its post-calibration are journaled. On --resume: (1) the stored plan, seed, parameters, thresholds, window and calibration constants must reproduce exactly (config fingerprint) and the harness file must be unchanged (unless --allow-code-change, which is recorded), otherwise the resume is rejected; (2) a torn final journal line (crash during an append) is truncated and recorded; any other damage (bad checksum, sequence gap, duplicate identity, out-of-order run) rejects the resume; (3) completed blocks are skipped and never re-run; (4) an incomplete block is re-run IN FULL as a new attempt (fresh pre-calibration, all three approaches), because paired comparison requires all three runs under the same bracketing calibrations; the earlier partial runs are retained in the journal and in abandoned_runs.json and are excluded from analysis. Every resume is recorded in metadata.json['resumes'] and in the journal. Final outputs are derived only from the journal and written atomically; an interruption during aggregation is recovered by --resume, which re-derives them.",
+ "runs": [
+  {
+   "achieved_poll_rate_hz": 4.087775967355115,
+   "action_dt": 0.05,
+   "actions": 160,
+   "activity_cpu_s": 0.781782,
+   "approach": "usef",
+   "block_id": "r00-k16",
+   "bookkeeping_timestamp_entries": 184,
+   "collection_latency_other_pipelines_us": {
+    "n": 0
+   },
+   "collection_latency_primary_us": {
+    "max": 255013.884,
+    "mean": 111101.54965833334,
+    "min": 38.99,
+    "n": 240,
+    "p50": 104675.588,
+    "p95": 206118.1681,
+    "p99": 254458.34904
+   },
+   "collector_level_duplicates": 1,
+   "collector_level_duplicates_per_set": 1.0,
+   "collector_sets": 1,
+   "completion_margin_cycles": 5,
+   "consumer_delivered_duplicates": 16,
+   "consumers": 16,
+   "cpu_per_cycle_ms": 8.135630434782609,
+   "cpu_per_useful_event_ms": 1.5593291666666667,
+   "cycle_ms": {
+    "max": 13.440295000009428,
+    "mean": 8.078448586954694,
+    "min": 2.8532610000411296,
+    "n": 46,
+    "p50": 8.202380000000176,
+    "p95": 12.102299749983558,
+    "p99": 13.323212200003809
+   },
+   "cycles": 46,
+   "digests_equal_across_consumers": true,
+   "drain_cycles": 8,
+   "duplicate_classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 1,
+    "unclassified": 0,
+    "zombie_confirmed": 1,
+    "zombie_window_consistent": 1
+   },
+   "duplicate_classification_details": [
+    {
+     "in_zombie_window": true,
+     "pid": 2435,
+     "state": "Z",
+     "zombie_confirmed": true
+    }
+   ],
+   "events_delivered": 3952,
+   "events_normalized": 247,
+   "generator_done_cycle": 37,
+   "ground_truth": {
+    "conn": 40,
+    "exec_long": 40,
+    "exec_short": 40,
+    "exit_long": 40,
+    "exit_short": 40,
+    "file_created": 40,
+    "file_deleted": 40,
+    "file_modified": 40
+   },
+   "interval": 0.25,
+   "intra_cycle_wait_us": {
+    "max": 6291.84,
+    "mean": 2803.6059958333335,
+    "min": 37.524,
+    "n": 3840,
+    "p50": 3100.056,
+    "p95": 4956.67,
+    "p99": 6062.973
+   },
+   "lifetime": 0.6,
+   "missing_consumer0": 80,
+   "monitor_cpu_s": 0.374239,
+   "monitor_sys_s": 0.137541,
+   "monitor_user_s": 0.23669799999999996,
+   "noise_events": 96,
+   "overrun_fraction": 0.0,
+   "overruns": 0,
+   "position": 1,
+   "problems": [],
+   "processing_latency_us": {
+    "max": 642.429,
+    "mean": 198.4571598958333,
+    "min": 27.995,
+    "n": 3840,
+    "p50": 182.6695,
+    "p95": 385.29180000000025,
+    "p99": 526.6593600000002
+   },
+   "psi_window_delta_us": 54628,
+   "raw_observations": 247,
+   "recall_consumer0": {
+    "file": {
+     "expected": 120,
+     "missing": 0,
+     "observed": 120,
+     "recall": 1.0
+    },
+    "network": {
+     "expected": 40,
+     "missing": 0,
+     "observed": 40,
+     "recall": 1.0
+    },
+    "process_long": {
+     "expected": 80,
+     "missing": 0,
+     "observed": 80,
+     "recall": 1.0
+    },
+    "process_short": {
+     "expected": 80,
+     "missing": 80,
+     "observed": 0,
+     "recall": 0.0
+    }
+   },
+   "recall_min_over_consumers": {
+    "file": 1.0,
+    "network": 1.0,
+    "process_long": 1.0,
+    "process_short": 0.0
+   },
+   "repetition": 0,
+   "rss_baseline_kb": 40544,
+   "rss_peak_delta_kb": 1280,
+   "rss_peak_kb": 41824,
+   "saturated": false,
+   "sequence": 0,
+   "useful_events_consumer0": 240,
+   "valid": true,
+   "warmup": false,
+   "window_cycles_planned": 46,
+   "window_s": 11.253062880000016,
+   "attempt": 0,
+   "journal_seq": 13,
+   "completed_at": "2026-11-24T06:43:56.689647+00:00",
+   "abandoned": true
+  },
+  {
+   "achieved_poll_rate_hz": 4.072394906171138,
+   "action_dt": 0.05,
+   "actions": 160,
+   "activity_cpu_s": 0.60008,
+   "approach": "independent",
+   "block_id": "r00-k16",
+   "bookkeeping_timestamp_entries": 2944,
+   "collection_latency_other_pipelines_us": {
+    "max": 285521.449,
+    "mean": 124159.59734888888,
+    "min": 18.988,
+    "n": 3600,
+    "p50": 123647.014,
+    "p95": 240282.07085000002,
+    "p99": 260909.2218700001
+   },
+   "collection_latency_primary_us": {
+    "max": 256689.38,
+    "mean": 114873.453525,
+    "min": 210.538,
+    "n": 240,
+    "p50": 104301.734,
+    "p95": 209573.41495000006,
+    "p99": 255222.63373000003
+   },
+   "collector_level_duplicates": 1,
+   "collector_level_duplicates_per_set": 0.0625,
+   "collector_sets": 16,
+   "completion_margin_cycles": 5,
+   "consumer_delivered_duplicates": 1,
+   "consumers": 16,
+   "cpu_per_cycle_ms": 64.69802173913043,
+   "cpu_per_useful_event_ms": 12.400454166666666,
+   "cycle_ms": {
+    "max": 120.92879699991954,
+    "mean": 64.76105406520476,
+    "min": 39.12549099993612,
+    "n": 46,
+    "p50": 59.47610350000332,
+    "p95": 99.13380000000416,
+    "p99": 115.57098044999631
+   },
+   "cycles": 46,
+   "digests_equal_across_consumers": false,
+   "drain_cycles": 8,
+   "duplicate_classification": {
+    "genuine_creation": 640,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 1,
+    "unclassified": 0,
+    "zombie_confirmed": 1,
+    "zombie_window_consistent": 1
+   },
+   "duplicate_classification_details": [
+    {
+     "in_zombie_window": true,
+     "pid": 2527,
+     "state": "Z",
+     "zombie_confirmed": true
+    }
+   ],
+   "events_delivered": 4001,
+   "events_normalized": 4001,
+   "generator_done_cycle": 37,
+   "ground_truth": {
+    "conn": 40,
+    "exec_long": 40,
+    "exec_short": 40,
+    "exit_long": 40,
+    "exit_short": 40,
+    "file_created": 40,
+    "file_deleted": 40,
+    "file_modified": 40
+   },
+   "interval": 0.25,
+   "intra_cycle_wait_us": {
+    "max": 9120.34,
+    "mean": 1900.4228434895833,
+    "min": 18.53,
+    "n": 3840,
+    "p50": 1838.093,
+    "p95": 4336.436,
+    "p99": 7652.656
+   },
+   "lifetime": 0.6,
+   "missing_consumer0": 80,
+   "monitor_cpu_s": 2.976109,
+   "monitor_sys_s": 1.279836,
+   "monitor_user_s": 1.696273,
+   "noise_events": 160,
+   "overrun_fraction": 0.0,
+   "overruns": 0,
+   "position": 2,
+   "problems": [],
+   "processing_latency_us": {
+    "max": 124.044,
+    "mean": 16.357265364583334,
+    "min": 0.404,
+    "n": 3840,
+    "p50": 14.8585,
+    "p95": 37.05840000000001,
+    "p99": 71.17487000000011
+   },
+   "psi_window_delta_us": 34489,
+   "raw_observations": 4001,
+   "recall_consumer0": {
+    "file": {
+     "expected": 120,
+     "missing": 0,
+     "observed": 120,
+     "recall": 1.0
+    },
+    "network": {
+     "expected": 40,
+     "missing": 0,
+     "observed": 40,
+     "recall": 1.0
+    },
+    "process_long": {
+     "expected": 80,
+     "missing": 0,
+     "observed": 80,
+     "recall": 1.0
+    },
+    "process_short": {
+     "expected": 80,
+     "missing": 80,
+     "observed": 0,
+     "recall": 0.0
+    }
+   },
+   "recall_min_over_consumers": {
+    "file": 1.0,
+    "network": 1.0,
+    "process_long": 1.0,
+    "process_short": 0.0
+   },
+   "repetition": 0,
+   "rss_baseline_kb": 40416,
+   "rss_peak_delta_kb": 1920,
+   "rss_peak_kb": 42336,
+   "saturated": false,
+   "sequence": 0,
+   "useful_events_consumer0": 240,
+   "valid": true,
+   "warmup": false,
+   "window_cycles_planned": 46,
+   "window_s": 11.295564663999926,
+   "attempt": 0,
+   "journal_seq": 14,
+   "completed_at": "2026-11-24T06:44:10.258349+00:00",
+   "abandoned": true
+  }
+ ]
+}

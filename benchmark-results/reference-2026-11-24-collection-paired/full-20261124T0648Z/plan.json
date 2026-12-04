@@ -1,0 +1,583 @@
+{
+  "seed": 20261116,
+  "warmup_blocks_k": [
+    1,
+    16
+  ],
+  "warmup_blocks": [
+    {
+      "block_id": "warmup-0-k01",
+      "repetition": -1,
+      "consumers": 1,
+      "order": [
+        "usef",
+        "independent",
+        "single-direct"
+      ],
+      "sequence": -1
+    },
+    {
+      "block_id": "warmup-1-k16",
+      "repetition": -1,
+      "consumers": 16,
+      "order": [
+        "independent",
+        "usef",
+        "single-direct"
+      ],
+      "sequence": -2
+    }
+  ],
+  "blocks": [
+    {
+      "block_id": "r00-k01",
+      "repetition": 0,
+      "consumers": 1,
+      "order": [
+        "usef",
+        "single-direct",
+        "independent"
+      ],
+      "sequence": 0
+    },
+    {
+      "block_id": "r00-k08",
+      "repetition": 0,
+      "consumers": 8,
+      "order": [
+        "usef",
+        "single-direct",
+        "independent"
+      ],
+      "sequence": 1
+    },
+    {
+      "block_id": "r00-k02",
+      "repetition": 0,
+      "consumers": 2,
+      "order": [
+        "independent",
+        "usef",
+        "single-direct"
+      ],
+      "sequence": 2
+    },
+    {
+      "block_id": "r00-k04",
+      "repetition": 0,
+      "consumers": 4,
+      "order": [
+        "single-direct",
+        "independent",
+        "usef"
+      ],
+      "sequence": 3
+    },
+    {
+      "block_id": "r00-k16",
+      "repetition": 0,
+      "consumers": 16,
+      "order": [
+        "usef",
+        "single-direct",
+        "independent"
+      ],
+      "sequence": 4
+    },
+    {
+      "block_id": "r01-k04",
+      "repetition": 1,
+      "consumers": 4,
+      "order": [
+        "usef",
+        "independent",
+        "single-direct"
+      ],
+      "sequence": 5
+    },
+    {
+      "block_id": "r01-k01",
+      "repetition": 1,
+      "consumers": 1,
+      "order": [
+        "independent",
+        "single-direct",
+        "usef"
+      ],
+      "sequence": 6
+    },
+    {
+      "block_id": "r01-k16",
+      "repetition": 1,
+      "consumers": 16,
+      "order": [
+        "usef",
+        "independent",
+        "single-direct"
+      ],
+      "sequence": 7
+    },
+    {
+      "block_id": "r01-k08",
+      "repetition": 1,
+      "consumers": 8,
+      "order": [
+        "independent",
+        "usef",
+        "single-direct"
+      ],
+      "sequence": 8
+    },
+    {
+      "block_id": "r01-k02",
+      "repetition": 1,
+      "consumers": 2,
+      "order": [
+        "independent",
+        "single-direct",
+        "usef"
+      ],
+      "sequence": 9
+    },
+    {
+      "block_id": "r02-k16",
+      "repetition": 2,
+      "consumers": 16,
+      "order": [
+        "single-direct",
+        "independent",
+        "usef"
+      ],
+      "sequence": 10
+    },
+    {
+      "block_id": "r02-k04",
+      "repetition": 2,
+      "consumers": 4,
+      "order": [
+        "independent",
+        "single-direct",
+        "usef"
+      ],
+      "sequence": 11
+    },
+    {
+      "block_id": "r02-k02",
+      "repetition": 2,
+      "consumers": 2,
+      "order": [
+        "single-direct",
+        "independent",
+        "usef"
+      ],
+      "sequence": 12
+    },
+    {
+      "block_id": "r02-k01",
+      "repetition": 2,
+      "consumers": 1,
+      "order": [
+        "usef",
+        "independent",
+        "single-direct"
+      ],
+      "sequence": 13
+    },
+    {
+      "block_id": "r02-k08",
+      "repetition": 2,
+      "consumers": 8,
+      "order": [
+        "independent",
+        "usef",
+        "single-direct"
+      ],
+      "sequence": 14
+    },
+    {
+      "block_id": "r03-k04",
+      "repetition": 3,
+      "consumers": 4,
+      "order": [
+        "independent",
+        "single-direct",
+        "usef"
+      ],
+      "sequence": 15
+    },
+    {
+      "block_id": "r03-k01",
+      "repetition": 3,
+      "consumers": 1,
+      "order": [
+        "independent",
+        "single-direct",
+        "usef"
+      ],
+      "sequence": 16
+    },
+    {
+      "block_id": "r03-k16",
+      "repetition": 3,
+      "consumers": 16,
+      "order": [
+        "single-direct",
+        "usef",
+        "independent"
+      ],
+      "sequence": 17
+    },
+    {
+      "block_id": "r03-k02",
+      "repetition": 3,
+      "consumers": 2,
+      "order": [
+        "usef",
+        "independent",
+        "single-direct"
+      ],
+      "sequence": 18
+    },
+    {
+      "block_id": "r03-k08",
+      "repetition": 3,
+      "consumers": 8,
+      "order": [
+        "single-direct",
+        "independent",
+        "usef"
+      ],
+      "sequence": 19
+    },
+    {
+      "block_id": "r04-k04",
+      "repetition": 4,
+      "consumers": 4,
+      "order": [
+        "usef",
+        "single-direct",
+        "independent"
+      ],
+      "sequence": 20
+    },
+    {
+      "block_id": "r04-k02",
+      "repetition": 4,
+      "consumers": 2,
+      "order": [
+        "single-direct",
+        "independent",
+        "usef"
+      ],
+      "sequence": 21
+    },
+    {
+      "block_id": "r04-k08",
+      "repetition": 4,
+      "consumers": 8,
+      "order": [
+        "independent",
+        "single-direct",
+        "usef"
+      ],
+      "sequence": 22
+    },
+    {
+      "block_id": "r04-k16",
+      "repetition": 4,
+      "consumers": 16,
+      "order": [
+        "independent",
+        "usef",
+        "single-direct"
+      ],
+      "sequence": 23
+    },
+    {
+      "block_id": "r04-k01",
+      "repetition": 4,
+      "consumers": 1,
+      "order": [
+        "independent",
+        "single-direct",
+        "usef"
+      ],
+      "sequence": 24
+    },
+    {
+      "block_id": "r05-k16",
+      "repetition": 5,
+      "consumers": 16,
+      "order": [
+        "independent",
+        "single-direct",
+        "usef"
+      ],
+      "sequence": 25
+    },
+    {
+      "block_id": "r05-k04",
+      "repetition": 5,
+      "consumers": 4,
+      "order": [
+        "independent",
+        "usef",
+        "single-direct"
+      ],
+      "sequence": 26
+    },
+    {
+      "block_id": "r05-k08",
+      "repetition": 5,
+      "consumers": 8,
+      "order": [
+        "single-direct",
+        "usef",
+        "independent"
+      ],
+      "sequence": 27
+    },
+    {
+      "block_id": "r05-k01",
+      "repetition": 5,
+      "consumers": 1,
+      "order": [
+        "independent",
+        "usef",
+        "single-direct"
+      ],
+      "sequence": 28
+    },
+    {
+      "block_id": "r05-k02",
+      "repetition": 5,
+      "consumers": 2,
+      "order": [
+        "single-direct",
+        "independent",
+        "usef"
+      ],
+      "sequence": 29
+    },
+    {
+      "block_id": "r06-k01",
+      "repetition": 6,
+      "consumers": 1,
+      "order": [
+        "single-direct",
+        "independent",
+        "usef"
+      ],
+      "sequence": 30
+    },
+    {
+      "block_id": "r06-k04",
+      "repetition": 6,
+      "consumers": 4,
+      "order": [
+        "single-direct",
+        "usef",
+        "independent"
+      ],
+      "sequence": 31
+    },
+    {
+      "block_id": "r06-k08",
+      "repetition": 6,
+      "consumers": 8,
+      "order": [
+        "independent",
+        "single-direct",
+        "usef"
+      ],
+      "sequence": 32
+    },
+    {
+      "block_id": "r06-k02",
+      "repetition": 6,
+      "consumers": 2,
+      "order": [
+        "single-direct",
+        "independent",
+        "usef"
+      ],
+      "sequence": 33
+    },
+    {
+      "block_id": "r06-k16",
+      "repetition": 6,
+      "consumers": 16,
+      "order": [
+        "single-direct",
+        "independent",
+        "usef"
+      ],
+      "sequence": 34
+    },
+    {
+      "block_id": "r07-k16",
+      "repetition": 7,
+      "consumers": 16,
+      "order": [
+        "independent",
+        "usef",
+        "single-direct"
+      ],
+      "sequence": 35
+    },
+    {
+      "block_id": "r07-k01",
+      "repetition": 7,
+      "consumers": 1,
+      "order": [
+        "usef",
+        "single-direct",
+        "independent"
+      ],
+      "sequence": 36
+    },
+    {
+      "block_id": "r07-k08",
+      "repetition": 7,
+      "consumers": 8,
+      "order": [
+        "usef",
+        "independent",
+        "single-direct"
+      ],
+      "sequence": 37
+    },
+    {
+      "block_id": "r07-k04",
+      "repetition": 7,
+      "consumers": 4,
+      "order": [
+        "independent",
+        "usef",
+        "single-direct"
+      ],
+      "sequence": 38
+    },
+    {
+      "block_id": "r07-k02",
+      "repetition": 7,
+      "consumers": 2,
+      "order": [
+        "usef",
+        "single-direct",
+        "independent"
+      ],
+      "sequence": 39
+    },
+    {
+      "block_id": "r08-k01",
+      "repetition": 8,
+      "consumers": 1,
+      "order": [
+        "single-direct",
+        "usef",
+        "independent"
+      ],
+      "sequence": 40
+    },
+    {
+      "block_id": "r08-k16",
+      "repetition": 8,
+      "consumers": 16,
+      "order": [
+        "usef",
+        "single-direct",
+        "independent"
+      ],
+      "sequence": 41
+    },
+    {
+      "block_id": "r08-k02",
+      "repetition": 8,
+      "consumers": 2,
+      "order": [
+        "single-direct",
+        "usef",
+        "independent"
+      ],
+      "sequence": 42
+    },
+    {
+      "block_id": "r08-k04",
+      "repetition": 8,
+      "consumers": 4,
+      "order": [
+        "single-direct",
+        "independent",
+        "usef"
+      ],
+      "sequence": 43
+    },
+    {
+      "block_id": "r08-k08",
+      "repetition": 8,
+      "consumers": 8,
+      "order": [
+        "independent",
+        "usef",
+        "single-direct"
+      ],
+      "sequence": 44
+    },
+    {
+      "block_id": "r09-k08",
+      "repetition": 9,
+      "consumers": 8,
+      "order": [
+        "single-direct",
+        "independent",
+        "usef"
+      ],
+      "sequence": 45
+    },
+    {
+      "block_id": "r09-k02",
+      "repetition": 9,
+      "consumers": 2,
+      "order": [
+        "single-direct",
+        "usef",
+        "independent"
+      ],
+      "sequence": 46
+    },
+    {
+      "block_id": "r09-k04",
+      "repetition": 9,
+      "consumers": 4,
+      "order": [
+        "single-direct",
+        "usef",
+        "independent"
+      ],
+      "sequence": 47
+    },
+    {
+      "block_id": "r09-k16",
+      "repetition": 9,
+      "consumers": 16,
+      "order": [
+        "independent",
+        "single-direct",
+        "usef"
+      ],
+      "sequence": 48
+    },
+    {
+      "block_id": "r09-k01",
+      "repetition": 9,
+      "consumers": 1,
+      "order": [
+        "single-direct",
+        "usef",
+        "independent"
+      ],
+      "sequence": 49
+    }
+  ]
+}

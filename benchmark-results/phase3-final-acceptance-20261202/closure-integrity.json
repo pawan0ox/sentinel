@@ -1,0 +1,34 @@
+{
+  "accepted_manifest": "scripts/native_validation/phase3d8_resource_recovery_candidate_manifest.sha256",
+  "manifest_sha256": "10605d2bfe2bdf2d0dbd9d4f9c2ca9ffc97436490b14ca7895a3174cd3c159ea",
+  "native_tested_paths": 147,
+  "unchanged_candidate_paths": 140,
+  "post_acceptance_documentation_paths": [
+    "CHANGELOG.md",
+    "IMPLEMENTATION_STATUS.md",
+    "README.md",
+    "docs/IMPLEMENTATION_ROADMAP.md",
+    "docs/PHASE3D8_DEVELOPMENT_CHECKPOINT.md",
+    "docs/SENTINEL_HANDOVER_CHECKLIST.md",
+    "docs/SENTINEL_TEAM_HANDOVER.md"
+  ],
+  "original_documentation_backup": "/mnt/d/skills/Sentinel_backups/Phase3_FinalClosure_PreChange_20261202T132605881056Z",
+  "backup_inventory_sha256": "95b9671fc236b7c823182003a4af9d3f1271a054c384d544e51b24fc3b60219f",
+  "new_root_documents": [
+    "docs/PHASE3_FINAL_ACCEPTANCE_REPORT.md",
+    "docs/PHASE3_FINAL_RELEASE_REVIEW.md"
+  ],
+  "proposed_release_path_count": 118,
+  "proposed_release_category_counts": {
+    "production": 15,
+    "tests": 15,
+    "validation_and_benchmarks": 16,
+    "historical_and_candidate_manifests": 9,
+    "documentation": 23,
+    "compact_evidence": 40
+  },
+  "raw_archive_sha256": "2a2ad2898c45e1a023cec46e377c8ec3948887dd4c287bb86cdd168d749c2415",
+  "independent_aggregation_exit": 0,
+  "archive_original_vs_independent": "equal except collector evidence absolute path",
+  "new_regression_runs": 0
+}

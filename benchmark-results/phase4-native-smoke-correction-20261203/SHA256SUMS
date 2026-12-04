@@ -1,0 +1,11 @@
+016eaeba1c96a7e2db1f0de57010faad58e43b9d4e9525bd202dbc0f09c16307  ./VERIFICATION.md
+8ffaa99487cd1d6cffebce3f705f45c9e412587799062eb361b27e0aca127983  ./file-inventory.json
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./focused.exit
+320e46d50d2cb2d02a9c876cbc15ecb1382a3193d3ac27ff8e336b3f580983e9  ./focused.log
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./full-wsl.exit
+56291c38de1db9ec000ad9e516bdc27a73557bff5fce3a3de50f2eafd79e9daa  ./full-wsl.log
+4b5a8c42556b3acc798f4e0573379014c0206b081e44ac01cf9896fef95c442b  ./kali-owner.sh
+dcbe16f3aee313d4738021dbe1e8a183ad74f47c57585b3bfefae3a8e0c7434e  ./original-native-audit.json
+58c9118fe4b670f8965136a0c5f06e40d015e58b2ba9c5065c30be9213161620  ./pre-change-reproduction.json
+be7ca66782ebfcf509457d3c5b28434b05c2ef6c6e3a0f2a2291f914692b1168  ./pre-change-reproduction.py
+12b73a3881721ae13a55bac700194e22e79d98ce422d2cd4ad70fd96cf9df1f8  ./release-paths.txt

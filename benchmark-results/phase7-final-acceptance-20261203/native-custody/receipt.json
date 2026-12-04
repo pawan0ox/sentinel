@@ -1,0 +1,13 @@
+{
+  "candidate_entries": 244,
+  "candidate_sha256": "4a684ddf14a07bac81c941309878b8f9224df0123a2aabf38221ff4b9c29d37e",
+  "cn_proc_preflight_verified": true,
+  "orchestrator_and_logging_exit_zero": true,
+  "ordinary_user_verified": true,
+  "private_databases_reopened": 51,
+  "private_inventory_sha256": "a49f3be262b4aafef0d0827f48bb933ec510537b0995421f04a0dbb2e9440cd5",
+  "public_summary_sha256": "c53e8d64f4455bcc67f707f4b14a37877846c6f8f760c8c7bf2bdd1388484766",
+  "schema": "sentinel-phase7-native-custody-v1",
+  "source_log_checks": 3,
+  "verified_inventory_entries": 651
+}

@@ -1,0 +1,17 @@
+{
+  "counts": {
+    "databases_verified": 61,
+    "detections": 0,
+    "events": 3891,
+    "incidents": 0,
+    "policy_decisions": 0,
+    "recorded_host_actions": 0,
+    "response_workflows": 0
+  },
+  "distinct_short_trial_databases": 60,
+  "distinct_sustained_databases": 1,
+  "finished_with_first_segment_count_equal_to_restart_initial": true,
+  "private_campaign_sha256": "f35fe8cb9bf6e4f97d3a903639fd143ed21fee7beb80bcaa81a3eb3ddcaf9c69",
+  "schema": "sentinel-phase7-wsl-private-readback-v1",
+  "verification": "fresh read-only SQLite connection for each distinct monitored database"
+}

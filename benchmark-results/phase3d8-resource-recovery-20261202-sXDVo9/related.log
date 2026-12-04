@@ -1,0 +1,31 @@
+...................................................F.................... [ 42%]
+................F....................................................... [ 84%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+___________________ test_real_socket_recv_reports_msg_trunc ____________________
+
+    def test_real_socket_recv_reports_msg_trunc():
+        a, b = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
+        try:
+            cs = pc.ConnectorSocket()
+            cs.sock = b
+>           a.send(b"x" * (pc.RECV_BUFSIZE + 10))
+E           PermissionError: [Errno 1] Operation not permitted
+
+tests/test_phase3d6_loss_detection.py:142: PermissionError
+____________ test_connector_socket_identity_and_rcvbuf_after_close _____________
+
+    def test_connector_socket_identity_and_rcvbuf_after_close():
+        a, b = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
+        cs = pc.ConnectorSocket()
+        cs.sock = b
+>       assert cs.identity() is not None and cs.effective_rcvbuf() > 0
+E       assert (None is not None)
+E        +  where None = identity()
+E        +    where identity = <sentinel.collectors.proc_connector.ConnectorSocket object at 0x783066c93750>.identity
+
+tests/test_phase3d6_reconciliation.py:184: AssertionError
+2 failed, 169 passed in 7.23s
+real 7.86
+user 1.64
+sys 0.34

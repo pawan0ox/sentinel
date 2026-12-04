@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/mnt/d/skills/Sentinel/scripts/phase4/evaluate.py", line 156, in <module>
+    payload = worker(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4] == "phase4")
+  File "/mnt/d/skills/Sentinel/scripts/phase4/evaluate.py", line 26, in worker
+    from sentinel.config import SentinelConfig
+  File "/mnt/d/skills/Sentinel_backups/Phase4_PreChange_20261203T033929993652Z/sentinel/config.py", line 12, in <module>
+    from pydantic import BaseModel, ConfigDict, Field, model_validator
+ModuleNotFoundError: No module named 'pydantic'

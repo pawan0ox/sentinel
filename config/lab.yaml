@@ -1,0 +1,15 @@
+# LAB MODE - for controlled local simulations only (`sentinel demo` / `sentinel simulate`).
+# Differences from default: watches /tmp/sentinel-lab, treats loopback as external for SEN-005,
+# lower mass-modification threshold, separate database.
+collectors:
+  poll_interval_seconds: 0.25
+  file:
+    paths: ["/tmp/sentinel-lab", "~/.ssh"]
+detection:
+  include_loopback_as_external: true
+  mass_modification_threshold: 20
+storage:
+  path: ~/.local/share/sentinel/lab.db
+policy:
+  enforcement:
+    mode: audit

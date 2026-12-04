@@ -1,0 +1,4 @@
+plan.json: OK
+Plan agrees with the archived workload order, seed, command definitions, peak limits and all row timeouts.
+{'N6': 15, 'N3': 5, 'N10': 10, 'N8': 3, 'N4': 5, 'N9': 1} ['collector-fault-campaign', 'downstream-fault-tests']
+Native and synthetic timeout budgets plus maximum recovery = 3120s of the 3600s workload budget

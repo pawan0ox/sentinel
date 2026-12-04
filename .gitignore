@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+.env
+.env.*
+*.db
+*.db-journal
+*.sqlite*
+.pytest_cache/
+.coverage
+htmlcov/
+*.bak
+*.tmp
+var/
+node_modules/
+dashboard/dist/
+.vite/
+
+# ad-hoc benchmark runs (named reference runs under benchmark-results/ are kept visible)
+benchmark-results/run-*/

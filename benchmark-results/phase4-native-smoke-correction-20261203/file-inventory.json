@@ -1,0 +1,34 @@
+{
+  "modified_existing": [
+    "scripts/phase4/native_smoke.py"
+  ],
+  "introduced": [
+    "benchmark-results/phase4-native-smoke-correction-20261203/SHA256SUMS",
+    "benchmark-results/phase4-native-smoke-correction-20261203/VERIFICATION.md",
+    "benchmark-results/phase4-native-smoke-correction-20261203/file-inventory.json",
+    "benchmark-results/phase4-native-smoke-correction-20261203/focused.exit",
+    "benchmark-results/phase4-native-smoke-correction-20261203/focused.log",
+    "benchmark-results/phase4-native-smoke-correction-20261203/full-wsl.exit",
+    "benchmark-results/phase4-native-smoke-correction-20261203/full-wsl.log",
+    "benchmark-results/phase4-native-smoke-correction-20261203/kali-owner.sh",
+    "benchmark-results/phase4-native-smoke-correction-20261203/original-native-audit.json",
+    "benchmark-results/phase4-native-smoke-correction-20261203/pre-change-reproduction.json",
+    "benchmark-results/phase4-native-smoke-correction-20261203/pre-change-reproduction.py",
+    "benchmark-results/phase4-native-smoke-correction-20261203/release-paths.txt",
+    "docs/PHASE4_NATIVE_SMOKE_CORRECTION.md",
+    "docs/PHASE4_NATIVE_SMOKE_CORRECTIVE_RUNBOOK.md",
+    "scripts/native_validation/phase4_native_smoke_corrective_candidate_20261203.sha256",
+    "scripts/phase4/smoke_network.py",
+    "tests/test_phase4_native_smoke.py"
+  ],
+  "production_modified": [],
+  "baseline_phase3_commit_owner_reported": "47020e0db92677eac4e42250c471d92d58ce6868",
+  "previous_candidate": "scripts/native_validation/phase4_context_candidate_20261203.sha256",
+  "previous_candidate_sha256": "512d2546f114988ef69569084358c6a8fb2f6fa6c03b5d166501a9e1ad396699",
+  "backup": "/mnt/d/skills/Sentinel_backups/Phase4_NativeSmokeCorrection_PreChange_20261203T052804227470Z",
+  "backup_files": 167,
+  "backup_inventory_sha256": "4aa59b10899d2b53ccb81dddbd4cffaba6920314e481b75fba16c6181c98f610",
+  "corrective_candidate": "scripts/native_validation/phase4_native_smoke_corrective_candidate_20261203.sha256",
+  "corrective_candidate_entries": 173,
+  "corrective_candidate_sha256": "0a13d3cb49a321ff3f04815d0bb8140656c9bba02c49d68a6a1d4664c71c78b1"
+}

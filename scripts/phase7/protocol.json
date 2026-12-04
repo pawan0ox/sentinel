@@ -1,0 +1,31 @@
+{
+  "schema": "sentinel-phase7-plan-v1",
+  "order_seed": 730120,
+  "detection_seed": 731141,
+  "policy_seed": 733247,
+  "bootstrap_seed": 750413,
+  "repetitions": 5,
+  "poll_seconds": 0.25,
+  "sample_seconds": 0.25,
+  "warmup_seconds": 0.65,
+  "drain_seconds": 0.65,
+  "api_refresh_seconds": 15,
+  "wsl_levels": ["idle", "light", "moderate", "elevated"],
+  "native_levels": ["moderate", "elevated"],
+  "wsl_profiles": ["alone", "polling", "context-polling", "managed-polling"],
+  "native_profiles": ["alone", "polling", "events", "hybrid", "context-hybrid", "managed-hybrid"],
+  "levels": {
+    "idle": {"short": 0, "long": 0, "concurrency": 1, "file_bytes": 0, "cpu_items": 0, "sqlite_rows": 0, "idle_seconds": 2},
+    "light": {"short": 6, "long": 2, "concurrency": 2, "file_bytes": 32768, "cpu_items": 40000, "sqlite_rows": 32, "idle_seconds": 0},
+    "moderate": {"short": 16, "long": 8, "concurrency": 4, "file_bytes": 131072, "cpu_items": 160000, "sqlite_rows": 128, "idle_seconds": 0},
+    "elevated": {"short": 32, "long": 12, "concurrency": 4, "file_bytes": 262144, "cpu_items": 400000, "sqlite_rows": 256, "idle_seconds": 0}
+  },
+  "life_seconds": {"short": 0.004, "long": 0.4},
+  "sustained": {"wsl_seconds": 120, "native_seconds": 1200, "cadence_seconds": 5, "segments": 2},
+  "safety": {"rss_kib": 524288, "sqlite_bytes": 134217728, "descriptors": 512,
+             "min_available_kib": 524288, "min_free_bytes": 2147483648, "native_load_per_cpu": 2,
+             "trial_timeout_seconds": 30, "native_admission_timeout_seconds": 120},
+  "practical_thresholds": {"capture_gain_pp": 10, "false_positive_reduction_pp": 10,
+                           "strong_recommendation_reduction_pp": 10, "median_wall_overhead_percent": 50,
+                           "profile_sampled_rss_kib": 262144}
+}

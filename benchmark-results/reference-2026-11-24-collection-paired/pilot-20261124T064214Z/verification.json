@@ -1,0 +1,106 @@
+{
+  "directory": "benchmark-results/reference-2026-11-24-collection-paired/pilot-20261124T064214Z",
+  "all_ok": true,
+  "checks": {
+    "all planned runs present": {
+      "ok": true,
+      "detail": "12/12 measured, 6 warm-up"
+    },
+    "blocks complete and in planned order": {
+      "ok": true,
+      "detail": ""
+    },
+    "no duplicate run identities (block, position)": {
+      "ok": true,
+      "detail": "18 runs"
+    },
+    "required repetitions per (approach, k)": {
+      "ok": true,
+      "detail": "6 cells, counts [2], required 2"
+    },
+    "journal integrity and raw_runs.json == journaled completed attempts": {
+      "ok": true,
+      "detail": "37 records, 18 runs kept, 2 abandoned partial-attempt runs, 1 resume(s)"
+    },
+    "invalid runs listed": {
+      "ok": true,
+      "detail": "0 invalid: "
+    },
+    "workload equivalence (ground truth == schedule, all valid runs)": {
+      "ok": true,
+      "detail": ""
+    },
+    "shared approaches: identical content to every consumer": {
+      "ok": true,
+      "detail": ""
+    },
+    "shared approaches: delivered == normalized x k": {
+      "ok": true,
+      "detail": ""
+    },
+    "no delivery problems in valid runs": {
+      "ok": true,
+      "detail": ""
+    },
+    "identical window cycles within every block and == planned": {
+      "ok": true,
+      "detail": "planned 46"
+    },
+    "generator completion margin >= 0 for all valid runs": {
+      "ok": true,
+      "detail": "min margin 5, distribution [5]"
+    },
+    "calibration flags reproduce from thresholds": {
+      "ok": true,
+      "detail": "0 flagged of 4"
+    },
+    "aggregates recompute from raw": {
+      "ok": true,
+      "detail": "24 metric distributions compared"
+    },
+    "invalid blocks excluded from paired analysis": {
+      "ok": true,
+      "detail": "excluded []"
+    },
+    "paired ratios / differences / signs recompute (primary + sensitivity)": {
+      "ok": true,
+      "detail": ""
+    },
+    "bootstrap sample counts, statuses and intervals reproduce": {
+      "ok": true,
+      "detail": "minimum n 8, seed 20261117"
+    }
+  },
+  "recomputed_primary_medians": {
+    "k=1 independent/usef": {
+      "n": 2,
+      "median_ratio": 1.1803621109021485,
+      "median_difference_s": 0.05635949999999998
+    },
+    "k=1 independent/single-direct": {
+      "n": 2,
+      "median_ratio": 1.218330372708298,
+      "median_difference_s": 0.06599
+    },
+    "k=1 usef/single-direct": {
+      "n": 2,
+      "median_ratio": 1.0449252560369202,
+      "median_difference_s": 0.009630500000000014
+    },
+    "k=16 independent/usef": {
+      "n": 2,
+      "median_ratio": 8.651829646903963,
+      "median_difference_s": 2.62032
+    },
+    "k=16 independent/single-direct": {
+      "n": 2,
+      "median_ratio": 8.083115241241227,
+      "median_difference_s": 2.593949
+    },
+    "k=16 usef/single-direct": {
+      "n": 2,
+      "median_ratio": 0.9446496545089287,
+      "median_difference_s": -0.026370999999999978
+    }
+  }
+}

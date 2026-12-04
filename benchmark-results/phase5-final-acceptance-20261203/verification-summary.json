@@ -1,0 +1,38 @@
+{
+  "controlled_simulation": {
+    "duplicate_mock_side_effects_in_tested_cases": 0,
+    "false_real_containment_claims_in_tested_cases": 0,
+    "live_containment_attempts": 0,
+    "qualification": "Mock, fixture, read-only process-identity checks and in-process API only.",
+    "unauthorized_mock_invocations_in_tested_cases": 0,
+    "unit": "targeted automated test case"
+  },
+  "dashboard": {
+    "production_build": "pass",
+    "render_passed": 4
+  },
+  "focused": {
+    "passed": 105,
+    "phase5_tests": 41,
+    "raw_log_sha256": "67d37fceaa1b118ac12e9b9b5e5feb4c047cfd59123465a34354c109ff4700be"
+  },
+  "independent_verifier_negative_controls": {
+    "incorrect_parent_starttime_rejected": true,
+    "missing_transfer_path_rejected": true,
+    "modified_archive_rejected": true
+  },
+  "scope": "Development logs are historical WSL2 evidence. The final audit gate review used native evidence. No workloads were run during closure.",
+  "wsl2": {
+    "collected": 905,
+    "command": "bash scripts/wsl-test.sh -q -rs",
+    "exit": 0,
+    "failed": 0,
+    "passed": 904,
+    "raw_log_sha256": "1e3ebf007715c5bacde7a1eeebee21caf39dbb45ba60cc5a347d9c2146e3bba8",
+    "seconds": 173.34,
+    "skip": "CN_PROC PID namespace incompatibility",
+    "skipped": 1,
+    "warning": "Starlette TestClient httpx deprecation",
+    "warnings": 1
+  }
+}

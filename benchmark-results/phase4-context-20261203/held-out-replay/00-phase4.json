@@ -1,0 +1,16 @@
+{
+  "cpu_s": 0.019130324,
+  "wall_s": 0.019145234,
+  "event_count": 483,
+  "events_per_s": 25228.21084349243,
+  "rss_kib": 38628,
+  "event_p50_ms": 0.020345,
+  "event_p95_ms": 0.082296,
+  "logical_delay_p50_s": 9.120681,
+  "logical_delay_p95_s": 20.618961,
+  "retained_peaks": {
+    "graph_nodes": 4,
+    "context_events": 4,
+    "indexed_facts": 3
+  }
+}

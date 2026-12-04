@@ -1,0 +1,53 @@
+{
+  "acceptance": "PASS within the original managed local audit, investigation and simulation-accountability scope",
+  "archived_execution_evidence": {
+    "chromium_final_sha256": "6294012fbf837c28bfba98acf05f2740120cecb06eab7a7bbee85c44d65d767b",
+    "chromium_initial_failed_sha256": "46351b50cd0df21038348950b1faaca3326f4cd67b3fbc8acb754379a7e1726c",
+    "chromium_initial_failure": "The event-filter assertion included menu text. The corrected table-scoped check passed.",
+    "pinned_build_assets_verified_byte_for_byte": {
+      "index-DUYEGOOu.js": "bcc8c69c5aac58ec0f2d5ef246940952c6df0335f2e6d9d09bf9e19ccf95ddab",
+      "index-H0yAiAd5.css": "4793500b08a6d2d10c3ec1c46a1966ef4fc20da46bf498321a1c18b67116d31f"
+    },
+    "private_development_checksums_sha256": "7befee662e5e2da7b98e4478f31999bf0fd2381b5f92fce665ef62f71fe23bfa",
+    "private_final_candidate_checksums_sha256": "d4c97f213a0922039a848641b2f3a788015e74753940dfcc2240f0aa2802f0df",
+    "wsl_focused_sha256": "922512bca27f597dc9106db20a16dc748580aca7a1ab2e76e2f665bd7c68a7e8",
+    "wsl_full_sha256": "50041ab3803de9c37107e05c810583fbf5c94829b49d1b3cdcb79f38ab0f83a3"
+  },
+  "custody": {
+    "database_and_operator_registry": "private Kali custody",
+    "native_sqlite_result": "verified archived owner-run summary",
+    "raw_native_db_queries_in_closure": false,
+    "screenshots": "all five visually reviewed as explicitly synthetic"
+  },
+  "owner_reported_native_procedure": {
+    "first_shutdown_wrapper_heredoc_failed_corrected_without_restart": true,
+    "initial_export_confirmation_mismatch_corrected_export_only": true,
+    "initial_missing_npm_recovered_in_fresh_session": true,
+    "live_rejection_after_revocation": "not tested",
+    "temporary_credential_revocation_exit_code": 0
+  },
+  "regression_or_benchmark_rerun_during_closure": false,
+  "verified_baselines": {
+    "phase5_private_artifacts_preserved": 13,
+    "verified_manifests": {
+      "scripts/native_validation/phase3d8_resource_recovery_candidate_manifest.sha256": "10605d2bfe2bdf2d0dbd9d4f9c2ca9ffc97436490b14ca7895a3174cd3c159ea",
+      "scripts/native_validation/phase4_context_candidate_20261203.sha256": "512d2546f114988ef69569084358c6a8fb2f6fa6c03b5d166501a9e1ad396699",
+      "scripts/native_validation/phase4_native_smoke_corrective_candidate_20261203.sha256": "0a13d3cb49a321ff3f04815d0bb8140656c9bba02c49d68a6a1d4664c71c78b1",
+      "scripts/native_validation/phase5_policy_candidate_20261203.sha256": "ebf51c1062d9056ab9278e33d76812ef4d13eafa2851f1c9455012b87dc663b3"
+    },
+    "verified_native_archive_digests": {
+      "phase3-final-resource-20261202T125827Z-77F9ji/final-native-evidence.tar.gz": "2a2ad2898c45e1a023cec46e377c8ec3948887dd4c287bb86cdd168d749c2415",
+      "phase4-20261203T051844Z-V2poUs/phase4-native-smoke.tar.gz": "61f5c1bfc6f6db792ccc6ea3e324a4ea8c8619e9b148ebf65fdb28d147dcaa68",
+      "phase4-corrected-20261203T054144Z-U3s9m9/phase4-native-smoke.tar.gz": "2ccfdbe2cc6eb7e5f9493108520792a4a163134a77d27d83f0f61aac6fad360a",
+      "phase5-audit-20261203T070912Z-nP4FcS/phase5-audit-20261203T070912Z-nP4FcS.tar.gz": "7af1ee6e4a52013bcba183192dd52781189987057145dbd1050ccaaeb1e5d56d"
+    }
+  },
+  "verifier_negative_controls": [
+    "altered archive",
+    "path traversal",
+    "symlink",
+    "device",
+    "duplicate member",
+    "contradictory persisted count"
+  ]
+}

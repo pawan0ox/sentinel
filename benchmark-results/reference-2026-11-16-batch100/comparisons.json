@@ -1,0 +1,67 @@
+[
+  {
+    "events": 50000,
+    "consumers": 1,
+    "batch_size": 100,
+    "wall_ratio_independent_over_usef": 0.8740215355543496,
+    "cpu_ratio_independent_over_usef": 0.8740232966253252,
+    "throughput_ratio_usef_over_independent": 0.8740215355543496,
+    "p95_ratio_independent_over_usef": 0.775957875296315,
+    "rss_delta_kb_independent": 0,
+    "rss_delta_kb_usef": 256,
+    "duplicated_construction_s": 0.007509540000228299,
+    "fabric_distribution_overhead_s": 0.05023505999997724
+  },
+  {
+    "events": 50000,
+    "consumers": 2,
+    "batch_size": 100,
+    "wall_ratio_independent_over_usef": 1.4897319079953895,
+    "cpu_ratio_independent_over_usef": 1.4897011639038547,
+    "throughput_ratio_usef_over_independent": 1.4897319079953895,
+    "p95_ratio_independent_over_usef": 1.37989804142534,
+    "rss_delta_kb_independent": 0,
+    "rss_delta_kb_usef": 256,
+    "duplicated_construction_s": 0.2487722969999595,
+    "fabric_distribution_overhead_s": 0.0589260709998598
+  },
+  {
+    "events": 50000,
+    "consumers": 4,
+    "batch_size": 100,
+    "wall_ratio_independent_over_usef": 2.4050122235520575,
+    "cpu_ratio_independent_over_usef": 2.404968529867494,
+    "throughput_ratio_usef_over_independent": 2.4050122235520575,
+    "p95_ratio_independent_over_usef": 2.32366337948381,
+    "rss_delta_kb_independent": 0,
+    "rss_delta_kb_usef": 256,
+    "duplicated_construction_s": 0.7486317429998053,
+    "fabric_distribution_overhead_s": 0.07169778100023905
+  },
+  {
+    "events": 50000,
+    "consumers": 8,
+    "batch_size": 100,
+    "wall_ratio_independent_over_usef": 3.414706325639946,
+    "cpu_ratio_independent_over_usef": 3.4146431833177453,
+    "throughput_ratio_usef_over_independent": 3.414706325639946,
+    "p95_ratio_independent_over_usef": 3.37515456200867,
+    "rss_delta_kb_independent": 0,
+    "rss_delta_kb_usef": 256,
+    "duplicated_construction_s": 1.7297337719996904,
+    "fabric_distribution_overhead_s": 0.1009828699998252
+  },
+  {
+    "events": 50000,
+    "consumers": 16,
+    "batch_size": 100,
+    "wall_ratio_independent_over_usef": 4.500842869926642,
+    "cpu_ratio_independent_over_usef": 4.50092961626888,
+    "throughput_ratio_usef_over_independent": 4.500842869926642,
+    "p95_ratio_independent_over_usef": 4.511390994134454,
+    "rss_delta_kb_independent": 0,
+    "rss_delta_kb_usef": 256,
+    "duplicated_construction_s": 3.7340771290000703,
+    "fabric_distribution_overhead_s": 0.11675169799991636
+  }
+]

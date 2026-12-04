@@ -1,0 +1,1 @@
+{"kernel":"6.16.8+kali-amd64","python":"3.14.7","python_path":"/usr/bin/python3","cpus":2,"mem_gib":4.79,"matches_expected":true,"expected":{"kernel":"6.16.8+kali-amd64","python":"3.14.7","cpus":2,"mem_gib":4.8,"mem_tolerance_gib":0.3}}

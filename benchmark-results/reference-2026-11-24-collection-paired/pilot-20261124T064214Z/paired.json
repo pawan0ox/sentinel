@@ -1,0 +1,440 @@
+{
+ "metric": "monitor_cpu_s",
+ "bootstrap": {
+  "resamples": 10000,
+  "seed": 20261117,
+  "method": "Percentile bootstrap of the median paired ratio, 10,000 resamples, recorded seed. Computed only when n >= minimum_bootstrap_n (8): below that, resampled medians take very few distinct values (for n=2 the 'interval' is just [min, max]) and coverage is unreliable, so the interval is reported as not meaningful. Even at n=10 the interval is approximate and descriptive, not a significance test.",
+  "minimum_n": 8
+ },
+ "excluded_blocks": [],
+ "flagged_blocks": [],
+ "flagged_fraction": 0.0,
+ "extension_recommended": false,
+ "primary": {
+  "1": {
+   "blocks": [
+    "r00-k01",
+    "r01-k01"
+   ],
+   "independent/usef": {
+    "ratios": [
+     1.1118103368529555,
+     1.2489138849513413
+    ],
+    "differences": [
+     0.04230400000000001,
+     0.07041499999999995
+    ],
+    "n": 2,
+    "median_ratio": 1.1803621109021485,
+    "iqr_ratio": [
+     1.146086223877552,
+     1.2146379979267448
+    ],
+    "min_ratio": 1.1118103368529555,
+    "max_ratio": 1.2489138849513413,
+    "median_difference": 0.05635949999999998,
+    "iqr_difference": [
+     0.049331749999999994,
+     0.06338724999999996
+    ],
+    "sign_count": {
+     "above_1": 2,
+     "below_1": 0,
+     "equal_1": 0
+    },
+    "bootstrap_95_median_ratio": null,
+    "bootstrap_status": "not meaningful: n=2 < minimum 8"
+   },
+   "independent/single-direct": {
+    "ratios": [
+     1.406006945488942,
+     1.0306537999276537
+    ],
+    "differences": [
+     0.12147200000000002,
+     0.010507999999999962
+    ],
+    "n": 2,
+    "median_ratio": 1.218330372708298,
+    "iqr_ratio": [
+     1.1244920863179757,
+     1.31216865909862
+    ],
+    "min_ratio": 1.0306537999276537,
+    "max_ratio": 1.406006945488942,
+    "median_difference": 0.06599,
+    "iqr_difference": [
+     0.03824899999999998,
+     0.09373100000000001
+    ],
+    "sign_count": {
+     "above_1": 2,
+     "below_1": 0,
+     "equal_1": 0
+    },
+    "bootstrap_95_median_ratio": null,
+    "bootstrap_status": "not meaningful: n=2 < minimum 8"
+   },
+   "usef/single-direct": {
+    "ratios": [
+     1.264610427592108,
+     0.8252400844817326
+    ],
+    "differences": [
+     0.07916800000000002,
+     -0.05990699999999999
+    ],
+    "n": 2,
+    "median_ratio": 1.0449252560369202,
+    "iqr_ratio": [
+     0.9350826702593265,
+     1.1547678418145142
+    ],
+    "min_ratio": 0.8252400844817326,
+    "max_ratio": 1.264610427592108,
+    "median_difference": 0.009630500000000014,
+    "iqr_difference": [
+     -0.025138249999999987,
+     0.044399250000000015
+    ],
+    "sign_count": {
+     "above_1": 1,
+     "below_1": 1,
+     "equal_1": 0
+    },
+    "bootstrap_95_median_ratio": null,
+    "bootstrap_status": "not meaningful: n=2 < minimum 8"
+   }
+  },
+  "16": {
+   "blocks": [
+    "r00-k16",
+    "r01-k16"
+   ],
+   "independent/usef": {
+    "ratios": [
+     8.1090525366113,
+     9.194606757196627
+    ],
+    "differences": [
+     2.647596,
+     2.593044
+    ],
+    "n": 2,
+    "median_ratio": 8.651829646903963,
+    "iqr_ratio": [
+     8.380441091757632,
+     8.923218202050295
+    ],
+    "min_ratio": 8.1090525366113,
+    "max_ratio": 9.194606757196627,
+    "median_difference": 2.62032,
+    "iqr_difference": [
+     2.606682,
+     2.633958
+    ],
+    "sign_count": {
+     "above_1": 2,
+     "below_1": 0,
+     "equal_1": 0
+    },
+    "bootstrap_95_median_ratio": null,
+    "bootstrap_status": "not meaningful: n=2 < minimum 8"
+   },
+   "independent/single-direct": {
+    "ratios": [
+     9.002307197023894,
+     7.163923285458561
+    ],
+    "differences": [
+     2.6845499999999998,
+     2.503348
+    ],
+    "n": 2,
+    "median_ratio": 8.083115241241227,
+    "iqr_ratio": [
+     7.623519263349895,
+     8.542711219132562
+    ],
+    "min_ratio": 7.163923285458561,
+    "max_ratio": 9.002307197023894,
+    "median_difference": 2.593949,
+    "iqr_difference": [
+     2.5486484999999997,
+     2.6392495
+    ],
+    "sign_count": {
+     "above_1": 2,
+     "below_1": 0,
+     "equal_1": 0
+    },
+    "bootstrap_95_median_ratio": null,
+    "bootstrap_status": "not meaningful: n=2 < minimum 8"
+   },
+   "usef/single-direct": {
+    "ratios": [
+     1.1101552439547862,
+     0.7791440650630711
+    ],
+    "differences": [
+     0.03695400000000004,
+     -0.089696
+    ],
+    "n": 2,
+    "median_ratio": 0.9446496545089287,
+    "iqr_ratio": [
+     0.8618968597859998,
+     1.0274024492318574
+    ],
+    "min_ratio": 0.7791440650630711,
+    "max_ratio": 1.1101552439547862,
+    "median_difference": -0.026370999999999978,
+    "iqr_difference": [
+     -0.05803349999999999,
+     0.005291500000000032
+    ],
+    "sign_count": {
+     "above_1": 1,
+     "below_1": 1,
+     "equal_1": 0
+    },
+    "bootstrap_95_median_ratio": null,
+    "bootstrap_status": "not meaningful: n=2 < minimum 8"
+   }
+  }
+ },
+ "sensitivity_excluding_flagged": {
+  "1": {
+   "blocks": [
+    "r00-k01",
+    "r01-k01"
+   ],
+   "independent/usef": {
+    "ratios": [
+     1.1118103368529555,
+     1.2489138849513413
+    ],
+    "differences": [
+     0.04230400000000001,
+     0.07041499999999995
+    ],
+    "n": 2,
+    "median_ratio": 1.1803621109021485,
+    "iqr_ratio": [
+     1.146086223877552,
+     1.2146379979267448
+    ],
+    "min_ratio": 1.1118103368529555,
+    "max_ratio": 1.2489138849513413,
+    "median_difference": 0.05635949999999998,
+    "iqr_difference": [
+     0.049331749999999994,
+     0.06338724999999996
+    ],
+    "sign_count": {
+     "above_1": 2,
+     "below_1": 0,
+     "equal_1": 0
+    },
+    "bootstrap_95_median_ratio": null,
+    "bootstrap_status": "not meaningful: n=2 < minimum 8"
+   },
+   "independent/single-direct": {
+    "ratios": [
+     1.406006945488942,
+     1.0306537999276537
+    ],
+    "differences": [
+     0.12147200000000002,
+     0.010507999999999962
+    ],
+    "n": 2,
+    "median_ratio": 1.218330372708298,
+    "iqr_ratio": [
+     1.1244920863179757,
+     1.31216865909862
+    ],
+    "min_ratio": 1.0306537999276537,
+    "max_ratio": 1.406006945488942,
+    "median_difference": 0.06599,
+    "iqr_difference": [
+     0.03824899999999998,
+     0.09373100000000001
+    ],
+    "sign_count": {
+     "above_1": 2,
+     "below_1": 0,
+     "equal_1": 0
+    },
+    "bootstrap_95_median_ratio": null,
+    "bootstrap_status": "not meaningful: n=2 < minimum 8"
+   },
+   "usef/single-direct": {
+    "ratios": [
+     1.264610427592108,
+     0.8252400844817326
+    ],
+    "differences": [
+     0.07916800000000002,
+     -0.05990699999999999
+    ],
+    "n": 2,
+    "median_ratio": 1.0449252560369202,
+    "iqr_ratio": [
+     0.9350826702593265,
+     1.1547678418145142
+    ],
+    "min_ratio": 0.8252400844817326,
+    "max_ratio": 1.264610427592108,
+    "median_difference": 0.009630500000000014,
+    "iqr_difference": [
+     -0.025138249999999987,
+     0.044399250000000015
+    ],
+    "sign_count": {
+     "above_1": 1,
+     "below_1": 1,
+     "equal_1": 0
+    },
+    "bootstrap_95_median_ratio": null,
+    "bootstrap_status": "not meaningful: n=2 < minimum 8"
+   }
+  },
+  "16": {
+   "blocks": [
+    "r00-k16",
+    "r01-k16"
+   ],
+   "independent/usef": {
+    "ratios": [
+     8.1090525366113,
+     9.194606757196627
+    ],
+    "differences": [
+     2.647596,
+     2.593044
+    ],
+    "n": 2,
+    "median_ratio": 8.651829646903963,
+    "iqr_ratio": [
+     8.380441091757632,
+     8.923218202050295
+    ],
+    "min_ratio": 8.1090525366113,
+    "max_ratio": 9.194606757196627,
+    "median_difference": 2.62032,
+    "iqr_difference": [
+     2.606682,
+     2.633958
+    ],
+    "sign_count": {
+     "above_1": 2,
+     "below_1": 0,
+     "equal_1": 0
+    },
+    "bootstrap_95_median_ratio": null,
+    "bootstrap_status": "not meaningful: n=2 < minimum 8"
+   },
+   "independent/single-direct": {
+    "ratios": [
+     9.002307197023894,
+     7.163923285458561
+    ],
+    "differences": [
+     2.6845499999999998,
+     2.503348
+    ],
+    "n": 2,
+    "median_ratio": 8.083115241241227,
+    "iqr_ratio": [
+     7.623519263349895,
+     8.542711219132562
+    ],
+    "min_ratio": 7.163923285458561,
+    "max_ratio": 9.002307197023894,
+    "median_difference": 2.593949,
+    "iqr_difference": [
+     2.5486484999999997,
+     2.6392495
+    ],
+    "sign_count": {
+     "above_1": 2,
+     "below_1": 0,
+     "equal_1": 0
+    },
+    "bootstrap_95_median_ratio": null,
+    "bootstrap_status": "not meaningful: n=2 < minimum 8"
+   },
+   "usef/single-direct": {
+    "ratios": [
+     1.1101552439547862,
+     0.7791440650630711
+    ],
+    "differences": [
+     0.03695400000000004,
+     -0.089696
+    ],
+    "n": 2,
+    "median_ratio": 0.9446496545089287,
+    "iqr_ratio": [
+     0.8618968597859998,
+     1.0274024492318574
+    ],
+    "min_ratio": 0.7791440650630711,
+    "max_ratio": 1.1101552439547862,
+    "median_difference": -0.026370999999999978,
+    "iqr_difference": [
+     -0.05803349999999999,
+     0.005291500000000032
+    ],
+    "sign_count": {
+     "above_1": 1,
+     "below_1": 1,
+     "equal_1": 0
+    },
+    "bootstrap_95_median_ratio": null,
+    "bootstrap_status": "not meaningful: n=2 < minimum 8"
+   }
+  }
+ },
+ "order_effects": {
+  "independent@1": {
+   "n": 2,
+   "median_relative_cpu": 1.0
+  },
+  "independent@2": {
+   "n": 2,
+   "median_relative_cpu": 1.0
+  },
+  "independent@3": {
+   "n": 0,
+   "median_relative_cpu": null
+  },
+  "usef@1": {
+   "n": 1,
+   "median_relative_cpu": 1.0812836879535581
+  },
+  "usef@2": {
+   "n": 0,
+   "median_relative_cpu": null
+  },
+  "usef@3": {
+   "n": 3,
+   "median_relative_cpu": 0.9187163120464419
+  },
+  "single-direct@1": {
+   "n": 1,
+   "median_relative_cpu": 1.0952763008679869
+  },
+  "single-direct@2": {
+   "n": 2,
+   "median_relative_cpu": 1.0
+  },
+  "single-direct@3": {
+   "n": 1,
+   "median_relative_cpu": 0.9047236991320131
+  }
+ },
+ "absolute_differences_emphasis": "At low k absolute CPU differences are small; read differences alongside ratios."
+}

@@ -1,0 +1,49 @@
+{
+  "closure_backup_inventory_sha256": "f0757798046dddf75ebe34794049d0e727e56ea5733115e69442dfd9528d375d",
+  "closure_backup_name": "Phase6_FinalAcceptance_PreChange_20261203T111052193378Z",
+  "current_candidate_entries_matching": 207,
+  "development_backup_files": 240,
+  "development_backup_inventory_sha256": "17a3c35c27fbd4e2c1e39b05c2518e1cd9e85e1584f82a1f2a632ce4e23862e6",
+  "development_backup_name": "Phase6_PreChange_20261203T082729040030Z",
+  "document_changes": {
+    "CHANGELOG.md": {
+      "closure_sha256": "f3bf57a557b8765074ce0fe859c32bab14922c41d2933229784c366a27f256a5",
+      "tested_sha256": "fb4db95056d69faec0411965252384613cedd2b69169d0b5f4e8eb2ba37263c6"
+    },
+    "IMPLEMENTATION_STATUS.md": {
+      "closure_sha256": "162b40a558c8e50a48b312d6cc26d11b49b251f6860d44f57ca6f09c281a7696",
+      "tested_sha256": "5d01c5e0154aa873767c78b5e01a959403299e2db2c1eabb4e3eb9092aa891d8"
+    },
+    "README.md": {
+      "closure_sha256": "27d5be042ebe69da334b39b136f89a7497dec4d0431dcc6ad601eac2086c9892",
+      "tested_sha256": "8ea6b435817637faeb441f8827219a24e01a2a1d74cb7588852acca94452640c"
+    },
+    "TESTING.md": {
+      "closure_sha256": "3cee9a3b08c99b9cc52250f804b70b167081654b13454b921139719d57e8e77a",
+      "tested_sha256": "1b6082a646b9740672f1a3309c36daf13497c46b1ef4bb0f2ecbaffeaf60e089"
+    },
+    "docs/IMPLEMENTATION_ROADMAP.md": {
+      "closure_sha256": "5510bdf2e27f73994cfb5b84e90da93151d7bc89c7e6a0bdacbfc37f546c3cc7",
+      "tested_sha256": "be6afb9b826893c82b2b096df1d87a0e5e5721cc5b081a5ccb8d5caec986d2f1"
+    },
+    "docs/PHASE6_DEVELOPMENT_CHECKPOINT.md": {
+      "closure_sha256": "fc60e9437688dd7ec4071988aa9686cd96adc1d1581ef18e994dd4e88dd2f8b1",
+      "tested_sha256": "4a9af8124fc5a6a007d5ead9ebed75ff2c0d3af92b4e0c262b0b45653c3c4041"
+    },
+    "docs/SENTINEL_HANDOVER_CHECKLIST.md": {
+      "closure_sha256": "10d47f47c0e2fd26f288d032e42bf7ae9132626bae339cfe5a59fdad38431a7a",
+      "tested_sha256": "c01642520bc2982f0578391e120fb0be24e56e3e8d0ef2f14b11adef58733f5e"
+    },
+    "docs/SENTINEL_TEAM_HANDOVER.md": {
+      "closure_sha256": "7d8fd32ebfc0f6c586612c18562ade0151698d94090a64ec26321bece5551764",
+      "tested_sha256": "cb2a7f2c89785f1f2e8e7352454c72f0d5af14b1d9da21e45031d6480ad22ab2"
+    }
+  },
+  "manifest_path": "scripts/native_validation/phase6_local_candidate_20261203.sha256",
+  "manifest_sha256": "9045453078b5d4ca0904f3d017180d62fedbe0ee6d07a60eb078001e620ed160",
+  "new_closure_documents": [
+    "docs/PHASE6_FINAL_ACCEPTANCE_REPORT.md",
+    "docs/PHASE6_FINAL_RELEASE_REVIEW.md"
+  ],
+  "original_candidate_entries_reconstructed_and_verified": 215
+}

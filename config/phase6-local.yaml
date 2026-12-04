@@ -1,0 +1,20 @@
+# Explicit local research profile. The Phase 6 launcher supplies private storage and loopback binding.
+collectors:
+  poll_interval_seconds: 0.25
+  process_events:
+    enabled: true
+  file:
+    paths: []
+detection:
+  behaviour:
+    enabled: true
+policy:
+  evidence:
+    enabled: true
+  enforcement:
+    mode: audit
+storage:
+  store_baseline_events: true
+api:
+  host: 127.0.0.1
+  port: 8765

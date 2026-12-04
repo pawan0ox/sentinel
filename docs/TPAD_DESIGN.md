@@ -1,0 +1,83 @@
+# TPAD: Self-Supervised Temporal Provenance Anomaly Detection
+
+Status: design agreed; implementation in progress.
+
+## Goal and boundary
+
+TPAD is an optional research detection module integrated with Sentinel's existing
+USEF and Shared Security Context Engine (SSCE). It is not a replacement for the
+existing detection engine, collectors, or ContextGraph. It must not introduce a
+second OS telemetry collection path.
+
+## Agreed architecture
+
+1. Linux collectors publish normalized `SecurityEvent` objects through USEF.
+2. TPAD subscribes after the Context Engine (proposed stage 15, after stage 10
+   and before detection stage 20). The subscriber only performs bounded queue
+   admission; it must not build graphs or run inference on the USEF dispatch path.
+3. A single TPAD worker owns TPAD's queue consumer, temporal event history,
+   temporal graph construction, window scheduling, and model inference state.
+4. TPAD reads Sentinel context through a safe immutable snapshot API. It never
+   mutates the shared ContextGraph and must not iterate the live graph while the
+   Context Engine is changing it.
+5. TPAD constructs a whole-system provenance view with process-centred temporal
+   subgraphs. It uses 60-second windows with a 10-second stride.
+6. A GraphSAGE-based encoder-decoder learns benign patterns using both graph
+   reconstruction and next-window temporal prediction. The normalized losses
+   are combined as `A = alpha * Lr + beta * Lt`; weights and threshold are
+   calibrated on held-out benign validation data.
+7. Outputs include an anomaly score and evidence: time range, process identity,
+   relevant nodes/relationships, branch errors, data-quality indicators, and an
+   evidence subgraph. Anomaly score and evidence confidence remain separate.
+
+## Event history and coalescing contract
+
+- The temporal buffer is separate from the ContextGraph because ContextGraph
+  intentionally deduplicates `(src, dst, relation)` edges.
+- Repeated `FILE_ACCESSED` events may be coalesced only for the same process
+  identity, target, and 10-second stride bucket.
+- Each aggregate retains `first_ts`, `last_ts`, `count`, `delta_t_ema`,
+  `first_seq`, and `last_seq`.
+- A process lifecycle transition, network connection/listen, privilege change,
+  or another event from the same process closes its active access group.
+  Process creation closes groups for both the parent and child PID.
+- Coalescing does not cross 10-second stride buckets. This makes aggregates
+  composable into overlapping 60-second windows without assigning an entire
+  aggregate to multiple windows.
+- `FILE_ACCESSED` is not presumed low-signal: Sentinel's access events are
+  generated for watched/sensitive paths. Shedding is opt-in through an explicit
+  `tpad_low_signal` classification.
+- On temporal-buffer capacity pressure, coalesce first, then evict the oldest
+  explicitly low-signal aggregate. If no such aggregate exists, reject the
+  incoming event and account for it. Never silently discard evidence.
+- Queue overflow, temporal-buffer shedding, and coalescing are distinct metrics.
+
+## Concurrency and loss accounting
+
+- USEF's subscriber is a short, bounded admission step. It must not wait for
+  model inference or graph processing. A standard bounded thread-safe queue may
+  briefly synchronize internally; it is not described as lock-free.
+- The TPAD worker is the sole owner of mutable TPAD state.
+- ContextGraph access is read-only through an immutable snapshot produced under
+  the Context Engine's synchronization boundary.
+- Track `events_coalesced`, `events_shed`, `queue_dropped`, queue depth/high-water,
+  capacity rejection, and degraded-window counts as TPAD-specific telemetry.
+- A degraded window lowers evidence confidence/completeness, not the anomaly
+  score by itself. Missing data must not make suspicious observed activity look
+  less anomalous.
+
+## Training and calibration
+
+- Offline training on reviewed benign data, followed by controlled retraining.
+- Live suspicious events are not automatically trusted as training examples.
+- Initial threshold: 99th percentile of benign validation anomaly scores; report
+  false-positive rate on held-out benign data and recalibrate as data changes.
+
+## Current implementation status
+
+The first implementation slice is `sentinel/tpad/buffer.py`: a bounded,
+single-owner temporal history with FILE_ACCESSED coalescing, causal barriers,
+sequence/timing markers, explicit low-signal shedding, and diagnostics.
+USEF subscription, bounded ingress worker, safe ContextGraph snapshots, graph
+window construction, model training/inference, and dashboard integration remain
+subsequent implementation steps.

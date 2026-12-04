@@ -1,0 +1,5 @@
+# Pinned versions verified on Ubuntu 26.04 (WSL2), Python 3.14.4
+pydantic==2.14.2
+PyYAML==6.0.3
+fastapi==0.162.0
+uvicorn==0.54.0

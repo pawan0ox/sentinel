@@ -1,0 +1,32 @@
+{
+  "schema": "sentinel-phase7-final-evidence-gates-v1",
+  "runner_reported_pass": true,
+  "campaign_execution_complete": true,
+  "native_projection_engineering_checks_pass": true,
+  "final_acceptance": "accepted_within_declared_scope",
+  "gates": {
+    "phase1_to_6_preservation_and_frozen_source": "verified",
+    "native_environment_and_cn_proc_preflight": "passing_projection_and_verified_owner_receipt",
+    "native_matrix_and_workload_ground_truth_counts": "recomputed",
+    "native_resource_and_timeout_safeguards": "sampled_bounds_recomputed_admission_trace_private",
+    "native_sqlite_shutdown_restart_and_audit": "recomputed_from_projection_with_owner_readonly_sqlite_recheck_verified_by_receipt",
+    "targeted_native_controls_and_injected_faults": "passing_native_status_reviewed_logs_private",
+    "controlled_quality_determinism_and_wsl_regression": "verified",
+    "public_evidence_inventory": "verified",
+    "private_raw_evidence_inventory_inspection": "owner_verified_on_kali_receipt_independently_verified"
+  },
+  "custody_receipt": {
+    "path": "native-custody/receipt.json",
+    "sha256": "ff3e7a95ea4e64e36b822163ec2d1c26b52a1d41d491e3667bc28b12854e5779",
+    "verified_artifacts_on_kali": 651,
+    "read_only_databases_reopened_on_kali": 51
+  },
+  "hypotheses": {
+    "H1": "supported_historical_shared_collection_scope",
+    "H2": "supported_native_owned_lifecycles",
+    "H3": "supported_constructed_holdout_with_recall_tradeoff",
+    "H4": "supported_constructed_policy_holdout",
+    "H5": "supported_on_wsl_native_bounded_component_only_canonical_partial",
+    "H6": "supported_native_bounded_duration_and_reported_synthetic_controls"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "backup_inventory_sha256": "58025d9e5c0eae82462ac6a75bd8c9c3130ff86b7343230d520794fb6526a576",
+  "backup_name": "Phase5_FinalAcceptance_PreChange_20261203T071614686381Z",
+  "candidate_docs_changed": {
+    "CHANGELOG.md": {
+      "closure": "bc9c53febc8aace4d48d0a6a4260e1149a7aaebd2042c2b32e634c7b556852a0",
+      "native_tested": "01daf0228a8b06d0a784cfcd85be487160c56dbd8226a2b96d381ccb3a0e2222"
+    },
+    "IMPLEMENTATION_STATUS.md": {
+      "closure": "b70a698dea181ba55c84edd6ef66465f754a034eff7b779b1a335935fafdd492",
+      "native_tested": "c7547673c34a0ebc9d407e946d4b4d41f742966544a5ddd1e8deb7481332701f"
+    },
+    "README.md": {
+      "closure": "9fb29a26a3079c2831435ae003de8dd2bca7110a74e1d8cca6dad74f6a8173fb",
+      "native_tested": "93449b44dd1101380855d63f87e3f9794370752fbb4006915235710d19e5f8f4"
+    },
+    "docs/IMPLEMENTATION_ROADMAP.md": {
+      "closure": "f14d81c61aebb3bde922c61f568d18f24e24c3bfa7788c7c81ffb853c09f608c",
+      "native_tested": "1c9a242be032cc24b372296241351baeaa6a22b2335f330c43c3758fee1653a7"
+    },
+    "docs/PHASE5_DEVELOPMENT_CHECKPOINT.md": {
+      "closure": "abf54c0e372d769ea6900c8a3dcff74f9062c7c783461e87eab1d1f9cddf2ed2",
+      "native_tested": "f4f629d3c86a1d1b903d4bed5fdd7d6040a34dd4d6eec3bed2bcc7ad64aa3fde"
+    },
+    "docs/SENTINEL_HANDOVER_CHECKLIST.md": {
+      "closure": "af5e4b0050ab9e7ebcef9aad8d420825d980b6e93d67f962ac85d60226b11044",
+      "native_tested": "147a5d67fbeefadb0465306bf4f77aa20555dc81453edf72e1f0f3d81a86673e"
+    },
+    "docs/SENTINEL_TEAM_HANDOVER.md": {
+      "closure": "65ee6be1b9838f1418ec55004328339af5ed3d8479533918cac01d634f38f88e",
+      "native_tested": "a1c07ece8dc8f8f3e32a4d82ee161698aa1dda9b6989e0580445297c8f3ff3b4"
+    }
+  },
+  "current_candidate_nonclosure_entries_verified": 187,
+  "historical_candidate_manifest_sha256": "ebf51c1062d9056ab9278e33d76812ef4d13eafa2851f1c9455012b87dc663b3",
+  "new_phase5_closure_documents": [
+    "docs/PHASE5_FINAL_ACCEPTANCE_REPORT.md",
+    "docs/PHASE5_FINAL_RELEASE_REVIEW.md"
+  ]
+}

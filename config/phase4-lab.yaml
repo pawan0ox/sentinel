@@ -1,0 +1,19 @@
+# Contextual detection pilot. Audit policy is required while the profile is active.
+collectors:
+  poll_interval_seconds: 0.1
+  process_events:
+    enabled: true
+  file:
+    paths: [/tmp/sentinel-lab]
+detection:
+  behaviour:
+    enabled: true
+    window_seconds: 60
+    max_facts: 4096
+    max_graph_nodes: 4096
+storage:
+  path: ~/.local/share/sentinel/phase4-lab.db
+  store_baseline_events: true
+policy:
+  enforcement:
+    mode: audit

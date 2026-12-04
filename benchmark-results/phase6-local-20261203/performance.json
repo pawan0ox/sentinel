@@ -1,0 +1,212 @@
+{
+  "aggregation_note": "ASGI request latency includes serialization. Peak RSS covers the whole worker, not the live runtime.",
+  "build": {
+    "baseline": [
+      {
+        "bytes": 5147,
+        "file": "index-CfKhx5wz.css",
+        "gzip_bytes": 1703,
+        "sha256": "df25534e9649eb8a7a7a45a1868dec036b4ebb07d2a9bda48327f57ca3824120"
+      },
+      {
+        "bytes": 164301,
+        "file": "index-j6JA7lKe.js",
+        "gzip_bytes": 51558,
+        "sha256": "bbbe5228d3430863a2dda748ec8060a3e3d5bc4ef33daa46389e628f8c8e1cdd"
+      }
+    ],
+    "candidate": [
+      {
+        "bytes": 176668,
+        "file": "index-DUYEGOOu.js",
+        "gzip_bytes": 56038,
+        "sha256": "bcc8c69c5aac58ec0f2d5ef246940952c6df0335f2e6d9d09bf9e19ccf95ddab"
+      },
+      {
+        "bytes": 9207,
+        "file": "index-H0yAiAd5.css",
+        "gzip_bytes": 2910,
+        "sha256": "4793500b08a6d2d10c3ec1c46a1966ef4fc20da46bf498321a1c18b67116d31f"
+      }
+    ]
+  },
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "python": "3.14.4",
+  "repetitions": {
+    "baseline": [
+      {
+        "peak_process_rss_kib": 66648,
+        "queries": [
+          {
+            "bytes": 16551,
+            "cpu_ms_per_60_requests": 138.457044,
+            "median_ms": 2.1331404999999997,
+            "p95_ms": 2.721019,
+            "path": "/api/events?limit=50",
+            "requests": 60
+          }
+        ]
+      },
+      {
+        "peak_process_rss_kib": 65440,
+        "queries": [
+          {
+            "bytes": 16551,
+            "cpu_ms_per_60_requests": 147.499739,
+            "median_ms": 2.296773,
+            "p95_ms": 2.820248,
+            "path": "/api/events?limit=50",
+            "requests": 60
+          }
+        ]
+      },
+      {
+        "peak_process_rss_kib": 65656,
+        "queries": [
+          {
+            "bytes": 16551,
+            "cpu_ms_per_60_requests": 145.364533,
+            "median_ms": 2.2107645,
+            "p95_ms": 3.025002,
+            "path": "/api/events?limit=50",
+            "requests": 60
+          }
+        ]
+      },
+      {
+        "peak_process_rss_kib": 65464,
+        "queries": [
+          {
+            "bytes": 16551,
+            "cpu_ms_per_60_requests": 136.888712,
+            "median_ms": 2.0213215,
+            "p95_ms": 2.668494,
+            "path": "/api/events?limit=50",
+            "requests": 60
+          }
+        ]
+      },
+      {
+        "peak_process_rss_kib": 65780,
+        "queries": [
+          {
+            "bytes": 16551,
+            "cpu_ms_per_60_requests": 147.524293,
+            "median_ms": 2.2478065000000003,
+            "p95_ms": 2.75138,
+            "path": "/api/events?limit=50",
+            "requests": 60
+          }
+        ]
+      }
+    ],
+    "candidate": [
+      {
+        "peak_process_rss_kib": 67896,
+        "queries": [
+          {
+            "bytes": 14400,
+            "cpu_ms_per_60_requests": 183.138534,
+            "median_ms": 2.908448,
+            "p95_ms": 3.186862,
+            "path": "/api/event-page?limit=50",
+            "requests": 60
+          },
+          {
+            "bytes": 3748,
+            "cpu_ms_per_60_requests": 180.979824,
+            "median_ms": 2.8283175,
+            "p95_ms": 3.149103,
+            "path": "/api/event-page?limit=50&pid=51&starttime=22",
+            "requests": 60
+          }
+        ]
+      },
+      {
+        "peak_process_rss_kib": 68056,
+        "queries": [
+          {
+            "bytes": 14400,
+            "cpu_ms_per_60_requests": 174.532852,
+            "median_ms": 2.763436,
+            "p95_ms": 3.151987,
+            "path": "/api/event-page?limit=50",
+            "requests": 60
+          },
+          {
+            "bytes": 3748,
+            "cpu_ms_per_60_requests": 175.267693,
+            "median_ms": 2.775586,
+            "p95_ms": 3.290061,
+            "path": "/api/event-page?limit=50&pid=51&starttime=22",
+            "requests": 60
+          }
+        ]
+      },
+      {
+        "peak_process_rss_kib": 68276,
+        "queries": [
+          {
+            "bytes": 14400,
+            "cpu_ms_per_60_requests": 194.008053,
+            "median_ms": 3.0373965,
+            "p95_ms": 3.587468,
+            "path": "/api/event-page?limit=50",
+            "requests": 60
+          },
+          {
+            "bytes": 3748,
+            "cpu_ms_per_60_requests": 170.493186,
+            "median_ms": 2.7086639999999997,
+            "p95_ms": 3.004221,
+            "path": "/api/event-page?limit=50&pid=51&starttime=22",
+            "requests": 60
+          }
+        ]
+      },
+      {
+        "peak_process_rss_kib": 68192,
+        "queries": [
+          {
+            "bytes": 14400,
+            "cpu_ms_per_60_requests": 171.621847,
+            "median_ms": 2.7078125,
+            "p95_ms": 2.953711,
+            "path": "/api/event-page?limit=50",
+            "requests": 60
+          },
+          {
+            "bytes": 3748,
+            "cpu_ms_per_60_requests": 167.175688,
+            "median_ms": 2.667686,
+            "p95_ms": 3.036337,
+            "path": "/api/event-page?limit=50&pid=51&starttime=22",
+            "requests": 60
+          }
+        ]
+      },
+      {
+        "peak_process_rss_kib": 68160,
+        "queries": [
+          {
+            "bytes": 14400,
+            "cpu_ms_per_60_requests": 190.095981,
+            "median_ms": 3.052153,
+            "p95_ms": 3.485931,
+            "path": "/api/event-page?limit=50",
+            "requests": 60
+          },
+          {
+            "bytes": 3748,
+            "cpu_ms_per_60_requests": 182.281575,
+            "median_ms": 2.8854379999999997,
+            "p95_ms": 3.182992,
+            "path": "/api/event-page?limit=50&pid=51&starttime=22",
+            "requests": 60
+          }
+        ]
+      }
+    ]
+  },
+  "synthetic_rows": 12000
+}

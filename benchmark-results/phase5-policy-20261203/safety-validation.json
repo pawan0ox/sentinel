@@ -1,0 +1,215 @@
+{
+  "duplicate_mock_side_effects_in_tested_cases": 0,
+  "false_real_containment_claims_in_tested_cases": 0,
+  "live_containment_attempts": 0,
+  "qualification": "Mock, fixture, read-only process-identity checks and in-process API only.",
+  "tests": [
+    {
+      "elapsed_s": 0.011,
+      "name": "test_default_and_opt_in_configuration",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.006,
+      "name": "test_authored_fixture_splits_are_deterministic_and_disjoint",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_score_boundaries_and_determinism[24.99-observe]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_score_boundaries_and_determinism[25-review]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_score_boundaries_and_determinism[49.99-review]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_score_boundaries_and_determinism[50-simulate_containment]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_proof_requires_current_independent_observations[missing-incomplete_evidence]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_proof_requires_current_independent_observations[pid_reuse-contradictory_or_unverified_identity]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_proof_requires_current_independent_observations[conditional-contradictory_or_unverified_identity]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_proof_requires_current_independent_observations[wrong_stage-stage_provenance_mismatch]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_proof_requires_current_independent_observations[duplicate-independent_corroboration_required]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_proof_requires_current_independent_observations[new_epoch-continuity_changed]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_proof_requires_current_independent_observations[degraded-supporting_collector_unhealthy]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_proof_requires_current_independent_observations[stale-evidence_expired_or_future]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_proof_requires_current_independent_observations[oversized-evidence_limit]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_proof_requires_current_independent_observations[confidence-insufficient_evidence_quality]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.016,
+      "name": "test_unconfirmed_incident_then_single_durable_simulation",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.006,
+      "name": "test_current_target_failure_prevents_mock_execution[target_identity_changed]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.006,
+      "name": "test_current_target_failure_prevents_mock_execution[protected_target]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.007,
+      "name": "test_current_target_failure_prevents_mock_execution[process_gone_or_uninspectable]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.006,
+      "name": "test_revalidation_after_durable_reservation",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.006,
+      "name": "test_expiry_at_boundary",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.007,
+      "name": "test_offer_invalidated_by_new_state[restart]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.006,
+      "name": "test_offer_invalidated_by_new_state[degradation]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.007,
+      "name": "test_offer_invalidated_by_new_state[newer_decision]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.007,
+      "name": "test_offer_invalidated_by_new_state[incident_save]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.007,
+      "name": "test_offer_invalidated_by_new_state[event_save]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.015,
+      "name": "test_persistence_failure_in_authorization",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.011,
+      "name": "test_failed_simulator_is_final_and_not_containment",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.007,
+      "name": "test_completion_write_failure_and_restart_do_not_replay",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.008,
+      "name": "test_fresh_runtime_reopens_reservation_after_stop",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.108,
+      "name": "test_native_smoke_rejects_audit_log_without_evidence",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.008,
+      "name": "test_concurrent_simulation_requests",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.002,
+      "name": "test_storage_reservation_bounds_across_connections",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_read_only_target_safety[right-None]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_read_only_target_safety[changed-target_identity_changed]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_read_only_target_safety[gone-process_gone_or_uninspectable]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_read_only_target_safety[zombie-process_gone_or_uninspectable]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_read_only_target_safety[protected-protected_target]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.001,
+      "name": "test_read_only_target_safety[different_euid-protected_or_other_user]",
+      "verdict": "pass"
+    },
+    {
+      "elapsed_s": 0.223,
+      "name": "test_api_scope_and_readback",
+      "verdict": "pass"
+    }
+  ],
+  "unauthorized_mock_invocations_in_tested_cases": 0,
+  "unit": "targeted automated test case"
+}

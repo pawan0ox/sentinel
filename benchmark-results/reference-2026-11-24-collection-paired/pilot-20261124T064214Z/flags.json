@@ -1,0 +1,62 @@
+{
+  "medians": {
+    "calibration_cpu_s": 0.420014,
+    "calibration_wall_s": 0.4200356074999263,
+    "calibration_psi_rate_diagnostic": 0.00015090798552923118
+  },
+  "psi_policy": "CPU pressure-stall (PSI) is recorded as DIAGNOSTIC ONLY and is not a flagging signal. Phase 2C showed 40 ms calibration-window PSI rates varying ~165x (0.0011-0.18) in a quiet period; whole-run PSI was steadier (~2.2x range) but still varied with no relation to benchmark CPU, and no slow period has ever been observed with PSI recorded, so there is no evidence it tracks the slowdowns of interest. It may be re-evaluated against data from a real slow period.",
+  "blocks": {
+    "r00-k16": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.00020267189639776355,
+          0.00016252797011938544
+        ],
+        "block_psi_rate": 0.00479110442502039
+      }
+    },
+    "r00-k01": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.00010388462267898427,
+          0.0001359928440661051
+        ],
+        "block_psi_rate": 0.006084379885114358
+      }
+    },
+    "r01-k16": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.009948735607575483,
+          0.005644623699998249
+        ],
+        "block_psi_rate": 0.004812990842054393
+      }
+    },
+    "r01-k01": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.0001392880009390769,
+          0.00010823944409431607
+        ],
+        "block_psi_rate": 0.004618702006722254
+      }
+    }
+  },
+  "warmup_blocks_not_flagged": [
+    "warmup-0-k01",
+    "warmup-1-k16"
+  ]
+}

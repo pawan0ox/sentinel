@@ -1,0 +1,110 @@
+{
+  "development_scenarios": 72,
+  "held_out_scenarios": 210,
+  "ambiguous_held_out": 30,
+  "held_out_sha256": "c59ff96745dd4de0013214e59c33ea032b3c52bc7305d910fd2e73091731fab7",
+  "environment": {
+    "system": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.14.4",
+    "cpu_count": 16
+  },
+  "independent_replays_per_profile": 5,
+  "approaches": {
+    "phase3": {
+      "classification": {
+        "tp": 92,
+        "tn": 4,
+        "fp": 74,
+        "fn": 10,
+        "precision": 0.5542168674698795,
+        "recall": 0.9019607843137255,
+        "f1": 0.6865671641791045,
+        "ambiguous_emitted": 27,
+        "ambiguous_withheld": 3
+      },
+      "measurements": {
+        "cpu_s": 0.026613863,
+        "rss_kib": 39216,
+        "events_per_s": 18145.660741363325,
+        "event_p95_ms": 0.101705,
+        "logical_delay_p50_s": 2.763229,
+        "logical_delay_p95_s": 16.60865
+      },
+      "config_sha256": "6de1f63b41183dc26fb781dd2f37b66ac8b4837c5ec992a71a92b889b9b460fd"
+    },
+    "phase4": {
+      "classification": {
+        "tp": 78,
+        "tn": 78,
+        "fp": 0,
+        "fn": 24,
+        "precision": 1.0,
+        "recall": 0.7647058823529411,
+        "f1": 0.8666666666666667,
+        "ambiguous_emitted": 0,
+        "ambiguous_withheld": 30
+      },
+      "measurements": {
+        "cpu_s": 0.02019793,
+        "rss_kib": 39288,
+        "events_per_s": 23906.650617368217,
+        "event_p95_ms": 0.084214,
+        "logical_delay_p50_s": 9.120681,
+        "logical_delay_p95_s": 20.618961
+      },
+      "config_sha256": "3ad4ec8a4fc8e3d17841b6a4601fc13ff3804f7f4f66e1cf78191eb36d43ee51"
+    }
+  },
+  "hypothesis": "partially supported within the controlled experimental scope",
+  "corrective_wsl": {
+    "collected": 864,
+    "passed": 863,
+    "failed": 0,
+    "skipped": 1,
+    "warnings": 1,
+    "duration_s": 169.72,
+    "expected_skip": "CN_PROC PID namespace mismatch",
+    "warning": "Starlette TestClient httpx deprecation"
+  },
+  "reproduction": {
+    "focused_passed": 100,
+    "corrected_asynchronous_runs_passed": 10,
+    "owned_endpoints_per_run": 2,
+    "pre_change": {
+      "before_baseline": {
+        "visible": 2,
+        "hits": [
+          0,
+          0,
+          0
+        ],
+        "polls": 4,
+        "errors": 0
+      },
+      "after_baseline": {
+        "visible": 2,
+        "hits": [
+          2,
+          0,
+          0
+        ],
+        "polls": 4,
+        "errors": 0
+      },
+      "async_before_poll_completion": {
+        "pre_socket_poll_attempts": 1,
+        "pre_socket_completed_loops": 0,
+        "completed_loops": 4,
+        "hits": 0
+      }
+    }
+  },
+  "original_native": {
+    "session": "phase4-20261203T051844Z-V2poUs",
+    "native_exit": 2,
+    "status": "failed",
+    "native_archive_sha256": "61f5c1bfc6f6db792ccc6ea3e324a4ea8c8619e9b148ebf65fdb28d147dcaa68",
+    "original_candidate_sha256": "512d2546f114988ef69569084358c6a8fb2f6fa6c03b5d166501a9e1ad396699",
+    "corrected_candidate_sha256": "0a13d3cb49a321ff3f04815d0bb8140656c9bba02c49d68a6a1d4664c71c78b1"
+  }
+}

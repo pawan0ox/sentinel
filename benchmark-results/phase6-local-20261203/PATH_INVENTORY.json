@@ -1,0 +1,126 @@
+{
+  "backup_entries": 240,
+  "backup_inventory_sha256": "17a3c35c27fbd4e2c1e39b05c2518e1cd9e85e1584f82a1f2a632ce4e23862e6",
+  "baseline_backup": "Phase6_PreChange_20261203T082729040030Z",
+  "candidate_entries": 215,
+  "candidate_manifest": "scripts/native_validation/phase6_local_candidate_20261203.sha256",
+  "candidate_sha256": "9045453078b5d4ca0904f3d017180d62fedbe0ee6d07a60eb078001e620ed160",
+  "introduced_paths": [
+    "benchmark-results/phase6-local-20261203/CANDIDATE_SHA256SUMS",
+    "benchmark-results/phase6-local-20261203/PATH_INVENTORY.json",
+    "benchmark-results/phase6-local-20261203/README.md",
+    "benchmark-results/phase6-local-20261203/RELEASE_ALLOWLIST.txt",
+    "benchmark-results/phase6-local-20261203/SHA256SUMS",
+    "benchmark-results/phase6-local-20261203/browser-verification.json",
+    "benchmark-results/phase6-local-20261203/dashboard-render.txt",
+    "benchmark-results/phase6-local-20261203/frontend-build.txt",
+    "benchmark-results/phase6-local-20261203/installed-versions.txt",
+    "benchmark-results/phase6-local-20261203/performance.json",
+    "benchmark-results/phase6-local-20261203/screenshots/health.png",
+    "benchmark-results/phase6-local-20261203/screenshots/incident.png",
+    "benchmark-results/phase6-local-20261203/screenshots/overview-mobile.png",
+    "benchmark-results/phase6-local-20261203/screenshots/overview.png",
+    "benchmark-results/phase6-local-20261203/screenshots/process.png",
+    "benchmark-results/phase6-local-20261203/verification.json",
+    "benchmark-results/phase6-local-20261203/wsl-focused.txt",
+    "benchmark-results/phase6-local-20261203/wsl-full.txt",
+    "config/phase6-local.yaml",
+    "docs/PHASE6_API_SECURITY_MODEL.md",
+    "docs/PHASE6_DASHBOARD_ARCHITECTURE.md",
+    "docs/PHASE6_DEPLOYMENT_GUIDE.md",
+    "docs/PHASE6_DEVELOPMENT_CHECKPOINT.md",
+    "docs/PHASE6_EVALUATION_REPORT.md",
+    "docs/PHASE6_NATIVE_INTEGRATION_RUNBOOK.md",
+    "docs/PHASE6_OPERATOR_GUIDE.md",
+    "docs/PHASE6_PRIVACY_AND_DATA_HANDLING.md",
+    "scripts/native_validation/phase6_local_candidate_20261203.sha256",
+    "scripts/phase6/demo.py",
+    "scripts/phase6/install.sh",
+    "scripts/phase6/measure.py",
+    "scripts/phase6/python-constraints.txt",
+    "scripts/phase6/verify_browser.mjs",
+    "sentinel/api/operators.py",
+    "sentinel/api/presentation.py",
+    "sentinel/local.py",
+    "tests/test_phase6_operator.py"
+  ],
+  "modified_existing": {
+    "ARCHITECTURE.md": {
+      "before": "64622b4919f3f56688c16485fc83a3dff6e5285159d641b5134fd8520f3238eb",
+      "candidate": "032747393f91ec7303b1b2866081e78e974e90f9fa75b8097b158b8192d9023d"
+    },
+    "CHANGELOG.md": {
+      "before": "bc9c53febc8aace4d48d0a6a4260e1149a7aaebd2042c2b32e634c7b556852a0",
+      "candidate": "fb4db95056d69faec0411965252384613cedd2b69169d0b5f4e8eb2ba37263c6"
+    },
+    "IMPLEMENTATION_STATUS.md": {
+      "before": "b70a698dea181ba55c84edd6ef66465f754a034eff7b779b1a335935fafdd492",
+      "candidate": "5d01c5e0154aa873767c78b5e01a959403299e2db2c1eabb4e3eb9092aa891d8"
+    },
+    "README.md": {
+      "before": "9fb29a26a3079c2831435ae003de8dd2bca7110a74e1d8cca6dad74f6a8173fb",
+      "candidate": "8ea6b435817637faeb441f8827219a24e01a2a1d74cb7588852acca94452640c"
+    },
+    "TESTING.md": {
+      "before": "b491823e2156d038675803470520f0c25c182e8e2079d1adbdac8f1c122d540e",
+      "candidate": "1b6082a646b9740672f1a3309c36daf13497c46b1ef4bb0f2ecbaffeaf60e089"
+    },
+    "dashboard/src/App.jsx": {
+      "before": "96c56bbbf390aaad1613d641a37c51401408992819418858b58ed3ccaa0118ad",
+      "candidate": "cd0309936dbbcae2f43ffe629c70324262c8f8e7334157ebd58ffee6bb1c2f2e"
+    },
+    "dashboard/src/ResponseReview.js": {
+      "before": "b372493d079f9718e9c593695eb8c3de1100fd4e9078d8de4ab455235a89a02d",
+      "candidate": "cb1c0d26082695678c67a5ac854b1d5da66bcaf7f572eeaa5d0c158a42b1b29a"
+    },
+    "dashboard/src/api.js": {
+      "before": "3629cf740c63c5b1d7f2cf921fea0bd890dace350639cd6e67339bd8f6a784ac",
+      "candidate": "d4c10857e9a7484b90d66d90c01a3df8a8c741d6fd27a52062dc35fc45bb0d43"
+    },
+    "dashboard/src/styles.css": {
+      "before": "bd62ec23186906fb78052a2ffe12b4507bc2cddbba94afbec0bbabb135552ab8",
+      "candidate": "0a7841ea06e31f7bc538b9912b253be51bcf1d80fd5e2858a21a27a9e943c650"
+    },
+    "docs/IMPLEMENTATION_ROADMAP.md": {
+      "before": "f14d81c61aebb3bde922c61f568d18f24e24c3bfa7788c7c81ffb853c09f608c",
+      "candidate": "be6afb9b826893c82b2b096df1d87a0e5e5721cc5b081a5ccb8d5caec986d2f1"
+    },
+    "docs/SENTINEL_HANDOVER_CHECKLIST.md": {
+      "before": "af5e4b0050ab9e7ebcef9aad8d420825d980b6e93d67f962ac85d60226b11044",
+      "candidate": "c01642520bc2982f0578391e120fb0be24e56e3e8d0ef2f14b11adef58733f5e"
+    },
+    "docs/SENTINEL_TEAM_HANDOVER.md": {
+      "before": "65ee6be1b9838f1418ec55004328339af5ed3d8479533918cac01d634f38f88e",
+      "candidate": "cb2a7f2c89785f1f2e8e7352454c72f0d5af14b1d9da21e45031d6480ad22ab2"
+    },
+    "sentinel/api/app.py": {
+      "before": "5f56ad6456f4aa4a83b277dc94add46ddbfba0a07b22813ece01905729f449a9",
+      "candidate": "c76fa1ad3589c59137c7cf435585ca30d70f808ade2d84b8f8284c863cf6da9c"
+    },
+    "sentinel/context/engine.py": {
+      "before": "e58628cfa4d346d5f14ddef6e92018494f40322e17cf3923144eb58dc8890e6f",
+      "candidate": "5f09f225d321d422921de8900f361eb0fa73076c2dfb219f0a9a93bd9735a458"
+    },
+    "sentinel/context/graph.py": {
+      "before": "66de5c55682085afa9176a8e9b42ab21ef9981d5fe8efaa0862b6855ee01f5e8",
+      "candidate": "83161334de3e356d942b31072eef81d9722c66be5ac3c966a862685bc3ca179d"
+    },
+    "sentinel/response_workflow.py": {
+      "before": "b9992929283d21b03bc95247cbafcd04846527fd36efde5135a166df13216dd9",
+      "candidate": "6d76a89f695cd257342782523ce070461cc600a9a19375845aadeb63bd3fbd5b"
+    },
+    "sentinel/runtime.py": {
+      "before": "b717262ec42276dc32b1da7188f769711580bd982e9c13ae10f2b344ff232c26",
+      "candidate": "e9b671176c529c512d69d8c8f134b5e9a06be83179422c9e9b2900bf48e15d90"
+    },
+    "sentinel/storage.py": {
+      "before": "f4950dc36cad115bbf6fd6e06c0d40a1635e6bc8937d788d5f53ee2c4cad8b40",
+      "candidate": "f4a75097c0dc42147f767a2ef277a6eb53c5b37ecef51d15cd48fd9ec525a6ba"
+    }
+  },
+  "phase5_manifest_sha256": "ebf51c1062d9056ab9278e33d76812ef4d13eafa2851f1c9455012b87dc663b3",
+  "phase5_owner_reported_commit": "c8b7a645de62ccdb1d440fbc972b382c0c91a578",
+  "publication_review": "Synthetic screenshots, redacted checks and numeric summaries only. Raw telemetry, installed assets and credentials are excluded.",
+  "release_allowlist_sha256": "ce5deacd1b5a6a5555b7b174a09edf0b053c5f740a31b3d97cefe565599593e1",
+  "release_paths": 55
+}

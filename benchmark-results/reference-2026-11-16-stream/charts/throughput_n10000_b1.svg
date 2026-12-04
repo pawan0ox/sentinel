@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-label="Throughput (logical events/s) versus consumer count">
+<style>svg{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e4e3df}.axis{stroke:#bdbcb6}.ring{stroke:#fcfcfb}.s0{stroke:#2a78d6}.f0{fill:#2a78d6}.s1{stroke:#eb6834}.f1{fill:#eb6834}.s2{stroke:#1baf7a}.f2{fill:#1baf7a}@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.grid{stroke:#33332f}.axis{stroke:#55544f}.ring{stroke:#1a1a19}.s0{stroke:#3987e5}.f0{fill:#3987e5}.s1{stroke:#d95926}.f1{fill:#d95926}.s2{stroke:#199e70}.f2{fill:#199e70}}</style>
+<rect class="bg" width="760" height="420"/>
+<text class="t1" x="84" y="26" font-size="16" font-weight="600">Throughput (logical events/s) vs consumers</text>
+<text class="t2" x="84" y="46" font-size="12">10,000 logical events · batch size 1 · median of valid repetitions · source: aggregated.json</text>
+<line class="grid" x1="84" x2="560" y1="364.0" y2="364.0" stroke-width="1"/>
+<text class="t2" x="76" y="368.0" font-size="11" text-anchor="end">0</text>
+<line class="grid" x1="84" x2="560" y1="308.0" y2="308.0" stroke-width="1"/>
+<text class="t2" x="76" y="312.0" font-size="11" text-anchor="end">40,000</text>
+<line class="grid" x1="84" x2="560" y1="252.0" y2="252.0" stroke-width="1"/>
+<text class="t2" x="76" y="256.0" font-size="11" text-anchor="end">80,000</text>
+<line class="grid" x1="84" x2="560" y1="196.0" y2="196.0" stroke-width="1"/>
+<text class="t2" x="76" y="200.0" font-size="11" text-anchor="end">120,000</text>
+<line class="grid" x1="84" x2="560" y1="140.0" y2="140.0" stroke-width="1"/>
+<text class="t2" x="76" y="144.0" font-size="11" text-anchor="end">160,000</text>
+<line class="grid" x1="84" x2="560" y1="84.0" y2="84.0" stroke-width="1"/>
+<text class="t2" x="76" y="88.0" font-size="11" text-anchor="end">200,000</text>
+<line class="axis" x1="84" x2="560" y1="364" y2="364" stroke-width="1"/>
+<text class="t2" x="84.0" y="382" font-size="11" text-anchor="middle">1</text>
+<text class="t2" x="203.0" y="382" font-size="11" text-anchor="middle">2</text>
+<text class="t2" x="322.0" y="382" font-size="11" text-anchor="middle">4</text>
+<text class="t2" x="441.0" y="382" font-size="11" text-anchor="middle">8</text>
+<text class="t2" x="560.0" y="382" font-size="11" text-anchor="middle">16</text>
+<text class="t2" x="322.0" y="406" font-size="12" text-anchor="middle">consumers (log₂ spacing)</text>
+<path class="s0" d="M84.0,139.6 L203.0,246.3 L322.0,303.5 L441.0,334.0 L560.0,348.5" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f0 ring" cx="84.0" cy="139.6" r="4.5" stroke-width="2"><title>Independent pipelines (A) · 1 consumers · 160,277</title></circle>
+<circle class="f0 ring" cx="203.0" cy="246.3" r="4.5" stroke-width="2"><title>Independent pipelines (A) · 2 consumers · 84,048</title></circle>
+<circle class="f0 ring" cx="322.0" cy="303.5" r="4.5" stroke-width="2"><title>Independent pipelines (A) · 4 consumers · 43,225</title></circle>
+<circle class="f0 ring" cx="441.0" cy="334.0" r="4.5" stroke-width="2"><title>Independent pipelines (A) · 8 consumers · 21,438</title></circle>
+<circle class="f0 ring" cx="560.0" cy="348.5" r="4.5" stroke-width="2"><title>Independent pipelines (A) · 16 consumers · 11,052</title></circle>
+<path class="s1" d="M84.0,233.8 L203.0,250.6 L322.0,268.3 L441.0,291.1 L560.0,313.0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f1 ring" cx="84.0" cy="233.8" r="4.5" stroke-width="2"><title>Shared USEF (B) · 1 consumers · 93,017</title></circle>
+<circle class="f1 ring" cx="203.0" cy="250.6" r="4.5" stroke-width="2"><title>Shared USEF (B) · 2 consumers · 80,977</title></circle>
+<circle class="f1 ring" cx="322.0" cy="268.3" r="4.5" stroke-width="2"><title>Shared USEF (B) · 4 consumers · 68,329</title></circle>
+<circle class="f1 ring" cx="441.0" cy="291.1" r="4.5" stroke-width="2"><title>Shared USEF (B) · 8 consumers · 52,063</title></circle>
+<circle class="f1 ring" cx="560.0" cy="313.0" r="4.5" stroke-width="2"><title>Shared USEF (B) · 16 consumers · 36,401</title></circle>
+<path class="s2" d="M84.0,147.6 L203.0,174.7 L322.0,209.3 L441.0,253.4 L560.0,290.4" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f2 ring" cx="84.0" cy="147.6" r="4.5" stroke-width="2"><title>Shared, no fabric (C, reference) · 1 consumers · 154,546</title></circle>
+<circle class="f2 ring" cx="203.0" cy="174.7" r="4.5" stroke-width="2"><title>Shared, no fabric (C, reference) · 2 consumers · 135,209</title></circle>
+<circle class="f2 ring" cx="322.0" cy="209.3" r="4.5" stroke-width="2"><title>Shared, no fabric (C, reference) · 4 consumers · 110,518</title></circle>
+<circle class="f2 ring" cx="441.0" cy="253.4" r="4.5" stroke-width="2"><title>Shared, no fabric (C, reference) · 8 consumers · 79,006</title></circle>
+<circle class="f2 ring" cx="560.0" cy="290.4" r="4.5" stroke-width="2"><title>Shared, no fabric (C, reference) · 16 consumers · 52,548</title></circle>
+<circle class="f2" cx="574" cy="286.4" r="4"/>
+<text class="t1" x="584" y="290.4" font-size="12">Shared, no fabric</text>
+<text class="t2" x="584" y="304.4" font-size="11">52,548</text>
+<circle class="f1" cx="574" cy="316.4" r="4"/>
+<text class="t1" x="584" y="320.4" font-size="12">Shared USEF</text>
+<text class="t2" x="584" y="334.4" font-size="11">36,401</text>
+<circle class="f0" cx="574" cy="346.4" r="4"/>
+<text class="t1" x="584" y="350.4" font-size="12">Independent pipelines</text>
+<text class="t2" x="584" y="364.4" font-size="11">11,052</text>
+<line class="s0" x1="84" x2="102" y1="62" y2="62" stroke-width="2"/>
+<text class="t2" x="108" y="66" font-size="11">Independent pipelines (A)</text>
+<line class="s1" x1="303" x2="321" y1="62" y2="62" stroke-width="2"/>
+<text class="t2" x="327" y="66" font-size="11">Shared USEF (B)</text>
+<line class="s2" x1="452" x2="470" y1="62" y2="62" stroke-width="2"/>
+<text class="t2" x="476" y="66" font-size="11">Shared, no fabric (C, reference)</text>
+</svg>

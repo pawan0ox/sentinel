@@ -1,0 +1,692 @@
+[
+  {
+    "approach": "independent",
+    "events": 50000,
+    "consumers": 1,
+    "batch_size": 100,
+    "runs": 5,
+    "valid_runs": 5,
+    "wall_s": 0.29642387500007317,
+    "wall_s_range": [
+      0.29123980900021706,
+      0.29868872099996224
+    ],
+    "cpu_s": 0.296429185,
+    "cpu_s_range": [
+      0.291245102,
+      0.29869496599999995
+    ],
+    "throughput_logical_eps": 168677.3712137312,
+    "throughput_logical_eps_range": [
+      167398.35315042353,
+      171679.82691529213
+    ],
+    "throughput_deliveries_ps": 168677.3712137312,
+    "constructions": 50000,
+    "latency_p50_us": 285.5675,
+    "latency_mean_us": 274.93860060000003,
+    "latency_p95_us": 533.5091,
+    "latency_p95_us_range": [
+      525.2650000000001,
+      537.383
+    ],
+    "latency_p99_us": 576.7433100000001,
+    "latency_max_us": 920.161,
+    "rss_peak_delta_kb": 0,
+    "rss_peak_delta_kb_range": [
+      0,
+      0
+    ],
+    "rss_peak_kb": 75008,
+    "deliveries_expected": 250000,
+    "deliveries_actual": 250000,
+    "deliveries_missing": 0,
+    "deliveries_duplicate": 0,
+    "deliveries_failed": 0,
+    "invalid_runs": []
+  },
+  {
+    "approach": "shared-direct",
+    "events": 50000,
+    "consumers": 1,
+    "batch_size": 100,
+    "runs": 5,
+    "valid_runs": 5,
+    "wall_s": 0.28891433499984487,
+    "wall_s_range": [
+      0.2819802310000341,
+      0.2992234189996452
+    ],
+    "cpu_s": 0.288919453,
+    "cpu_s_range": [
+      0.281985319,
+      0.299213081
+    ],
+    "throughput_logical_eps": 173061.6793383646,
+    "throughput_logical_eps_range": [
+      167099.2202654408,
+      177317.3949914026
+    ],
+    "throughput_deliveries_ps": 173061.6793383646,
+    "constructions": 50000,
+    "latency_p50_us": 518.984,
+    "latency_mean_us": 532.3556502,
+    "latency_p95_us": 628.6091,
+    "latency_p95_us_range": [
+      592.3034,
+      726.5317500000001
+    ],
+    "latency_p99_us": 776.8246300000004,
+    "latency_max_us": 1118.016,
+    "rss_peak_delta_kb": 384,
+    "rss_peak_delta_kb_range": [
+      384,
+      384
+    ],
+    "rss_peak_kb": 75504,
+    "deliveries_expected": 250000,
+    "deliveries_actual": 250000,
+    "deliveries_missing": 0,
+    "deliveries_duplicate": 0,
+    "deliveries_failed": 0,
+    "invalid_runs": []
+  },
+  {
+    "approach": "usef",
+    "events": 50000,
+    "consumers": 1,
+    "batch_size": 100,
+    "runs": 5,
+    "valid_runs": 5,
+    "wall_s": 0.3391493949998221,
+    "wall_s_range": [
+      0.3355827719997251,
+      0.3491777579997688
+    ],
+    "cpu_s": 0.339154787,
+    "cpu_s_range": [
+      0.335589065,
+      0.34917611200000004
+    ],
+    "throughput_logical_eps": 147427.6550014964,
+    "throughput_logical_eps_range": [
+      143193.54212713946,
+      148994.53777693023
+    ],
+    "throughput_deliveries_ps": 147427.6550014964,
+    "constructions": 50000,
+    "latency_p50_us": 603.8945,
+    "latency_mean_us": 609.6220566,
+    "latency_p95_us": 687.5490500000002,
+    "latency_p95_us_range": [
+      675.0820500000001,
+      743.8857500000004
+    ],
+    "latency_p99_us": 921.9207400000003,
+    "latency_max_us": 1329.962,
+    "rss_peak_delta_kb": 256,
+    "rss_peak_delta_kb_range": [
+      128,
+      256
+    ],
+    "rss_peak_kb": 75388,
+    "deliveries_expected": 250000,
+    "deliveries_actual": 250000,
+    "deliveries_missing": 0,
+    "deliveries_duplicate": 0,
+    "deliveries_failed": 0,
+    "invalid_runs": []
+  },
+  {
+    "approach": "independent",
+    "events": 50000,
+    "consumers": 2,
+    "batch_size": 100,
+    "runs": 5,
+    "valid_runs": 5,
+    "wall_s": 0.5774995990000207,
+    "wall_s_range": [
+      0.5692035060001217,
+      0.5909723220001979
+    ],
+    "cpu_s": 0.577494906,
+    "cpu_s_range": [
+      0.569200684,
+      0.590968564
+    ],
+    "throughput_logical_eps": 86580.1466989386,
+    "throughput_logical_eps_range": [
+      84606.33119123176,
+      87842.04502069477
+    ],
+    "throughput_deliveries_ps": 173160.2933978772,
+    "constructions": 100000,
+    "latency_p50_us": 557.889,
+    "latency_mean_us": 557.0430156,
+    "latency_p95_us": 1069.4629999999997,
+    "latency_p95_us_range": [
+      1054.1205499999999,
+      1085.3225
+    ],
+    "latency_p99_us": 1160.0916000000002,
+    "latency_max_us": 2710.749,
+    "rss_peak_delta_kb": 0,
+    "rss_peak_delta_kb_range": [
+      0,
+      0
+    ],
+    "rss_peak_kb": 75124,
+    "deliveries_expected": 500000,
+    "deliveries_actual": 500000,
+    "deliveries_missing": 0,
+    "deliveries_duplicate": 0,
+    "deliveries_failed": 0,
+    "invalid_runs": []
+  },
+  {
+    "approach": "shared-direct",
+    "events": 50000,
+    "consumers": 2,
+    "batch_size": 100,
+    "runs": 5,
+    "valid_runs": 5,
+    "wall_s": 0.3287273020000612,
+    "wall_s_range": [
+      0.32000809200008007,
+      0.33522383400031686
+    ],
+    "cpu_s": 0.328628351,
+    "cpu_s_range": [
+      0.32000478,
+      0.335220608
+    ],
+    "throughput_logical_eps": 152101.7563670166,
+    "throughput_logical_eps_range": [
+      149154.07238004665,
+      156246.04892799864
+    ],
+    "throughput_deliveries_ps": 304203.5127340332,
+    "constructions": 50000,
+    "latency_p50_us": 561.207,
+    "latency_mean_us": 571.2481128,
+    "latency_p95_us": 692.9252999999999,
+    "latency_p95_us_range": [
+      651.9399999999999,
+      776.47565
+    ],
+    "latency_p99_us": 993.08892,
+    "latency_max_us": 1360.025,
+    "rss_peak_delta_kb": 384,
+    "rss_peak_delta_kb_range": [
+      384,
+      384
+    ],
+    "rss_peak_kb": 75504,
+    "deliveries_expected": 500000,
+    "deliveries_actual": 500000,
+    "deliveries_missing": 0,
+    "deliveries_duplicate": 0,
+    "deliveries_failed": 0,
+    "invalid_runs": []
+  },
+  {
+    "approach": "usef",
+    "events": 50000,
+    "consumers": 2,
+    "batch_size": 100,
+    "runs": 5,
+    "valid_runs": 5,
+    "wall_s": 0.387653372999921,
+    "wall_s_range": [
+      0.38300482400018154,
+      0.402120768000259
+    ],
+    "cpu_s": 0.38765822299999997,
+    "cpu_s_range": [
+      0.383010235,
+      0.40211491200000005
+    ],
+    "throughput_logical_eps": 128981.20713633051,
+    "throughput_logical_eps_range": [
+      124340.75526277667,
+      130546.65859763767
+    ],
+    "throughput_deliveries_ps": 257962.41427266103,
+    "constructions": 50000,
+    "latency_p50_us": 647.1785,
+    "latency_mean_us": 653.9625184,
+    "latency_p95_us": 775.03045,
+    "latency_p95_us_range": [
+      752.5230499999999,
+      844.5184499999998
+    ],
+    "latency_p99_us": 1064.35031,
+    "latency_max_us": 1451.939,
+    "rss_peak_delta_kb": 256,
+    "rss_peak_delta_kb_range": [
+      256,
+      256
+    ],
+    "rss_peak_kb": 75256,
+    "deliveries_expected": 500000,
+    "deliveries_actual": 500000,
+    "deliveries_missing": 0,
+    "deliveries_duplicate": 0,
+    "deliveries_failed": 0,
+    "invalid_runs": []
+  },
+  {
+    "approach": "independent",
+    "events": 50000,
+    "consumers": 4,
+    "batch_size": 100,
+    "runs": 5,
+    "valid_runs": 5,
+    "wall_s": 1.158733301999746,
+    "wall_s_range": [
+      1.1445429840000543,
+      1.1981467199998406
+    ],
+    "cpu_s": 1.158710793,
+    "cpu_s_range": [
+      1.14453995,
+      1.1981468789999998
+    ],
+    "throughput_logical_eps": 43150.56787762105,
+    "throughput_logical_eps_range": [
+      41731.116202535406,
+      43685.5589514475
+    ],
+    "throughput_deliveries_ps": 172602.2715104842,
+    "constructions": 200000,
+    "latency_p50_us": 1136.2515,
+    "latency_mean_us": 1141.170764,
+    "latency_p95_us": 2172.5315,
+    "latency_p95_us_range": [
+      2144.3233999999998,
+      2241.98475
+    ],
+    "latency_p99_us": 2444.1041299999993,
+    "latency_max_us": 3634.542,
+    "rss_peak_delta_kb": 0,
+    "rss_peak_delta_kb_range": [
+      0,
+      0
+    ],
+    "rss_peak_kb": 75252,
+    "deliveries_expected": 1000000,
+    "deliveries_actual": 1000000,
+    "deliveries_missing": 0,
+    "deliveries_duplicate": 0,
+    "deliveries_failed": 0,
+    "invalid_runs": []
+  },
+  {
+    "approach": "shared-direct",
+    "events": 50000,
+    "consumers": 4,
+    "batch_size": 100,
+    "runs": 5,
+    "valid_runs": 5,
+    "wall_s": 0.4101015589999406,
+    "wall_s_range": [
+      0.40054862799979674,
+      0.41542329200001404
+    ],
+    "cpu_s": 0.410108121,
+    "cpu_s_range": [
+      0.400549619,
+      0.415429139
+    ],
+    "throughput_logical_eps": 121921.01908104973,
+    "throughput_logical_eps_range": [
+      120359.1636840582,
+      124828.7885785128
+    ],
+    "throughput_deliveries_ps": 487684.0763241989,
+    "constructions": 50000,
+    "latency_p50_us": 646.792,
+    "latency_mean_us": 652.1563219999999,
+    "latency_p95_us": 819.6814499999999,
+    "latency_p95_us_range": [
+      787.3501,
+      850.4733999999999
+    ],
+    "latency_p99_us": 976.9993399999992,
+    "latency_max_us": 1475.163,
+    "rss_peak_delta_kb": 384,
+    "rss_peak_delta_kb_range": [
+      384,
+      384
+    ],
+    "rss_peak_kb": 75624,
+    "deliveries_expected": 1000000,
+    "deliveries_actual": 1000000,
+    "deliveries_missing": 0,
+    "deliveries_duplicate": 0,
+    "deliveries_failed": 0,
+    "invalid_runs": []
+  },
+  {
+    "approach": "usef",
+    "events": 50000,
+    "consumers": 4,
+    "batch_size": 100,
+    "runs": 5,
+    "valid_runs": 5,
+    "wall_s": 0.48179934000017965,
+    "wall_s_range": [
+      0.4752610679997815,
+      0.4888265700001284
+    ],
+    "cpu_s": 0.48179873400000006,
+    "cpu_s_range": [
+      0.475257891,
+      0.48881762900000003
+    ],
+    "throughput_logical_eps": 103777.64319889138,
+    "throughput_logical_eps_range": [
+      102285.7656857459,
+      105205.33527064115
+    ],
+    "throughput_deliveries_ps": 415110.57279556553,
+    "constructions": 50000,
+    "latency_p50_us": 738.1195,
+    "latency_mean_us": 741.8979938,
+    "latency_p95_us": 934.95965,
+    "latency_p95_us_range": [
+      915.5903000000001,
+      975.0275499999999
+    ],
+    "latency_p99_us": 1076.4944499999938,
+    "latency_max_us": 1410.425,
+    "rss_peak_delta_kb": 256,
+    "rss_peak_delta_kb_range": [
+      128,
+      256
+    ],
+    "rss_peak_kb": 75496,
+    "deliveries_expected": 1000000,
+    "deliveries_actual": 1000000,
+    "deliveries_missing": 0,
+    "deliveries_duplicate": 0,
+    "deliveries_failed": 0,
+    "invalid_runs": []
+  },
+  {
+    "approach": "independent",
+    "events": 50000,
+    "consumers": 8,
+    "batch_size": 100,
+    "runs": 5,
+    "valid_runs": 5,
+    "wall_s": 2.303263940999841,
+    "wall_s_range": [
+      2.2669178840001223,
+      2.3993443919998754
+    ],
+    "cpu_s": 2.30324078,
+    "cpu_s_range": [
+      2.266280735,
+      2.399342088
+    ],
+    "throughput_logical_eps": 21708.32404830474,
+    "throughput_logical_eps_range": [
+      20839.025930047726,
+      22056.37899497788
+    ],
+    "throughput_deliveries_ps": 173666.59238643793,
+    "constructions": 400000,
+    "latency_p50_us": 2280.1825,
+    "latency_mean_us": 2285.905348225,
+    "latency_p95_us": 4344.996450000001,
+    "latency_p95_us_range": [
+      4275.94975,
+      4528.152000000001
+    ],
+    "latency_p99_us": 4702.035460000004,
+    "latency_max_us": 7134.907,
+    "rss_peak_delta_kb": 0,
+    "rss_peak_delta_kb_range": [
+      0,
+      128
+    ],
+    "rss_peak_kb": 75328,
+    "deliveries_expected": 2000000,
+    "deliveries_actual": 2000000,
+    "deliveries_missing": 0,
+    "deliveries_duplicate": 0,
+    "deliveries_failed": 0,
+    "invalid_runs": []
+  },
+  {
+    "approach": "shared-direct",
+    "events": 50000,
+    "consumers": 8,
+    "batch_size": 100,
+    "runs": 5,
+    "valid_runs": 5,
+    "wall_s": 0.5735301690001506,
+    "wall_s_range": [
+      0.5693421940000007,
+      0.5759993729998314
+    ],
+    "cpu_s": 0.5735353489999999,
+    "cpu_s_range": [
+      0.5693491319999999,
+      0.5760075250000001
+    ],
+    "throughput_logical_eps": 87179.37207586873,
+    "throughput_logical_eps_range": [
+      86805.65004714794,
+      87820.6472784273
+    ],
+    "throughput_deliveries_ps": 697434.9766069498,
+    "constructions": 50000,
+    "latency_p50_us": 817.693,
+    "latency_mean_us": 821.31000635,
+    "latency_p95_us": 1116.5678500000001,
+    "latency_p95_us_range": [
+      1101.94715,
+      1120.33005
+    ],
+    "latency_p99_us": 1295.89642,
+    "latency_max_us": 1727.79,
+    "rss_peak_delta_kb": 384,
+    "rss_peak_delta_kb_range": [
+      384,
+      384
+    ],
+    "rss_peak_kb": 75888,
+    "deliveries_expected": 2000000,
+    "deliveries_actual": 2000000,
+    "deliveries_missing": 0,
+    "deliveries_duplicate": 0,
+    "deliveries_failed": 0,
+    "invalid_runs": []
+  },
+  {
+    "approach": "usef",
+    "events": 50000,
+    "consumers": 8,
+    "batch_size": 100,
+    "runs": 5,
+    "valid_runs": 5,
+    "wall_s": 0.6745130389999758,
+    "wall_s_range": [
+      0.6723723320001227,
+      0.6844753450000098
+    ],
+    "cpu_s": 0.6745187290000001,
+    "cpu_s_range": [
+      0.6723782810000001,
+      0.684475222
+    ],
+    "throughput_logical_eps": 74127.55144678795,
+    "throughput_logical_eps_range": [
+      73048.650130706,
+      74363.55962367421
+    ],
+    "throughput_deliveries_ps": 593020.4115743036,
+    "constructions": 50000,
+    "latency_p50_us": 915.5364999999999,
+    "latency_mean_us": 922.1663290500001,
+    "latency_p95_us": 1287.3474,
+    "latency_p95_us_range": [
+      1281.1824000000001,
+      1304.04025
+    ],
+    "latency_p99_us": 1593.9871300000023,
+    "latency_max_us": 2251.213,
+    "rss_peak_delta_kb": 256,
+    "rss_peak_delta_kb_range": [
+      128,
+      256
+    ],
+    "rss_peak_kb": 75644,
+    "deliveries_expected": 2000000,
+    "deliveries_actual": 2000000,
+    "deliveries_missing": 0,
+    "deliveries_duplicate": 0,
+    "deliveries_failed": 0,
+    "invalid_runs": []
+  },
+  {
+    "approach": "independent",
+    "events": 50000,
+    "consumers": 16,
+    "batch_size": 100,
+    "runs": 5,
+    "valid_runs": 5,
+    "wall_s": 4.650598149999951,
+    "wall_s_range": [
+      4.593328981000013,
+      4.769987188999949
+    ],
+    "cpu_s": 4.650609687,
+    "cpu_s_range": [
+      4.593237681,
+      4.769764594
+    ],
+    "throughput_logical_eps": 10751.305184259047,
+    "throughput_logical_eps_range": [
+      10482.208446032064,
+      10885.351388246201
+    ],
+    "throughput_deliveries_ps": 172020.88294814475,
+    "constructions": 800000,
+    "latency_p50_us": 4635.2474999999995,
+    "latency_mean_us": 4638.0449258125,
+    "latency_p95_us": 8796.6625,
+    "latency_p95_us_range": [
+      8695.39435,
+      9014.82625
+    ],
+    "latency_p99_us": 9439.138099999998,
+    "latency_max_us": 14470.673,
+    "rss_peak_delta_kb": 0,
+    "rss_peak_delta_kb_range": [
+      0,
+      128
+    ],
+    "rss_peak_kb": 76276,
+    "deliveries_expected": 4000000,
+    "deliveries_actual": 4000000,
+    "deliveries_missing": 0,
+    "deliveries_duplicate": 0,
+    "deliveries_failed": 0,
+    "invalid_runs": []
+  },
+  {
+    "approach": "shared-direct",
+    "events": 50000,
+    "consumers": 16,
+    "batch_size": 100,
+    "runs": 5,
+    "valid_runs": 5,
+    "wall_s": 0.9165210209998804,
+    "wall_s_range": [
+      0.8965142080000987,
+      0.9212745310001083
+    ],
+    "cpu_s": 0.9165148239999998,
+    "cpu_s_range": [
+      0.8965209299999999,
+      0.921187366
+    ],
+    "throughput_logical_eps": 54554.12244167886,
+    "throughput_logical_eps_range": [
+      54272.63895564494,
+      55771.5645260521
+    ],
+    "throughput_deliveries_ps": 872865.9590668618,
+    "constructions": 50000,
+    "latency_p50_us": 1165.1285,
+    "latency_mean_us": 1169.3102376875,
+    "latency_p95_us": 1756.7641999999998,
+    "latency_p95_us_range": [
+      1727.5430999999999,
+      1777.7941
+    ],
+    "latency_p99_us": 1906.1954399999993,
+    "latency_max_us": 3264.721,
+    "rss_peak_delta_kb": 384,
+    "rss_peak_delta_kb_range": [
+      384,
+      512
+    ],
+    "rss_peak_kb": 76628,
+    "deliveries_expected": 4000000,
+    "deliveries_actual": 4000000,
+    "deliveries_missing": 0,
+    "deliveries_duplicate": 0,
+    "deliveries_failed": 0,
+    "invalid_runs": []
+  },
+  {
+    "approach": "usef",
+    "events": 50000,
+    "consumers": 16,
+    "batch_size": 100,
+    "runs": 5,
+    "valid_runs": 5,
+    "wall_s": 1.0332727189997968,
+    "wall_s_range": [
+      1.0254235659999722,
+      1.0715071190002163
+    ],
+    "cpu_s": 1.033255368,
+    "cpu_s_range": [
+      1.025405473,
+      1.071506817
+    ],
+    "throughput_logical_eps": 48389.935280977676,
+    "throughput_logical_eps_range": [
+      46663.24573433833,
+      48760.3383205271
+    ],
+    "throughput_deliveries_ps": 774238.9644956428,
+    "constructions": 50000,
+    "latency_p50_us": 1248.313,
+    "latency_mean_us": 1252.8098318375,
+    "latency_p95_us": 1949.8781,
+    "latency_p95_us_range": [
+      1936.47355,
+      2004.76815
+    ],
+    "latency_p99_us": 2134.4908999999984,
+    "latency_max_us": 4753.836,
+    "rss_peak_delta_kb": 256,
+    "rss_peak_delta_kb_range": [
+      128,
+      256
+    ],
+    "rss_peak_kb": 76536,
+    "deliveries_expected": 4000000,
+    "deliveries_actual": 4000000,
+    "deliveries_missing": 0,
+    "deliveries_duplicate": 0,
+    "deliveries_failed": 0,
+    "invalid_runs": []
+  }
+]

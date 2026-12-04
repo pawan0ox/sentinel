@@ -1,0 +1,217 @@
+{
+  "session": "phase4-20261203T051844Z-V2poUs",
+  "archive_sha256": "61f5c1bfc6f6db792ccc6ea3e324a4ea8c8619e9b148ebf65fdb28d147dcaa68",
+  "manifest_sha256": "512d2546f114988ef69569084358c6a8fb2f6fa6c03b5d166501a9e1ad396699",
+  "backup_entries": 148,
+  "source_entries": 166,
+  "archived_status": "failed",
+  "smoke_exit": 2,
+  "stored_events_by_type": {
+    "device.usb.observed": 2,
+    "process.created": 76,
+    "process.exited": 59,
+    "process.observed": 213
+  },
+  "sqlite_tables": {
+    "incidents": 1,
+    "detections": 1,
+    "incident_events": 2,
+    "policy_decisions": 1
+  },
+  "network_preflight": {
+    "name": "network",
+    "status": "running",
+    "detail": "procfs socket tables + fd inode mapping",
+    "observations": 0,
+    "errors": 0,
+    "polls": 0,
+    "last_poll": null,
+    "last_error": null,
+    "warnings": []
+  },
+  "network_final": {
+    "name": "network",
+    "status": "stopped",
+    "detail": "procfs socket tables + fd inode mapping",
+    "observations": 0,
+    "errors": 0,
+    "polls": 50,
+    "last_poll": "2026-12-03T05:18:53.219324+00:00",
+    "last_error": null,
+    "warnings": []
+  },
+  "final_shutdown": {
+    "state": "complete",
+    "failures": [],
+    "collector_pending": 0,
+    "fabric_pending": 0,
+    "storage_pending": 0,
+    "wait_timeouts": 0
+  },
+  "audit_decisions": [
+    {
+      "decision_id": "8a4923d60df64c7182e4f6bf0c335776",
+      "incident_id": "f19d699e5a034904",
+      "action": "LOG",
+      "executed": 1,
+      "mode": "audit",
+      "outcome": "logged"
+    }
+  ],
+  "service": {
+    "incident_id": "f19d699e5a034904",
+    "detection_id": "9026b295986e4f928b06cbd74b4972b4",
+    "score": {
+      "total": 20.0,
+      "band": "normal",
+      "capped": false,
+      "contributions": [
+        {
+          "indicator": "suspicious_process",
+          "weight": 20,
+          "distinct_events": 1,
+          "confidence": 1.0,
+          "confidence_factor": 1.0,
+          "repeat_factor": 1.0,
+          "decay_factor": 1.0,
+          "points": 20.0,
+          "event_ids": [
+            "6f47a4217e6148989328e0e3cb293f51"
+          ],
+          "detection_ids": [
+            "9026b295986e4f928b06cbd74b4972b4"
+          ],
+          "last_seen": "2026-12-03T05:18:49.631005+00:00"
+        }
+      ],
+      "unknown_indicators": []
+    },
+    "rule_severity": "high",
+    "confidence": 1.0,
+    "anchor_key": "process:2990:4360",
+    "detection": {
+      "detection_id": "9026b295986e4f928b06cbd74b4972b4",
+      "rule_id": "SEN-103",
+      "title": "Writable shell observed under a service",
+      "severity": "high",
+      "timestamp": "2026-12-03T05:18:49.631005+00:00",
+      "explanation": "The exact parent identity on the child matches an earlier service process observation.",
+      "event_ids": [
+        "fc49af0b194b482c872fa11dec39cea6",
+        "6f47a4217e6148989328e0e3cb293f51"
+      ],
+      "indicators": {
+        "suspicious_process": [
+          "6f47a4217e6148989328e0e3cb293f51"
+        ]
+      },
+      "links": [
+        {
+          "description": "The exact parent identity on the child matches an earlier service process observation.",
+          "confidence": "observed"
+        }
+      ],
+      "confidence": 1.0,
+      "anchor_pid": 2990,
+      "pids": [
+        2990
+      ],
+      "uid": 1000,
+      "process_name": "dash",
+      "behavioural_context": {
+        "identity": "process:2990:4360",
+        "continuity_generation": 0,
+        "window_seconds": 60.0,
+        "evidence_quality": "observed",
+        "time_basis": "observation receipt time",
+        "stages": [
+          {
+            "event_id": "fc49af0b194b482c872fa11dec39cea6",
+            "kind": "process.created",
+            "observed_at": "2026-12-03T05:18:47.623024+00:00"
+          },
+          {
+            "event_id": "6f47a4217e6148989328e0e3cb293f51",
+            "kind": "process.created",
+            "observed_at": "2026-12-03T05:18:49.631005+00:00"
+          }
+        ],
+        "limitations": [
+          "Legitimate service maintenance can exhibit this sequence.",
+          "Receipt ordering does not establish causation."
+        ]
+      },
+      "correlation": "new incident"
+    },
+    "evidence": [
+      {
+        "event_id": "6f47a4217e6148989328e0e3cb293f51",
+        "timestamp": "2026-12-03T05:18:49.631005Z",
+        "event_type": "process.created",
+        "pid": 2990,
+        "ppid": 2973,
+        "uid": 1000,
+        "process_name": "dash",
+        "source": "process_events",
+        "target": "/tmp/sentinel-phase4-5nmsdsji/dash",
+        "metadata": {
+          "cmdline": "/tmp/sentinel-phase4-5nmsdsji/dash -c sleep 3; :",
+          "exe": "/tmp/sentinel-phase4-5nmsdsji/dash",
+          "starttime": 4360,
+          "start_time": "2026-12-03T05:18:49.600000+00:00",
+          "euid": 1000,
+          "ruid": 1000,
+          "egid": 1000,
+          "rgid": 1000,
+          "parent_name": "nginx",
+          "state": "R",
+          "self": false,
+          "source": "cn_proc",
+          "enrichment": "complete",
+          "identity": "pid+starttime",
+          "kernel_timestamp_ns": 43601108971,
+          "parent_starttime": 4159,
+          "continuity_generation": 0,
+          "metadata_availability": "complete"
+        },
+        "priority": 1
+      },
+      {
+        "event_id": "fc49af0b194b482c872fa11dec39cea6",
+        "timestamp": "2026-12-03T05:18:47.623024Z",
+        "event_type": "process.created",
+        "pid": 2973,
+        "ppid": 2955,
+        "uid": 1000,
+        "process_name": "nginx",
+        "source": "process_events",
+        "target": "/tmp/sentinel-phase4-5nmsdsji/nginx",
+        "metadata": {
+          "cmdline": "/tmp/sentinel-phase4-5nmsdsji/nginx /tmp/sentinel-phase4-5nmsdsji/dash",
+          "exe": "/tmp/sentinel-phase4-5nmsdsji/nginx",
+          "starttime": 4159,
+          "start_time": "2026-12-03T05:18:47.590000+00:00",
+          "euid": 1000,
+          "ruid": 1000,
+          "egid": 1000,
+          "rgid": 1000,
+          "parent_name": "python3",
+          "state": "R",
+          "self": false,
+          "source": "cn_proc",
+          "enrichment": "complete",
+          "identity": "pid+starttime",
+          "kernel_timestamp_ns": 41592733002,
+          "parent_starttime": 4107,
+          "continuity_generation": 0,
+          "metadata_availability": "complete"
+        },
+        "priority": 1
+      }
+    ],
+    "identity_verified": true
+  },
+  "loop_count": 50,
+  "graph_nodes": 279,
+  "graph_edges": 197
+}

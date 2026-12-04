@@ -1,0 +1,555 @@
+{
+ "per_run": [
+  {
+   "block_id": "warmup-0-k01",
+   "approach": "usef",
+   "consumers": 1,
+   "warmup": true,
+   "collector_sets": 1,
+   "collector_level_duplicates": 3,
+   "collector_level_duplicates_per_set": 3.0,
+   "consumer_delivered_duplicates": 3,
+   "classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 3,
+    "unclassified": 0,
+    "zombie_confirmed": 1,
+    "zombie_window_consistent": 3
+   },
+   "details": [
+    {
+     "in_zombie_window": true,
+     "pid": 1832,
+     "state": "R",
+     "zombie_confirmed": false
+    },
+    {
+     "in_zombie_window": true,
+     "pid": 1842,
+     "state": "Z",
+     "zombie_confirmed": true
+    },
+    {
+     "in_zombie_window": true,
+     "pid": 1854,
+     "state": "R",
+     "zombie_confirmed": false
+    }
+   ]
+  },
+  {
+   "block_id": "warmup-0-k01",
+   "approach": "independent",
+   "consumers": 1,
+   "warmup": true,
+   "collector_sets": 1,
+   "collector_level_duplicates": 1,
+   "collector_level_duplicates_per_set": 1.0,
+   "consumer_delivered_duplicates": 1,
+   "classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 1,
+    "unclassified": 0,
+    "zombie_confirmed": 1,
+    "zombie_window_consistent": 1
+   },
+   "details": [
+    {
+     "in_zombie_window": true,
+     "pid": 1911,
+     "state": "Z",
+     "zombie_confirmed": true
+    }
+   ]
+  },
+  {
+   "block_id": "warmup-0-k01",
+   "approach": "single-direct",
+   "consumers": 1,
+   "warmup": true,
+   "collector_sets": 1,
+   "collector_level_duplicates": 0,
+   "collector_level_duplicates_per_set": 0.0,
+   "consumer_delivered_duplicates": 0,
+   "classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 0,
+    "unclassified": 0,
+    "zombie_confirmed": 0,
+    "zombie_window_consistent": 0
+   },
+   "details": []
+  },
+  {
+   "block_id": "warmup-1-k16",
+   "approach": "independent",
+   "consumers": 16,
+   "warmup": true,
+   "collector_sets": 16,
+   "collector_level_duplicates": 1,
+   "collector_level_duplicates_per_set": 0.0625,
+   "consumer_delivered_duplicates": 1,
+   "classification": {
+    "genuine_creation": 640,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 1,
+    "unclassified": 0,
+    "zombie_confirmed": 1,
+    "zombie_window_consistent": 1
+   },
+   "details": [
+    {
+     "in_zombie_window": true,
+     "pid": 2146,
+     "state": "Z",
+     "zombie_confirmed": true
+    }
+   ]
+  },
+  {
+   "block_id": "warmup-1-k16",
+   "approach": "usef",
+   "consumers": 16,
+   "warmup": true,
+   "collector_sets": 1,
+   "collector_level_duplicates": 1,
+   "collector_level_duplicates_per_set": 1.0,
+   "consumer_delivered_duplicates": 16,
+   "classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 1,
+    "unclassified": 0,
+    "zombie_confirmed": 1,
+    "zombie_window_consistent": 1
+   },
+   "details": [
+    {
+     "in_zombie_window": true,
+     "pid": 2193,
+     "state": "Z",
+     "zombie_confirmed": true
+    }
+   ]
+  },
+  {
+   "block_id": "warmup-1-k16",
+   "approach": "single-direct",
+   "consumers": 16,
+   "warmup": true,
+   "collector_sets": 1,
+   "collector_level_duplicates": 1,
+   "collector_level_duplicates_per_set": 1.0,
+   "consumer_delivered_duplicates": 16,
+   "classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 1,
+    "unclassified": 0,
+    "zombie_confirmed": 1,
+    "zombie_window_consistent": 1
+   },
+   "details": [
+    {
+     "in_zombie_window": true,
+     "pid": 2302,
+     "state": "Z",
+     "zombie_confirmed": true
+    }
+   ]
+  },
+  {
+   "block_id": "r00-k16",
+   "approach": "usef",
+   "consumers": 16,
+   "warmup": false,
+   "collector_sets": 1,
+   "collector_level_duplicates": 2,
+   "collector_level_duplicates_per_set": 2.0,
+   "consumer_delivered_duplicates": 32,
+   "classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 2,
+    "zombie_confirmed": 2,
+    "zombie_window_consistent": 2,
+    "unclassified": 0
+   },
+   "details": [
+    {
+     "pid": 2733,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    },
+    {
+     "pid": 2743,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    }
+   ]
+  },
+  {
+   "block_id": "r00-k16",
+   "approach": "independent",
+   "consumers": 16,
+   "warmup": false,
+   "collector_sets": 16,
+   "collector_level_duplicates": 4,
+   "collector_level_duplicates_per_set": 0.25,
+   "consumer_delivered_duplicates": 4,
+   "classification": {
+    "genuine_creation": 640,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 4,
+    "zombie_confirmed": 4,
+    "zombie_window_consistent": 4,
+    "unclassified": 0
+   },
+   "details": [
+    {
+     "pid": 2805,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    },
+    {
+     "pid": 2847,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    },
+    {
+     "pid": 2857,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    },
+    {
+     "pid": 2813,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    }
+   ]
+  },
+  {
+   "block_id": "r00-k16",
+   "approach": "single-direct",
+   "consumers": 16,
+   "warmup": false,
+   "collector_sets": 1,
+   "collector_level_duplicates": 2,
+   "collector_level_duplicates_per_set": 2.0,
+   "consumer_delivered_duplicates": 32,
+   "classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 2,
+    "zombie_confirmed": 2,
+    "zombie_window_consistent": 2,
+    "unclassified": 0
+   },
+   "details": [
+    {
+     "pid": 2894,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    },
+    {
+     "pid": 2936,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    }
+   ]
+  },
+  {
+   "block_id": "r00-k01",
+   "approach": "independent",
+   "consumers": 1,
+   "warmup": false,
+   "collector_sets": 1,
+   "collector_level_duplicates": 0,
+   "collector_level_duplicates_per_set": 0.0,
+   "consumer_delivered_duplicates": 0,
+   "classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 0,
+    "zombie_confirmed": 0,
+    "zombie_window_consistent": 0,
+    "unclassified": 0
+   },
+   "details": []
+  },
+  {
+   "block_id": "r00-k01",
+   "approach": "single-direct",
+   "consumers": 1,
+   "warmup": false,
+   "collector_sets": 1,
+   "collector_level_duplicates": 3,
+   "collector_level_duplicates_per_set": 3.0,
+   "consumer_delivered_duplicates": 3,
+   "classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 3,
+    "zombie_confirmed": 3,
+    "zombie_window_consistent": 3,
+    "unclassified": 0
+   },
+   "details": [
+    {
+     "pid": 3111,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    },
+    {
+     "pid": 3121,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    },
+    {
+     "pid": 3133,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    }
+   ]
+  },
+  {
+   "block_id": "r00-k01",
+   "approach": "usef",
+   "consumers": 1,
+   "warmup": false,
+   "collector_sets": 1,
+   "collector_level_duplicates": 2,
+   "collector_level_duplicates_per_set": 2.0,
+   "consumer_delivered_duplicates": 2,
+   "classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 2,
+    "zombie_confirmed": 2,
+    "zombie_window_consistent": 2,
+    "unclassified": 0
+   },
+   "details": [
+    {
+     "pid": 3158,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    },
+    {
+     "pid": 3200,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    }
+   ]
+  },
+  {
+   "block_id": "r01-k16",
+   "approach": "single-direct",
+   "consumers": 16,
+   "warmup": false,
+   "collector_sets": 1,
+   "collector_level_duplicates": 1,
+   "collector_level_duplicates_per_set": 1.0,
+   "consumer_delivered_duplicates": 16,
+   "classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 1,
+    "zombie_confirmed": 1,
+    "zombie_window_consistent": 1,
+    "unclassified": 0
+   },
+   "details": [
+    {
+     "pid": 3249,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    }
+   ]
+  },
+  {
+   "block_id": "r01-k16",
+   "approach": "independent",
+   "consumers": 16,
+   "warmup": false,
+   "collector_sets": 16,
+   "collector_level_duplicates": 2,
+   "collector_level_duplicates_per_set": 0.125,
+   "consumer_delivered_duplicates": 2,
+   "classification": {
+    "genuine_creation": 640,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 2,
+    "zombie_confirmed": 2,
+    "zombie_window_consistent": 2,
+    "unclassified": 0
+   },
+   "details": [
+    {
+     "pid": 3361,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    },
+    {
+     "pid": 3381,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    }
+   ]
+  },
+  {
+   "block_id": "r01-k16",
+   "approach": "usef",
+   "consumers": 16,
+   "warmup": false,
+   "collector_sets": 1,
+   "collector_level_duplicates": 1,
+   "collector_level_duplicates_per_set": 1.0,
+   "consumer_delivered_duplicates": 16,
+   "classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 1,
+    "zombie_confirmed": 1,
+    "zombie_window_consistent": 1,
+    "unclassified": 0
+   },
+   "details": [
+    {
+     "pid": 3430,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    }
+   ]
+  },
+  {
+   "block_id": "r01-k01",
+   "approach": "independent",
+   "consumers": 1,
+   "warmup": false,
+   "collector_sets": 1,
+   "collector_level_duplicates": 1,
+   "collector_level_duplicates_per_set": 1.0,
+   "consumer_delivered_duplicates": 1,
+   "classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 1,
+    "zombie_confirmed": 1,
+    "zombie_window_consistent": 1,
+    "unclassified": 0
+   },
+   "details": [
+    {
+     "pid": 3585,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    }
+   ]
+  },
+  {
+   "block_id": "r01-k01",
+   "approach": "single-direct",
+   "consumers": 1,
+   "warmup": false,
+   "collector_sets": 1,
+   "collector_level_duplicates": 4,
+   "collector_level_duplicates_per_set": 4.0,
+   "consumer_delivered_duplicates": 4,
+   "classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 4,
+    "zombie_confirmed": 3,
+    "zombie_window_consistent": 4,
+    "unclassified": 0
+   },
+   "details": [
+    {
+     "pid": 3610,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    },
+    {
+     "pid": 3622,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    },
+    {
+     "pid": 3662,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    },
+    {
+     "pid": 3684,
+     "state": "R",
+     "zombie_confirmed": false,
+     "in_zombie_window": true
+    }
+   ]
+  },
+  {
+   "block_id": "r01-k01",
+   "approach": "usef",
+   "consumers": 1,
+   "warmup": false,
+   "collector_sets": 1,
+   "collector_level_duplicates": 3,
+   "collector_level_duplicates_per_set": 3.0,
+   "consumer_delivered_duplicates": 3,
+   "classification": {
+    "genuine_creation": 40,
+    "genuine_exec_transition": 0,
+    "spurious_unreadable_exe": 3,
+    "zombie_confirmed": 3,
+    "zombie_window_consistent": 3,
+    "unclassified": 0
+   },
+   "details": [
+    {
+     "pid": 3751,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    },
+    {
+     "pid": 3761,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    },
+    {
+     "pid": 3771,
+     "state": "Z",
+     "zombie_confirmed": true,
+     "in_zombie_window": true
+    }
+   ]
+  }
+ ],
+ "note": "zombie_confirmed = procfs state 'Z' observed in the same poll (observation); zombie_window_consistent = poll time between expected exit and reap (inference from timing)."
+}

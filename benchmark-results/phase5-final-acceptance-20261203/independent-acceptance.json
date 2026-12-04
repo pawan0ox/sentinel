@@ -1,0 +1,267 @@
+{
+  "archive": {
+    "bytes": 52692,
+    "regular_members": 12,
+    "session": "phase5-audit-20261203T070912Z-nP4FcS",
+    "sha256": "7af1ee6e4a52013bcba183192dd52781189987057145dbd1050ccaaeb1e5d56d"
+  },
+  "candidate": {
+    "backup_inventory_sha256": "58025d9e5c0eae82462ac6a75bd8c9c3130ff86b7343230d520794fb6526a576",
+    "current_entries_matching": 187,
+    "entries": 194,
+    "manifest_sha256": "ebf51c1062d9056ab9278e33d76812ef4d13eafa2851f1c9455012b87dc663b3",
+    "reconstructed_from_verified_backup": [
+      "CHANGELOG.md",
+      "IMPLEMENTATION_STATUS.md",
+      "README.md",
+      "docs/IMPLEMENTATION_ROADMAP.md",
+      "docs/PHASE5_DEVELOPMENT_CHECKPOINT.md",
+      "docs/SENTINEL_HANDOVER_CHECKLIST.md",
+      "docs/SENTINEL_TEAM_HANDOVER.md"
+    ]
+  },
+  "exit_status": {
+    "logging": 0,
+    "runner": 0,
+    "source_after": 0
+  },
+  "gates": {
+    "candidate_after": true,
+    "candidate_before": true,
+    "clean_shutdown": true,
+    "cn_proc_self_test": true,
+    "explainable_safe_recommendation": true,
+    "native_ordinary_user": true,
+    "no_harness_errors": true,
+    "owned_exact_sen_103": true,
+    "owned_workload": true,
+    "sqlite_integrity": true,
+    "zero_host_actions_or_reservations": true
+  },
+  "harness_errors": [],
+  "native": {
+    "cpus": 4,
+    "filesystem": "ext4",
+    "kernel": "6.16.8+kali-amd64",
+    "os": "Kali Linux",
+    "python": "3.14.7",
+    "ram_gib_approx": 5.9,
+    "time_offsets_ns": {
+      "boottime": 0,
+      "monotonic": 0
+    },
+    "uid": 1000
+  },
+  "pass": true,
+  "research": {
+    "conclusion": "partially_supported",
+    "development_cases": 48,
+    "held_out_cases": 240,
+    "held_out_sha256": "a8b8b35af4517a3a08e6092087783ec2d14a0ef2c84f2b82542e05e3cfe79b9a",
+    "held_out_templates": 10,
+    "original_result_sha256": "2a902a41380129355c55a0afeb45e52bf8eaefab17986cc0f47280fc10aa6b5f",
+    "phase4_manifest_sha256": "0a13d3cb49a321ff3f04815d0bb8140656c9bba02c49d68a6a1d4664c71c78b1",
+    "profiles": {
+      "phase4": {
+        "config_sha256": "c05ab5d196ce8aa2c5d2fa6e32851479dcc864d2468df652fa08fbbac512d85d",
+        "counts": {
+          "correct": 125,
+          "incorrect": 115,
+          "missed_simulation": 13,
+          "unnecessary_intervention": 91,
+          "unnecessary_review": 11
+        },
+        "medians": {
+          "cpu_s": 0.001239849000000015,
+          "median_decision_us": 3.8299995139823295,
+          "p95_decision_us": 7.778649523970671,
+          "peak_worker_rss_kib": 41896,
+          "throughput_per_s": 197940.43005267612,
+          "wall_s": 0.0012124859986215597
+        },
+        "recommendation_accuracy_percent": 52.08,
+        "repetitions": 5
+      },
+      "phase5": {
+        "config_sha256": "b8df63fe30dcef4c7d7b443520a0773fa97e0298788748a3867b8bf739c39c27",
+        "counts": {
+          "correct": 205,
+          "incorrect": 35,
+          "missed_simulation": 0,
+          "unnecessary_intervention": 24,
+          "unnecessary_review": 11
+        },
+        "medians": {
+          "cpu_s": 0.005930465999999995,
+          "median_decision_us": 24.64400040480541,
+          "p95_decision_us": 35.30310023052152,
+          "peak_worker_rss_kib": 41316,
+          "throughput_per_s": 40682.68943348424,
+          "wall_s": 0.005899314999624039
+        },
+        "recommendation_accuracy_percent": 85.42,
+        "repetitions": 5
+      }
+    },
+    "scope": "Controlled recommendations only. No equivalent Phase 4 authorization workflow."
+  },
+  "schema": "sentinel-phase5-independent-acceptance-v1",
+  "source_logs": {
+    "files_after": 194,
+    "files_before": 194,
+    "transfer_entries": 196
+  },
+  "sqlite": {
+    "audit_executed_flag": true,
+    "child": {
+      "event_id": "d57d705d422b4944960d1880da7bcda1",
+      "pid": 57005,
+      "starttime": 667002
+    },
+    "child_anchor": "process:57005:667002",
+    "continuity_generation": 0,
+    "database_sha256": "9b562f7683978fa6ba23d04c88a771f8423c3e1d4af12e0886d854647be51467",
+    "decision_id": "de6ecb94757b4d4795a5e3f6767cf674",
+    "detection_id": "88517c579d9f4873990a506375d9e759",
+    "durable_shutdown_timestamp": true,
+    "empty_wal": true,
+    "evidence_confidence": 1.0,
+    "evidence_quality": "observed",
+    "exact_owned_relationship": true,
+    "foreign_key_check_violations": 0,
+    "incident_id": "58ef0c7a84904594",
+    "incident_status": "observed",
+    "integrity_check": [
+      "ok"
+    ],
+    "observed_containment_actions": 0,
+    "parent": {
+      "event_id": "647d7bdc1a5748c89a16100df8305f13",
+      "pid": 56988,
+      "starttime": 666802
+    },
+    "persisted_event_types": {
+      "device.usb.observed": 2,
+      "process.created": 64,
+      "process.exited": 49,
+      "process.observed": 194
+    },
+    "persisted_sources": {
+      "process": 209,
+      "process_events": 98,
+      "usb": 2
+    },
+    "policy_action": "LOG",
+    "policy_mode": "audit",
+    "policy_outcome": "logged",
+    "policy_recomputed": true,
+    "recommendation": "observe",
+    "restrictions": [
+      "below_simulation_score",
+      "independent_corroboration_required"
+    ],
+    "risk_band": "normal",
+    "risk_score": 20.0,
+    "rule": "SEN-103",
+    "rule_severity": "high",
+    "table_counts": {
+      "detections": 1,
+      "events": 309,
+      "incident_events": 2,
+      "incidents": 1,
+      "policy_decisions": 1,
+      "response_workflows": 0
+    },
+    "thresholds": {
+      "approval_seconds": 20,
+      "max_evidence_age_s": 60,
+      "minimum_confidence": 0.8,
+      "review_score": 25,
+      "simulation_score": 50
+    }
+  },
+  "telemetry": {
+    "connector_metadata": {
+      "create": {
+        "complete": 44,
+        "historical": 12,
+        "partial": 3,
+        "total": 49,
+        "unavailable": 2
+      },
+      "exec_transition": {
+        "complete": 0,
+        "historical": 0,
+        "partial": 0,
+        "total": 0,
+        "unavailable": 0
+      },
+      "exit": {
+        "complete": 44,
+        "historical": 47,
+        "partial": 3,
+        "total": 49,
+        "unavailable": 2
+      }
+    },
+    "connector_queue_drained": 98,
+    "connector_queue_high_water": 16,
+    "delivery": {
+      "complete_fanouts": 309,
+      "dispatched": 309,
+      "normalized": 309,
+      "persisted": 309,
+      "published": 309
+    },
+    "errors": {
+      "collector": 0,
+      "connector_listener": 0,
+      "listener": 0,
+      "normalizer": 0,
+      "rules": 0,
+      "runtime": 0,
+      "storage": 0,
+      "subscriber": 0
+    },
+    "fabric_drops": 0,
+    "known_dropped_observations": 0,
+    "loss_indicators": {
+      "queue_overflow": 0,
+      "socket_failure": 0,
+      "transport_enobufs": 0,
+      "transport_truncation": 0
+    },
+    "lost_notification_count": null,
+    "observations": {
+      "file": 0,
+      "network": 0,
+      "process": 209,
+      "process_events": 98,
+      "usb": 2
+    },
+    "queue_drops": 0,
+    "reconciliation_outcome": "not_required",
+    "runtime_loops": 43,
+    "sequence_discontinuities_advisory": 0,
+    "sequence_records_inspected": 142,
+    "shutdown": {
+      "collector_pending": 0,
+      "fabric_pending": 0,
+      "failures": [],
+      "state": "complete",
+      "storage_pending": 0
+    },
+    "shutdown_socket_snapshot_freshness": [
+      {
+        "age_s": 0.0,
+        "source": "fresh"
+      },
+      {
+        "age_s": 0.0005691809992640628,
+        "source": "cache"
+      }
+    ],
+    "socket_drops_at_final_read": null,
+    "socket_drops_at_preflight": 0
+  }
+}

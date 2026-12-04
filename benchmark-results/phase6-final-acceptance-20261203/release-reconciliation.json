@@ -1,0 +1,58 @@
+{
+  "added_closure_paths": [
+    "benchmark-results/phase6-final-acceptance-20261203/ACCEPTANCE_MATRIX.md",
+    "benchmark-results/phase6-final-acceptance-20261203/README.md",
+    "benchmark-results/phase6-final-acceptance-20261203/RELEASE_ALLOWLIST.txt",
+    "benchmark-results/phase6-final-acceptance-20261203/SHA256SUMS",
+    "benchmark-results/phase6-final-acceptance-20261203/closure-inventory.json",
+    "benchmark-results/phase6-final-acceptance-20261203/independent-acceptance.json",
+    "benchmark-results/phase6-final-acceptance-20261203/native-archive.sha256",
+    "benchmark-results/phase6-final-acceptance-20261203/recompute.py",
+    "benchmark-results/phase6-final-acceptance-20261203/release-integrity.sha256",
+    "benchmark-results/phase6-final-acceptance-20261203/release-reconciliation.json",
+    "benchmark-results/phase6-final-acceptance-20261203/verification-summary.json",
+    "docs/PHASE6_FINAL_ACCEPTANCE_REPORT.md",
+    "docs/PHASE6_FINAL_RELEASE_REVIEW.md"
+  ],
+  "allowlist": "benchmark-results/phase6-final-acceptance-20261203/RELEASE_ALLOWLIST.txt",
+  "closure_updates_in_existing_allowlist": [
+    "CHANGELOG.md",
+    "IMPLEMENTATION_STATUS.md",
+    "README.md",
+    "TESTING.md",
+    "docs/IMPLEMENTATION_ROADMAP.md",
+    "docs/PHASE6_DEVELOPMENT_CHECKPOINT.md",
+    "docs/SENTINEL_HANDOVER_CHECKLIST.md",
+    "docs/SENTINEL_TEAM_HANDOVER.md"
+  ],
+  "development_allowlist_sha256": "ce5deacd1b5a6a5555b7b174a09edf0b053c5f740a31b3d97cefe565599593e1",
+  "excluded_phase5_paths_preserved": [
+    "benchmark-results/phase5-policy-20261203/PATH_INVENTORY.json",
+    "benchmark-results/phase5-policy-20261203/RELEASE_ALLOWLIST.txt",
+    "benchmark-results/phase5-policy-20261203/SHA256SUMS",
+    "benchmark-results/phase5-policy-20261203/dashboard-build.log",
+    "benchmark-results/phase5-policy-20261203/dashboard-test-final.log",
+    "benchmark-results/phase5-policy-20261203/dashboard-test.log",
+    "benchmark-results/phase5-policy-20261203/focused-attempt-1.log",
+    "benchmark-results/phase5-policy-20261203/focused-attempt-2.log",
+    "benchmark-results/phase5-policy-20261203/focused-attempt-3.log",
+    "benchmark-results/phase5-policy-20261203/focused-final.log",
+    "benchmark-results/phase5-policy-20261203/provenance.json",
+    "benchmark-results/phase5-policy-20261203/wsl-full.log",
+    "benchmark-results/phase5-policy-20261203/wsl-native-guard.json"
+  ],
+  "final_allowlist_sha256": "ce7f96e8b7864465122bb5225904ff43ae9255bff2f08a7aebbb6dc4bdeb7285",
+  "final_path_count": 68,
+  "introduced_paths": 50,
+  "modified_existing_paths": 18,
+  "other_exclusion_classes": [
+    "raw native archive and logs",
+    "private native database and registry",
+    "raw WSL diagnostics",
+    "generated frontend assets",
+    "virtual environments and dependency directories",
+    "local credentials",
+    "unrelated files and prior experimental artifacts"
+  ],
+  "previous_development_paths_kept": 55
+}

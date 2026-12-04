@@ -1,0 +1,914 @@
+{
+  "schema": "phase3d8-native-plan-v1",
+  "seed": 20261202,
+  "selected_families": [
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9",
+    "N10"
+  ],
+  "status": "planned",
+  "native_verification_performed": false,
+  "native": [
+    {
+      "family": "N6",
+      "repetition": 4,
+      "command": {
+        "cmd": "loss",
+        "batches": 2,
+        "burst": 16,
+        "rcvbuf": 65536,
+        "interval": 0.1,
+        "loss_anchors": 3,
+        "instrumentation": "off"
+      },
+      "process_count": 67,
+      "estimated_peak_children": 35,
+      "timeout_s": 65,
+      "index": 1,
+      "output": "runs/native-001",
+      "seed": 20262211,
+      "status": "planned"
+    },
+    {
+      "family": "N6",
+      "repetition": 3,
+      "command": {
+        "cmd": "loss",
+        "batches": 2,
+        "burst": 16,
+        "rcvbuf": 262144,
+        "interval": 0.1,
+        "loss_anchors": 3,
+        "instrumentation": "off"
+      },
+      "process_count": 67,
+      "estimated_peak_children": 35,
+      "timeout_s": 65,
+      "index": 2,
+      "output": "runs/native-002",
+      "seed": 20263220,
+      "status": "planned"
+    },
+    {
+      "family": "N3",
+      "repetition": 2,
+      "command": {
+        "cmd": "lifetimes",
+        "n": 3,
+        "reps": 1,
+        "spacing": 0.025,
+        "interval": 0.1,
+        "modes": [
+          "polling",
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "off"
+      },
+      "process_count": 63,
+      "estimated_peak_children": 21,
+      "timeout_s": 60,
+      "index": 3,
+      "output": "runs/native-003",
+      "seed": 20264229,
+      "status": "planned"
+    },
+    {
+      "family": "N3",
+      "repetition": 3,
+      "command": {
+        "cmd": "lifetimes",
+        "n": 3,
+        "reps": 1,
+        "spacing": 0.025,
+        "interval": 0.1,
+        "modes": [
+          "polling",
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "off"
+      },
+      "process_count": 63,
+      "estimated_peak_children": 21,
+      "timeout_s": 60,
+      "index": 4,
+      "output": "runs/native-004",
+      "seed": 20265238,
+      "status": "planned"
+    },
+    {
+      "family": "N6",
+      "repetition": 2,
+      "command": {
+        "cmd": "loss",
+        "batches": 2,
+        "burst": 16,
+        "rcvbuf": 4096,
+        "interval": 0.1,
+        "loss_anchors": 3,
+        "instrumentation": "off"
+      },
+      "process_count": 67,
+      "estimated_peak_children": 35,
+      "timeout_s": 65,
+      "index": 5,
+      "output": "runs/native-005",
+      "seed": 20266247,
+      "status": "planned"
+    },
+    {
+      "family": "N10",
+      "repetition": 0,
+      "command": {
+        "cmd": "lifetimes",
+        "n": 3,
+        "reps": 1,
+        "spacing": 0.025,
+        "interval": 0.1,
+        "modes": [
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "off"
+      },
+      "process_count": 42,
+      "estimated_peak_children": 21,
+      "timeout_s": 60,
+      "index": 6,
+      "output": "runs/native-006",
+      "seed": 20267256,
+      "status": "planned"
+    },
+    {
+      "family": "N10",
+      "repetition": 1,
+      "command": {
+        "cmd": "lifetimes",
+        "n": 3,
+        "reps": 1,
+        "spacing": 0.025,
+        "interval": 0.1,
+        "modes": [
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "off"
+      },
+      "process_count": 42,
+      "estimated_peak_children": 21,
+      "timeout_s": 60,
+      "index": 7,
+      "output": "runs/native-007",
+      "seed": 20268265,
+      "status": "planned"
+    },
+    {
+      "family": "N6",
+      "repetition": 2,
+      "command": {
+        "cmd": "loss",
+        "batches": 2,
+        "burst": 16,
+        "rcvbuf": 262144,
+        "interval": 0.1,
+        "loss_anchors": 3,
+        "instrumentation": "off"
+      },
+      "process_count": 67,
+      "estimated_peak_children": 35,
+      "timeout_s": 65,
+      "index": 8,
+      "output": "runs/native-008",
+      "seed": 20269274,
+      "status": "planned"
+    },
+    {
+      "family": "N10",
+      "repetition": 3,
+      "command": {
+        "cmd": "lifetimes",
+        "n": 3,
+        "reps": 1,
+        "spacing": 0.025,
+        "interval": 0.1,
+        "modes": [
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "on"
+      },
+      "process_count": 42,
+      "estimated_peak_children": 21,
+      "timeout_s": 60,
+      "index": 9,
+      "output": "runs/native-009",
+      "seed": 20270283,
+      "status": "planned"
+    },
+    {
+      "family": "N10",
+      "repetition": 0,
+      "command": {
+        "cmd": "lifetimes",
+        "n": 3,
+        "reps": 1,
+        "spacing": 0.025,
+        "interval": 0.1,
+        "modes": [
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "on"
+      },
+      "process_count": 42,
+      "estimated_peak_children": 21,
+      "timeout_s": 60,
+      "index": 10,
+      "output": "runs/native-010",
+      "seed": 20271292,
+      "status": "planned"
+    },
+    {
+      "family": "N6",
+      "repetition": 3,
+      "command": {
+        "cmd": "loss",
+        "batches": 2,
+        "burst": 16,
+        "rcvbuf": 4096,
+        "interval": 0.1,
+        "loss_anchors": 3,
+        "instrumentation": "off"
+      },
+      "process_count": 67,
+      "estimated_peak_children": 35,
+      "timeout_s": 65,
+      "index": 11,
+      "output": "runs/native-011",
+      "seed": 20272301,
+      "status": "planned"
+    },
+    {
+      "family": "N8",
+      "repetition": 0,
+      "command": {
+        "cmd": "downstream",
+        "n": 4,
+        "life": 0.25,
+        "interval": 0.1,
+        "instrumentation": "off"
+      },
+      "process_count": 16,
+      "estimated_peak_children": 12,
+      "timeout_s": 90,
+      "index": 12,
+      "output": "runs/native-012",
+      "seed": 20273310,
+      "status": "planned"
+    },
+    {
+      "family": "N8",
+      "repetition": 2,
+      "command": {
+        "cmd": "downstream",
+        "n": 4,
+        "life": 0.25,
+        "interval": 0.1,
+        "instrumentation": "off"
+      },
+      "process_count": 16,
+      "estimated_peak_children": 12,
+      "timeout_s": 90,
+      "index": 13,
+      "output": "runs/native-013",
+      "seed": 20274319,
+      "status": "planned"
+    },
+    {
+      "family": "N3",
+      "repetition": 1,
+      "command": {
+        "cmd": "lifetimes",
+        "n": 3,
+        "reps": 1,
+        "spacing": 0.025,
+        "interval": 0.1,
+        "modes": [
+          "polling",
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "off"
+      },
+      "process_count": 63,
+      "estimated_peak_children": 21,
+      "timeout_s": 60,
+      "index": 14,
+      "output": "runs/native-014",
+      "seed": 20275328,
+      "status": "planned"
+    },
+    {
+      "family": "N6",
+      "repetition": 0,
+      "command": {
+        "cmd": "loss",
+        "batches": 2,
+        "burst": 16,
+        "rcvbuf": 65536,
+        "interval": 0.1,
+        "loss_anchors": 3,
+        "instrumentation": "off"
+      },
+      "process_count": 67,
+      "estimated_peak_children": 35,
+      "timeout_s": 65,
+      "index": 15,
+      "output": "runs/native-015",
+      "seed": 20276337,
+      "status": "planned"
+    },
+    {
+      "family": "N10",
+      "repetition": 1,
+      "command": {
+        "cmd": "lifetimes",
+        "n": 3,
+        "reps": 1,
+        "spacing": 0.025,
+        "interval": 0.1,
+        "modes": [
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "on"
+      },
+      "process_count": 42,
+      "estimated_peak_children": 21,
+      "timeout_s": 60,
+      "index": 16,
+      "output": "runs/native-016",
+      "seed": 20277346,
+      "status": "planned"
+    },
+    {
+      "family": "N4",
+      "repetition": 4,
+      "command": {
+        "cmd": "concurrent",
+        "batches": 1,
+        "gap": 0.5,
+        "life": 0.005,
+        "interval": 0.1,
+        "modes": [
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "off"
+      },
+      "process_count": 320,
+      "estimated_peak_children": 100,
+      "timeout_s": 60,
+      "index": 17,
+      "output": "runs/native-017",
+      "seed": 20278355,
+      "status": "planned"
+    },
+    {
+      "family": "N6",
+      "repetition": 1,
+      "command": {
+        "cmd": "loss",
+        "batches": 2,
+        "burst": 16,
+        "rcvbuf": 262144,
+        "interval": 0.1,
+        "loss_anchors": 3,
+        "instrumentation": "off"
+      },
+      "process_count": 67,
+      "estimated_peak_children": 35,
+      "timeout_s": 65,
+      "index": 18,
+      "output": "runs/native-018",
+      "seed": 20279364,
+      "status": "planned"
+    },
+    {
+      "family": "N6",
+      "repetition": 4,
+      "command": {
+        "cmd": "loss",
+        "batches": 2,
+        "burst": 16,
+        "rcvbuf": 4096,
+        "interval": 0.1,
+        "loss_anchors": 3,
+        "instrumentation": "off"
+      },
+      "process_count": 67,
+      "estimated_peak_children": 35,
+      "timeout_s": 65,
+      "index": 19,
+      "output": "runs/native-019",
+      "seed": 20280373,
+      "status": "planned"
+    },
+    {
+      "family": "N10",
+      "repetition": 3,
+      "command": {
+        "cmd": "lifetimes",
+        "n": 3,
+        "reps": 1,
+        "spacing": 0.025,
+        "interval": 0.1,
+        "modes": [
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "off"
+      },
+      "process_count": 42,
+      "estimated_peak_children": 21,
+      "timeout_s": 60,
+      "index": 20,
+      "output": "runs/native-020",
+      "seed": 20281382,
+      "status": "planned"
+    },
+    {
+      "family": "N4",
+      "repetition": 3,
+      "command": {
+        "cmd": "concurrent",
+        "batches": 1,
+        "gap": 0.5,
+        "life": 0.005,
+        "interval": 0.1,
+        "modes": [
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "off"
+      },
+      "process_count": 320,
+      "estimated_peak_children": 100,
+      "timeout_s": 60,
+      "index": 21,
+      "output": "runs/native-021",
+      "seed": 20282391,
+      "status": "planned"
+    },
+    {
+      "family": "N3",
+      "repetition": 4,
+      "command": {
+        "cmd": "lifetimes",
+        "n": 3,
+        "reps": 1,
+        "spacing": 0.025,
+        "interval": 0.1,
+        "modes": [
+          "polling",
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "off"
+      },
+      "process_count": 63,
+      "estimated_peak_children": 21,
+      "timeout_s": 60,
+      "index": 22,
+      "output": "runs/native-022",
+      "seed": 20283400,
+      "status": "planned"
+    },
+    {
+      "family": "N6",
+      "repetition": 0,
+      "command": {
+        "cmd": "loss",
+        "batches": 2,
+        "burst": 16,
+        "rcvbuf": 4096,
+        "interval": 0.1,
+        "loss_anchors": 3,
+        "instrumentation": "off"
+      },
+      "process_count": 67,
+      "estimated_peak_children": 35,
+      "timeout_s": 65,
+      "index": 23,
+      "output": "runs/native-023",
+      "seed": 20284409,
+      "status": "planned"
+    },
+    {
+      "family": "N6",
+      "repetition": 3,
+      "command": {
+        "cmd": "loss",
+        "batches": 2,
+        "burst": 16,
+        "rcvbuf": 65536,
+        "interval": 0.1,
+        "loss_anchors": 3,
+        "instrumentation": "off"
+      },
+      "process_count": 67,
+      "estimated_peak_children": 35,
+      "timeout_s": 65,
+      "index": 24,
+      "output": "runs/native-024",
+      "seed": 20285418,
+      "status": "planned"
+    },
+    {
+      "family": "N6",
+      "repetition": 0,
+      "command": {
+        "cmd": "loss",
+        "batches": 2,
+        "burst": 16,
+        "rcvbuf": 262144,
+        "interval": 0.1,
+        "loss_anchors": 3,
+        "instrumentation": "off"
+      },
+      "process_count": 67,
+      "estimated_peak_children": 35,
+      "timeout_s": 65,
+      "index": 25,
+      "output": "runs/native-025",
+      "seed": 20286427,
+      "status": "planned"
+    },
+    {
+      "family": "N10",
+      "repetition": 2,
+      "command": {
+        "cmd": "lifetimes",
+        "n": 3,
+        "reps": 1,
+        "spacing": 0.025,
+        "interval": 0.1,
+        "modes": [
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "on"
+      },
+      "process_count": 42,
+      "estimated_peak_children": 21,
+      "timeout_s": 60,
+      "index": 26,
+      "output": "runs/native-026",
+      "seed": 20287436,
+      "status": "planned"
+    },
+    {
+      "family": "N9",
+      "repetition": 0,
+      "command": {
+        "cmd": "stability",
+        "duration": 90,
+        "interval": 0.1,
+        "instrumentation": "off"
+      },
+      "process_count": 360,
+      "estimated_peak_children": 8,
+      "timeout_s": 135,
+      "index": 27,
+      "output": "runs/native-027",
+      "seed": 20288445,
+      "status": "planned"
+    },
+    {
+      "family": "N4",
+      "repetition": 0,
+      "command": {
+        "cmd": "concurrent",
+        "batches": 1,
+        "gap": 0.5,
+        "life": 0.005,
+        "interval": 0.1,
+        "modes": [
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "off"
+      },
+      "process_count": 320,
+      "estimated_peak_children": 100,
+      "timeout_s": 60,
+      "index": 28,
+      "output": "runs/native-028",
+      "seed": 20289454,
+      "status": "planned"
+    },
+    {
+      "family": "N6",
+      "repetition": 2,
+      "command": {
+        "cmd": "loss",
+        "batches": 2,
+        "burst": 16,
+        "rcvbuf": 65536,
+        "interval": 0.1,
+        "loss_anchors": 3,
+        "instrumentation": "off"
+      },
+      "process_count": 67,
+      "estimated_peak_children": 35,
+      "timeout_s": 65,
+      "index": 29,
+      "output": "runs/native-029",
+      "seed": 20290463,
+      "status": "planned"
+    },
+    {
+      "family": "N10",
+      "repetition": 4,
+      "command": {
+        "cmd": "lifetimes",
+        "n": 3,
+        "reps": 1,
+        "spacing": 0.025,
+        "interval": 0.1,
+        "modes": [
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "on"
+      },
+      "process_count": 42,
+      "estimated_peak_children": 21,
+      "timeout_s": 60,
+      "index": 30,
+      "output": "runs/native-030",
+      "seed": 20291472,
+      "status": "planned"
+    },
+    {
+      "family": "N6",
+      "repetition": 1,
+      "command": {
+        "cmd": "loss",
+        "batches": 2,
+        "burst": 16,
+        "rcvbuf": 4096,
+        "interval": 0.1,
+        "loss_anchors": 3,
+        "instrumentation": "off"
+      },
+      "process_count": 67,
+      "estimated_peak_children": 35,
+      "timeout_s": 65,
+      "index": 31,
+      "output": "runs/native-031",
+      "seed": 20292481,
+      "status": "planned"
+    },
+    {
+      "family": "N8",
+      "repetition": 1,
+      "command": {
+        "cmd": "downstream",
+        "n": 4,
+        "life": 0.25,
+        "interval": 0.1,
+        "instrumentation": "off"
+      },
+      "process_count": 16,
+      "estimated_peak_children": 12,
+      "timeout_s": 90,
+      "index": 32,
+      "output": "runs/native-032",
+      "seed": 20293490,
+      "status": "planned"
+    },
+    {
+      "family": "N10",
+      "repetition": 4,
+      "command": {
+        "cmd": "lifetimes",
+        "n": 3,
+        "reps": 1,
+        "spacing": 0.025,
+        "interval": 0.1,
+        "modes": [
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "off"
+      },
+      "process_count": 42,
+      "estimated_peak_children": 21,
+      "timeout_s": 60,
+      "index": 33,
+      "output": "runs/native-033",
+      "seed": 20294499,
+      "status": "planned"
+    },
+    {
+      "family": "N4",
+      "repetition": 2,
+      "command": {
+        "cmd": "concurrent",
+        "batches": 1,
+        "gap": 0.5,
+        "life": 0.005,
+        "interval": 0.1,
+        "modes": [
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "off"
+      },
+      "process_count": 320,
+      "estimated_peak_children": 100,
+      "timeout_s": 60,
+      "index": 34,
+      "output": "runs/native-034",
+      "seed": 20295508,
+      "status": "planned"
+    },
+    {
+      "family": "N6",
+      "repetition": 4,
+      "command": {
+        "cmd": "loss",
+        "batches": 2,
+        "burst": 16,
+        "rcvbuf": 262144,
+        "interval": 0.1,
+        "loss_anchors": 3,
+        "instrumentation": "off"
+      },
+      "process_count": 67,
+      "estimated_peak_children": 35,
+      "timeout_s": 65,
+      "index": 35,
+      "output": "runs/native-035",
+      "seed": 20296517,
+      "status": "planned"
+    },
+    {
+      "family": "N4",
+      "repetition": 1,
+      "command": {
+        "cmd": "concurrent",
+        "batches": 1,
+        "gap": 0.5,
+        "life": 0.005,
+        "interval": 0.1,
+        "modes": [
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "off"
+      },
+      "process_count": 320,
+      "estimated_peak_children": 100,
+      "timeout_s": 60,
+      "index": 36,
+      "output": "runs/native-036",
+      "seed": 20297526,
+      "status": "planned"
+    },
+    {
+      "family": "N3",
+      "repetition": 0,
+      "command": {
+        "cmd": "lifetimes",
+        "n": 3,
+        "reps": 1,
+        "spacing": 0.025,
+        "interval": 0.1,
+        "modes": [
+          "polling",
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "off"
+      },
+      "process_count": 63,
+      "estimated_peak_children": 21,
+      "timeout_s": 60,
+      "index": 37,
+      "output": "runs/native-037",
+      "seed": 20298535,
+      "status": "planned"
+    },
+    {
+      "family": "N10",
+      "repetition": 2,
+      "command": {
+        "cmd": "lifetimes",
+        "n": 3,
+        "reps": 1,
+        "spacing": 0.025,
+        "interval": 0.1,
+        "modes": [
+          "events",
+          "hybrid"
+        ],
+        "instrumentation": "off"
+      },
+      "process_count": 42,
+      "estimated_peak_children": 21,
+      "timeout_s": 60,
+      "index": 38,
+      "output": "runs/native-038",
+      "seed": 20299544,
+      "status": "planned"
+    },
+    {
+      "family": "N6",
+      "repetition": 1,
+      "command": {
+        "cmd": "loss",
+        "batches": 2,
+        "burst": 16,
+        "rcvbuf": 65536,
+        "interval": 0.1,
+        "loss_anchors": 3,
+        "instrumentation": "off"
+      },
+      "process_count": 67,
+      "estimated_peak_children": 35,
+      "timeout_s": 65,
+      "index": 39,
+      "output": "runs/native-039",
+      "seed": 20300553,
+      "status": "planned"
+    }
+  ],
+  "synthetic": [
+    {
+      "name": "collector-fault-campaign",
+      "output": "synthetic/collector",
+      "timeout_s": 120,
+      "status": "planned"
+    },
+    {
+      "name": "downstream-fault-tests",
+      "output": "synthetic/downstream",
+      "timeout_s": 120,
+      "status": "planned"
+    }
+  ],
+  "mandatory": [
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9",
+    "N10"
+  ],
+  "resource_policy": {
+    "max_children": 100,
+    "minimum_mem_available_kib": 524288,
+    "load_per_online_cpu": 2,
+    "poll_interval_s": 15,
+    "max_episode_s": 180,
+    "max_cumulative_s": 300
+  },
+  "full_campaign_regression": "fresh_same_campaign",
+  "conditional": [
+    "Actual transport loss and identity-specific recovery require observed loss in N6."
+  ],
+  "optional": [
+    "Native PID reuse under normal PID limits",
+    "Six-hour soak"
+  ],
+  "invocations_by_family": {
+    "N6": 15,
+    "N3": 5,
+    "N10": 10,
+    "N8": 3,
+    "N4": 5,
+    "N9": 1
+  },
+  "scheduled_workload_creations": 3748,
+  "estimated_peak_children": 100,
+  "native_command_timeouts_s": 2580,
+  "synthetic_command_timeouts_s": 240,
+  "mode": "plan-only",
+  "manifest_path": "scripts/native_validation/phase3d8_resource_recovery_candidate_manifest.sha256",
+  "max_duration_s": 3600,
+  "preflight_regression_timeout_s": 900
+}

@@ -1,0 +1,5 @@
+ALERT incident 7a07b024774d4c44 [suspicious 27.0] Removable-device executable observed
+ALERT incident 245715f3002e40f4 [suspicious 40.0] Writable executable followed by repeated sensitive file changes
+ALERT incident 964d7cad559949a2 [suspicious 35.0] Writable shell followed by attributed outbound activity
+ALERT incident 844dcf1a9987456c [suspicious 45.0] Writable executable followed by unexpected elevation
+{"fixture_replay": true, "incidents": [{"id": "844dcf1a9987456c", "rules": ["SEN-107"]}, {"id": "6c53fb95cb6543ed", "rules": ["SEN-106"]}, {"id": "964d7cad559949a2", "rules": ["SEN-105"]}, {"id": "245715f3002e40f4", "rules": ["SEN-104"]}, {"id": "5bdd7e0179bc421c", "rules": ["SEN-103"]}, {"id": "7a07b024774d4c44", "rules": ["SEN-101"]}]}

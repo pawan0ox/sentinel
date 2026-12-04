@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-label="P95 latency (µs) versus consumer count">
+<style>svg{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e4e3df}.axis{stroke:#bdbcb6}.ring{stroke:#fcfcfb}.s0{stroke:#2a78d6}.f0{fill:#2a78d6}.s1{stroke:#eb6834}.f1{fill:#eb6834}.s2{stroke:#1baf7a}.f2{fill:#1baf7a}@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.grid{stroke:#33332f}.axis{stroke:#55544f}.ring{stroke:#1a1a19}.s0{stroke:#3987e5}.f0{fill:#3987e5}.s1{stroke:#d95926}.f1{fill:#d95926}.s2{stroke:#199e70}.f2{fill:#199e70}}</style>
+<rect class="bg" width="760" height="420"/>
+<text class="t1" x="84" y="26" font-size="16" font-weight="600">P95 latency (µs) vs consumers</text>
+<text class="t2" x="84" y="46" font-size="12">50,000 logical events · batch size 1 · median of valid repetitions · source: aggregated.json</text>
+<line class="grid" x1="84" x2="560" y1="364.0" y2="364.0" stroke-width="1"/>
+<text class="t2" x="76" y="368.0" font-size="11" text-anchor="end">0.0</text>
+<line class="grid" x1="84" x2="560" y1="308.0" y2="308.0" stroke-width="1"/>
+<text class="t2" x="76" y="312.0" font-size="11" text-anchor="end">20.0</text>
+<line class="grid" x1="84" x2="560" y1="252.0" y2="252.0" stroke-width="1"/>
+<text class="t2" x="76" y="256.0" font-size="11" text-anchor="end">40.0</text>
+<line class="grid" x1="84" x2="560" y1="196.0" y2="196.0" stroke-width="1"/>
+<text class="t2" x="76" y="200.0" font-size="11" text-anchor="end">60.0</text>
+<line class="grid" x1="84" x2="560" y1="140.0" y2="140.0" stroke-width="1"/>
+<text class="t2" x="76" y="144.0" font-size="11" text-anchor="end">80.0</text>
+<line class="grid" x1="84" x2="560" y1="84.0" y2="84.0" stroke-width="1"/>
+<text class="t2" x="76" y="88.0" font-size="11" text-anchor="end">100.0</text>
+<line class="axis" x1="84" x2="560" y1="364" y2="364" stroke-width="1"/>
+<text class="t2" x="84.0" y="382" font-size="11" text-anchor="middle">1</text>
+<text class="t2" x="203.0" y="382" font-size="11" text-anchor="middle">2</text>
+<text class="t2" x="322.0" y="382" font-size="11" text-anchor="middle">4</text>
+<text class="t2" x="441.0" y="382" font-size="11" text-anchor="middle">8</text>
+<text class="t2" x="560.0" y="382" font-size="11" text-anchor="middle">16</text>
+<text class="t2" x="322.0" y="406" font-size="12" text-anchor="middle">consumers (log₂ spacing)</text>
+<path class="s0" d="M84.0,345.3 L203.0,327.7 L322.0,294.4 L441.0,228.9 L560.0,103.5" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f0 ring" cx="84.0" cy="345.3" r="4.5" stroke-width="2"><title>Independent pipelines (A) · 1 consumers · 6.7</title></circle>
+<circle class="f0 ring" cx="203.0" cy="327.7" r="4.5" stroke-width="2"><title>Independent pipelines (A) · 2 consumers · 13.0</title></circle>
+<circle class="f0 ring" cx="322.0" cy="294.4" r="4.5" stroke-width="2"><title>Independent pipelines (A) · 4 consumers · 24.9</title></circle>
+<circle class="f0 ring" cx="441.0" cy="228.9" r="4.5" stroke-width="2"><title>Independent pipelines (A) · 8 consumers · 48.2</title></circle>
+<circle class="f0 ring" cx="560.0" cy="103.5" r="4.5" stroke-width="2"><title>Independent pipelines (A) · 16 consumers · 93.0</title></circle>
+<path class="s1" d="M84.0,331.3 L203.0,327.9 L322.0,321.1 L441.0,307.8 L560.0,284.8" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f1 ring" cx="84.0" cy="331.3" r="4.5" stroke-width="2"><title>Shared USEF (B) · 1 consumers · 11.7</title></circle>
+<circle class="f1 ring" cx="203.0" cy="327.9" r="4.5" stroke-width="2"><title>Shared USEF (B) · 2 consumers · 12.9</title></circle>
+<circle class="f1 ring" cx="322.0" cy="321.1" r="4.5" stroke-width="2"><title>Shared USEF (B) · 4 consumers · 15.3</title></circle>
+<circle class="f1 ring" cx="441.0" cy="307.8" r="4.5" stroke-width="2"><title>Shared USEF (B) · 8 consumers · 20.1</title></circle>
+<circle class="f1 ring" cx="560.0" cy="284.8" r="4.5" stroke-width="2"><title>Shared USEF (B) · 16 consumers · 28.3</title></circle>
+<path class="s2" d="M84.0,344.2 L203.0,341.3 L322.0,335.7 L441.0,325.4 L560.0,307.0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f2 ring" cx="84.0" cy="344.2" r="4.5" stroke-width="2"><title>Shared, no fabric (C, reference) · 1 consumers · 7.1</title></circle>
+<circle class="f2 ring" cx="203.0" cy="341.3" r="4.5" stroke-width="2"><title>Shared, no fabric (C, reference) · 2 consumers · 8.1</title></circle>
+<circle class="f2 ring" cx="322.0" cy="335.7" r="4.5" stroke-width="2"><title>Shared, no fabric (C, reference) · 4 consumers · 10.1</title></circle>
+<circle class="f2 ring" cx="441.0" cy="325.4" r="4.5" stroke-width="2"><title>Shared, no fabric (C, reference) · 8 consumers · 13.8</title></circle>
+<circle class="f2 ring" cx="560.0" cy="307.0" r="4.5" stroke-width="2"><title>Shared, no fabric (C, reference) · 16 consumers · 20.3</title></circle>
+<circle class="f0" cx="574" cy="99.5" r="4"/>
+<text class="t1" x="584" y="103.5" font-size="12">Independent pipelines</text>
+<text class="t2" x="584" y="117.5" font-size="11">93.0</text>
+<circle class="f1" cx="574" cy="280.8" r="4"/>
+<text class="t1" x="584" y="284.8" font-size="12">Shared USEF</text>
+<text class="t2" x="584" y="298.8" font-size="11">28.3</text>
+<circle class="f2" cx="574" cy="310.8" r="4"/>
+<text class="t1" x="584" y="314.8" font-size="12">Shared, no fabric</text>
+<text class="t2" x="584" y="328.8" font-size="11">20.3</text>
+<line class="s0" x1="84" x2="102" y1="62" y2="62" stroke-width="2"/>
+<text class="t2" x="108" y="66" font-size="11">Independent pipelines (A)</text>
+<line class="s1" x1="303" x2="321" y1="62" y2="62" stroke-width="2"/>
+<text class="t2" x="327" y="66" font-size="11">Shared USEF (B)</text>
+<line class="s2" x1="452" x2="470" y1="62" y2="62" stroke-width="2"/>
+<text class="t2" x="476" y="66" font-size="11">Shared, no fabric (C, reference)</text>
+</svg>

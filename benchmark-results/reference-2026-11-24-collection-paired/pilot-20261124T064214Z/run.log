@@ -1,0 +1,29 @@
+06:42:16 plan written: 4 blocks, seed 20261116, balanced=False
+06:42:31 WARMUP warmup-0-k01 pos1 usef          ok  cpu 0.373s (u 0.212 s 0.161) act 0.732s cycles 46 overruns 0
+06:42:43 WARMUP warmup-0-k01 pos2 independent   ok  cpu 0.397s (u 0.215 s 0.181) act 0.784s cycles 46 overruns 0
+06:42:57 WARMUP warmup-0-k01 pos3 single-direct ok  cpu 0.360s (u 0.196 s 0.164) act 0.799s cycles 46 overruns 0
+06:42:58   calibration pre [cpu 0.412 wall 0.412] post [cpu 0.409 wall 0.409]
+06:43:12 WARMUP warmup-1-k16 pos1 independent   ok  cpu 2.784s (u 1.443 s 1.341) act 0.705s cycles 46 overruns 0
+06:43:26 WARMUP warmup-1-k16 pos2 usef          ok  cpu 0.406s (u 0.233 s 0.174) act 0.827s cycles 46 overruns 0
+06:43:41 WARMUP warmup-1-k16 pos3 single-direct ok  cpu 0.356s (u 0.178 s 0.179) act 0.777s cycles 46 overruns 0
+06:43:42   calibration pre [cpu 0.417 wall 0.417] post [cpu 0.426 wall 0.426]
+06:43:56 r00-k16 pos1 usef          ok  cpu 0.374s (u 0.237 s 0.138) act 0.782s cycles 46 overruns 0
+06:44:10 r00-k16 pos2 independent   ok  cpu 2.976s (u 1.696 s 1.280) act 0.600s cycles 46 overruns 0
+06:44:30 RESUME: 2/6 blocks complete; abandoned incomplete attempts: ['r00-k16#attempt0']; torn tail: none; code changed: False
+06:44:47 r00-k16 pos1 usef          ok  cpu 0.372s (u 0.210 s 0.163) act 0.833s cycles 46 overruns 0
+06:45:01 r00-k16 pos2 independent   ok  cpu 3.020s (u 1.497 s 1.523) act 0.638s cycles 46 overruns 0
+06:45:16 r00-k16 pos3 single-direct ok  cpu 0.335s (u 0.179 s 0.157) act 0.805s cycles 46 overruns 0
+06:45:18   calibration pre [cpu 0.459 wall 0.459] post [cpu 0.437 wall 0.437]
+06:45:36 r00-k01 pos1 independent   ok  cpu 0.421s (u 0.242 s 0.179) act 0.893s cycles 46 overruns 0
+06:45:53 r00-k01 pos2 single-direct ok  cpu 0.299s (u 0.152 s 0.147) act 0.839s cycles 46 overruns 0
+06:46:06 r00-k01 pos3 usef          ok  cpu 0.378s (u 0.267 s 0.112) act 0.758s cycles 46 overruns 0
+06:46:07   calibration pre [cpu 0.452 wall 0.452] post [cpu 0.419 wall 0.419]
+06:46:21 r01-k16 pos1 single-direct ok  cpu 0.406s (u 0.189 s 0.217) act 0.809s cycles 46 overruns 0
+06:46:35 r01-k16 pos2 independent   ok  cpu 2.909s (u 1.470 s 1.440) act 0.661s cycles 46 overruns 0
+06:46:48 r01-k16 pos3 usef          ok  cpu 0.316s (u 0.177 s 0.139) act 0.662s cycles 46 overruns 0
+06:46:49   calibration pre [cpu 0.410 wall 0.410] post [cpu 0.421 wall 0.421]
+06:47:05 r01-k01 pos1 independent   ok  cpu 0.353s (u 0.185 s 0.168) act 0.730s cycles 46 overruns 0
+06:47:19 r01-k01 pos2 single-direct ok  cpu 0.343s (u 0.177 s 0.165) act 0.728s cycles 46 overruns 0
+06:47:32 r01-k01 pos3 usef          ok  cpu 0.283s (u 0.159 s 0.124) act 0.625s cycles 46 overruns 0
+06:47:33   calibration pre [cpu 0.409 wall 0.409] post [cpu 0.416 wall 0.416]
+06:47:34 done: 18 runs (6 warm-up), invalid 0, abandoned (partial-block) runs 2, flagged blocks 0/4, extension recommended: False

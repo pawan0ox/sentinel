@@ -1,0 +1,8 @@
+{
+  "candidate_manifest_sha256": "4a684ddf14a07bac81c941309878b8f9224df0123a2aabf38221ff4b9c29d37e",
+  "exit": 0,
+  "mandatory_campaign_pass": true,
+  "postrun_source_verified": true,
+  "private_inventory_sha256": "a49f3be262b4aafef0d0827f48bb933ec510537b0995421f04a0dbb2e9440cd5",
+  "review": "requires owner inspection"
+}

@@ -1,0 +1,62 @@
+{
+  "checks": [
+    "unauthenticated reads rejected",
+    "synthetic scope advertised",
+    "two synthetic incidents",
+    "failed sign-in visible",
+    "synthetic and stale visible",
+    "credentials stay out of browser storage and URLs",
+    "navigation #/events",
+    "event type filter",
+    "no results state",
+    "navigation #/incidents",
+    "navigation #/incident/[id]",
+    "identity and evidence visible",
+    "recorded simulation visible",
+    "navigation #/process/[identity]",
+    "navigation #/process/[identity]",
+    "unavailable process surfaces an error state",
+    "navigation #/policy",
+    "simulation and denial summaries visible",
+    "navigation #/health",
+    "unavailable health values visible",
+    "navigation #/configuration",
+    "navigation #/",
+    "responsive layout has no page-wide horizontal overflow",
+    "keyboard navigation reaches the next route",
+    "no browser exceptions or external page requests",
+    "startup requires an operator registry",
+    "non-loopback binding is refused before serving",
+    "real local audit runtime returns telemetry",
+    "port already in use rejected",
+    "SQLite persists live telemetry through graceful shutdown",
+    "restart preserves existing database and credentials"
+  ],
+  "failures": [],
+  "screenshots": [
+    "overview.png",
+    "incident.png",
+    "process.png",
+    "health.png",
+    "overview-mobile.png"
+  ],
+  "browsers": {
+    "engine": "Chromium",
+    "desktop": [
+      1440,
+      1050
+    ],
+    "mobile": [
+      390,
+      844
+    ]
+  },
+  "deployment": {
+    "loopback": true,
+    "policy_mode": "audit",
+    "database_preserved": true,
+    "workflow_reservations": 0,
+    "shutdown": "complete",
+    "environment": "isolated local Linux/WSL"
+  }
+}

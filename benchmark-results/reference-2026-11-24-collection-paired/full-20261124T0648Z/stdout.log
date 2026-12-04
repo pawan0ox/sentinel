@@ -1,0 +1,210 @@
+06:47:52 plan written: 50 blocks, seed 20261116, balanced=True
+06:48:08 WARMUP warmup-0-k01 pos1 usef          ok  cpu 0.265s (u 0.145 s 0.119) act 0.642s cycles 46 overruns 0
+06:48:22 WARMUP warmup-0-k01 pos2 independent   ok  cpu 0.258s (u 0.124 s 0.134) act 0.709s cycles 46 overruns 0
+06:48:36 WARMUP warmup-0-k01 pos3 single-direct ok  cpu 0.336s (u 0.173 s 0.163) act 0.757s cycles 46 overruns 0
+06:48:37   calibration pre [cpu 0.416 wall 0.416] post [cpu 0.462 wall 0.462]
+06:48:54 WARMUP warmup-1-k16 pos1 independent   ok  cpu 3.060s (u 1.655 s 1.405) act 0.804s cycles 46 overruns 0
+06:49:08 WARMUP warmup-1-k16 pos2 usef          ok  cpu 0.428s (u 0.268 s 0.160) act 0.813s cycles 46 overruns 0
+06:49:22 WARMUP warmup-1-k16 pos3 single-direct ok  cpu 0.388s (u 0.221 s 0.168) act 0.941s cycles 46 overruns 0
+06:49:23   calibration pre [cpu 0.411 wall 0.411] post [cpu 0.407 wall 0.407]
+06:49:37 r00-k01 pos1 usef          ok  cpu 0.403s (u 0.203 s 0.200) act 0.771s cycles 46 overruns 0
+06:49:50 r00-k01 pos2 single-direct ok  cpu 0.384s (u 0.185 s 0.198) act 0.785s cycles 46 overruns 0
+06:50:03 r00-k01 pos3 independent   ok  cpu 0.365s (u 0.186 s 0.178) act 0.790s cycles 46 overruns 0
+06:50:04   calibration pre [cpu 0.419 wall 0.419] post [cpu 0.406 wall 0.406]
+06:50:19 r00-k08 pos1 usef          ok  cpu 0.287s (u 0.126 s 0.160) act 0.635s cycles 46 overruns 0
+06:50:32 r00-k08 pos2 single-direct ok  cpu 0.347s (u 0.177 s 0.170) act 0.754s cycles 46 overruns 0
+06:50:46 r00-k08 pos3 independent   ok  cpu 1.549s (u 0.796 s 0.752) act 0.640s cycles 46 overruns 0
+06:50:47   calibration pre [cpu 0.440 wall 0.440] post [cpu 0.409 wall 0.409]
+06:51:02 r00-k02 pos1 independent   ok  cpu 0.597s (u 0.342 s 0.255) act 0.848s cycles 46 overruns 0
+06:51:16 r00-k02 pos2 usef          ok  cpu 0.411s (u 0.259 s 0.152) act 0.835s cycles 46 overruns 0
+06:51:29 r00-k02 pos3 single-direct ok  cpu 0.299s (u 0.168 s 0.131) act 0.694s cycles 46 overruns 0
+06:51:31   calibration pre [cpu 0.413 wall 0.413] post [cpu 0.408 wall 0.408]
+06:51:46 r00-k04 pos1 single-direct ok  cpu 0.367s (u 0.218 s 0.149) act 0.829s cycles 46 overruns 0
+06:52:01 r00-k04 pos2 independent   ok  cpu 0.933s (u 0.526 s 0.407) act 0.759s cycles 46 overruns 0
+06:52:15 r00-k04 pos3 usef          ok  cpu 0.338s (u 0.200 s 0.138) act 0.751s cycles 46 overruns 0
+06:52:16   calibration pre [cpu 0.419 wall 0.419] post [cpu 0.425 wall 0.425]
+06:52:31 r00-k16 pos1 usef          ok  cpu 0.226s (u 0.146 s 0.080) act 0.610s cycles 46 overruns 0
+06:52:45 r00-k16 pos2 single-direct ok  cpu 0.364s (u 0.205 s 0.159) act 0.833s cycles 46 overruns 0
+06:52:58 r00-k16 pos3 independent   ok  cpu 2.643s (u 1.377 s 1.265) act 0.624s cycles 46 overruns 0
+06:52:59   calibration pre [cpu 0.418 wall 0.418] post [cpu 0.409 wall 0.409]
+06:53:14 r01-k04 pos1 usef          ok  cpu 0.302s (u 0.147 s 0.154) act 0.769s cycles 46 overruns 0
+06:53:29 r01-k04 pos2 independent   ok  cpu 0.863s (u 0.463 s 0.400) act 0.837s cycles 46 overruns 0
+06:53:43 r01-k04 pos3 single-direct ok  cpu 0.368s (u 0.193 s 0.175) act 0.838s cycles 46 overruns 0
+06:53:45   calibration pre [cpu 0.408 wall 0.408] post [cpu 0.414 wall 0.414]
+06:53:59 r01-k01 pos1 independent   ok  cpu 0.362s (u 0.203 s 0.159) act 0.846s cycles 46 overruns 0
+06:54:13 r01-k01 pos2 single-direct ok  cpu 0.326s (u 0.197 s 0.129) act 0.779s cycles 46 overruns 0
+06:54:27 r01-k01 pos3 usef          ok  cpu 0.340s (u 0.172 s 0.168) act 0.762s cycles 46 overruns 0
+06:54:28   calibration pre [cpu 0.408 wall 0.408] post [cpu 0.406 wall 0.406]
+06:54:43 r01-k16 pos1 usef          ok  cpu 0.244s (u 0.120 s 0.124) act 0.615s cycles 46 overruns 0
+06:54:56 r01-k16 pos2 independent   ok  cpu 2.573s (u 1.290 s 1.283) act 0.735s cycles 46 overruns 0
+06:55:09 r01-k16 pos3 single-direct ok  cpu 0.345s (u 0.178 s 0.167) act 0.745s cycles 46 overruns 0
+06:55:10   calibration pre [cpu 0.411 wall 0.411] post [cpu 0.404 wall 0.404]
+06:55:25 r01-k08 pos1 independent   ok  cpu 1.447s (u 0.753 s 0.695) act 0.755s cycles 46 overruns 0
+06:55:39 r01-k08 pos2 usef          ok  cpu 0.353s (u 0.185 s 0.168) act 0.746s cycles 46 overruns 0
+06:55:52 r01-k08 pos3 single-direct ok  cpu 0.313s (u 0.164 s 0.148) act 0.794s cycles 46 overruns 0
+06:55:54   calibration pre [cpu 0.413 wall 0.413] post [cpu 0.412 wall 0.412]
+06:56:08 r01-k02 pos1 independent   ok  cpu 0.540s (u 0.318 s 0.222) act 0.711s cycles 46 overruns 0
+06:56:22 r01-k02 pos2 single-direct ok  cpu 0.369s (u 0.183 s 0.186) act 0.856s cycles 46 overruns 0
+06:56:36 r01-k02 pos3 usef          ok  cpu 0.393s (u 0.198 s 0.195) act 0.821s cycles 46 overruns 0
+06:56:38   calibration pre [cpu 0.418 wall 0.418] post [cpu 0.396 wall 0.396]
+06:56:53 r02-k16 pos1 single-direct ok  cpu 0.347s (u 0.219 s 0.128) act 0.758s cycles 46 overruns 0
+06:57:05 r02-k16 pos2 independent   ok  cpu 2.671s (u 1.416 s 1.255) act 0.579s cycles 46 overruns 0
+06:57:19 r02-k16 pos3 usef          ok  cpu 0.362s (u 0.185 s 0.177) act 0.815s cycles 46 overruns 0
+06:57:21   calibration pre [cpu 0.434 wall 0.434] post [cpu 0.401 wall 0.401]
+06:57:35 r02-k04 pos1 independent   ok  cpu 0.862s (u 0.438 s 0.425) act 0.783s cycles 46 overruns 0
+06:57:49 r02-k04 pos2 single-direct ok  cpu 0.315s (u 0.163 s 0.152) act 0.780s cycles 46 overruns 0
+06:58:01 r02-k04 pos3 usef          ok  cpu 0.357s (u 0.181 s 0.176) act 0.672s cycles 46 overruns 0
+06:58:02   calibration pre [cpu 0.403 wall 0.403] post [cpu 0.418 wall 0.418]
+06:58:18 r02-k02 pos1 single-direct ok  cpu 0.353s (u 0.181 s 0.172) act 0.770s cycles 46 overruns 0
+06:58:32 r02-k02 pos2 independent   ok  cpu 0.525s (u 0.312 s 0.212) act 0.756s cycles 46 overruns 0
+06:58:46 r02-k02 pos3 usef          ok  cpu 0.324s (u 0.196 s 0.128) act 0.785s cycles 46 overruns 0
+06:58:48   calibration pre [cpu 0.410 wall 0.410] post [cpu 0.424 wall 0.424]
+06:59:03 r02-k01 pos1 usef          ok  cpu 0.400s (u 0.234 s 0.166) act 0.870s cycles 46 overruns 0
+06:59:19 r02-k01 pos2 independent   ok  cpu 0.375s (u 0.182 s 0.193) act 0.841s cycles 46 overruns 0
+06:59:32 r02-k01 pos3 single-direct ok  cpu 0.357s (u 0.182 s 0.175) act 0.835s cycles 46 overruns 0
+06:59:34   calibration pre [cpu 0.413 wall 0.413] post [cpu 0.403 wall 0.403]
+06:59:48 r02-k08 pos1 independent   ok  cpu 1.454s (u 0.795 s 0.659) act 0.770s cycles 46 overruns 0
+07:00:02 r02-k08 pos2 usef          ok  cpu 0.412s (u 0.259 s 0.153) act 1.002s cycles 46 overruns 0
+07:00:15 r02-k08 pos3 single-direct ok  cpu 0.400s (u 0.235 s 0.165) act 0.867s cycles 46 overruns 0
+07:00:17   calibration pre [cpu 0.403 wall 0.403] post [cpu 0.396 wall 0.396]
+07:00:31 r03-k04 pos1 independent   ok  cpu 0.902s (u 0.475 s 0.427) act 0.811s cycles 46 overruns 0
+07:00:44 r03-k04 pos2 single-direct ok  cpu 0.376s (u 0.190 s 0.186) act 0.867s cycles 46 overruns 0
+07:00:58 r03-k04 pos3 usef          ok  cpu 0.358s (u 0.201 s 0.157) act 0.845s cycles 46 overruns 0
+07:00:59   calibration pre [cpu 0.399 wall 0.399] post [cpu 0.405 wall 0.405]
+07:01:13 r03-k01 pos1 independent   ok  cpu 0.346s (u 0.184 s 0.162) act 0.768s cycles 46 overruns 0
+07:01:28 r03-k01 pos2 single-direct ok  cpu 0.316s (u 0.159 s 0.157) act 0.813s cycles 46 overruns 0
+07:01:43 r03-k01 pos3 usef          ok  cpu 0.325s (u 0.194 s 0.131) act 0.755s cycles 46 overruns 0
+07:01:44   calibration pre [cpu 0.418 wall 0.418] post [cpu 0.412 wall 0.412]
+07:02:00 r03-k16 pos1 single-direct ok  cpu 0.404s (u 0.213 s 0.190) act 0.909s cycles 46 overruns 0
+07:02:14 r03-k16 pos2 usef          ok  cpu 0.381s (u 0.229 s 0.152) act 0.818s cycles 46 overruns 0
+07:02:30 r03-k16 pos3 independent   ok  cpu 2.646s (u 1.367 s 1.280) act 0.786s cycles 46 overruns 0
+07:02:32   calibration pre [cpu 0.447 wall 0.447] post [cpu 0.401 wall 0.401]
+07:02:50 r03-k02 pos1 usef          ok  cpu 0.355s (u 0.157 s 0.198) act 0.902s cycles 46 overruns 0
+07:03:05 r03-k02 pos2 independent   ok  cpu 0.561s (u 0.242 s 0.319) act 0.864s cycles 46 overruns 0
+07:03:20 r03-k02 pos3 single-direct ok  cpu 0.325s (u 0.198 s 0.127) act 0.889s cycles 46 overruns 0
+07:03:21   calibration pre [cpu 0.402 wall 0.402] post [cpu 0.403 wall 0.403]
+07:03:38 r03-k08 pos1 single-direct ok  cpu 0.355s (u 0.200 s 0.156) act 0.765s cycles 46 overruns 0
+07:03:52 r03-k08 pos2 independent   ok  cpu 1.502s (u 0.820 s 0.682) act 0.722s cycles 46 overruns 0
+07:04:06 r03-k08 pos3 usef          ok  cpu 0.360s (u 0.181 s 0.180) act 0.778s cycles 46 overruns 0
+07:04:08   calibration pre [cpu 0.406 wall 0.406] post [cpu 0.421 wall 0.421]
+07:04:24 r04-k04 pos1 usef          ok  cpu 0.330s (u 0.222 s 0.108) act 0.860s cycles 46 overruns 0
+07:04:38 r04-k04 pos2 single-direct ok  cpu 0.334s (u 0.178 s 0.156) act 0.723s cycles 46 overruns 0
+07:04:53 r04-k04 pos3 independent   ok  cpu 0.887s (u 0.479 s 0.408) act 0.883s cycles 46 overruns 0
+07:04:55   calibration pre [cpu 0.397 wall 0.397] post [cpu 0.397 wall 0.397]
+07:05:12 r04-k02 pos1 single-direct ok  cpu 0.366s (u 0.220 s 0.145) act 0.928s cycles 46 overruns 0
+07:05:28 r04-k02 pos2 independent   ok  cpu 0.633s (u 0.333 s 0.299) act 0.898s cycles 46 overruns 0
+07:05:43 r04-k02 pos3 usef          ok  cpu 0.400s (u 0.243 s 0.157) act 0.852s cycles 46 overruns 0
+07:05:47   calibration pre [cpu 0.411 wall 0.411] post [cpu 0.407 wall 0.407]
+07:06:09 r04-k08 pos1 independent   ok  cpu 1.552s (u 0.845 s 0.707) act 0.900s cycles 46 overruns 0
+07:06:23 r04-k08 pos2 single-direct ok  cpu 0.333s (u 0.189 s 0.144) act 0.850s cycles 46 overruns 0
+07:06:38 r04-k08 pos3 usef          ok  cpu 0.328s (u 0.163 s 0.165) act 0.802s cycles 46 overruns 0
+07:06:39   calibration pre [cpu 0.405 wall 0.405] post [cpu 0.401 wall 0.401]
+07:06:56 r04-k16 pos1 independent   ok  cpu 2.588s (u 1.418 s 1.170) act 0.767s cycles 46 overruns 0
+07:07:10 r04-k16 pos2 usef          ok  cpu 0.375s (u 0.189 s 0.186) act 0.834s cycles 46 overruns 0
+07:07:25 r04-k16 pos3 single-direct ok  cpu 0.301s (u 0.136 s 0.165) act 0.886s cycles 46 overruns 0
+07:07:27   calibration pre [cpu 0.405 wall 0.405] post [cpu 0.423 wall 0.423]
+07:07:45 r04-k01 pos1 independent   ok  cpu 0.417s (u 0.244 s 0.173) act 1.013s cycles 46 overruns 0
+07:08:01 r04-k01 pos2 single-direct ok  cpu 0.402s (u 0.212 s 0.190) act 0.840s cycles 46 overruns 0
+07:08:14 r04-k01 pos3 usef          ok  cpu 0.397s (u 0.209 s 0.187) act 0.820s cycles 46 overruns 0
+07:08:15   calibration pre [cpu 0.415 wall 0.415] post [cpu 0.411 wall 0.411]
+07:08:30 r05-k16 pos1 independent   ok  cpu 2.673s (u 1.470 s 1.203) act 0.722s cycles 46 overruns 0
+07:08:44 r05-k16 pos2 single-direct ok  cpu 0.463s (u 0.254 s 0.209) act 0.947s cycles 46 overruns 0
+07:08:57 r05-k16 pos3 usef          ok  cpu 0.433s (u 0.258 s 0.176) act 0.849s cycles 46 overruns 0
+07:08:59   calibration pre [cpu 0.410 wall 0.410] post [cpu 0.409 wall 0.409]
+07:09:15 r05-k04 pos1 independent   ok  cpu 0.900s (u 0.455 s 0.444) act 0.936s cycles 46 overruns 0
+07:09:29 r05-k04 pos2 usef          ok  cpu 0.404s (u 0.237 s 0.167) act 0.834s cycles 46 overruns 0
+07:09:47 r05-k04 pos3 single-direct ok  cpu 0.423s (u 0.252 s 0.171) act 0.966s cycles 46 overruns 0
+07:09:50   calibration pre [cpu 0.414 wall 0.414] post [cpu 0.411 wall 0.411]
+07:10:08 r05-k08 pos1 single-direct ok  cpu 0.396s (u 0.237 s 0.159) act 0.910s cycles 46 overruns 0
+07:10:24 r05-k08 pos2 usef          ok  cpu 0.435s (u 0.249 s 0.186) act 1.022s cycles 46 overruns 0
+07:10:41 r05-k08 pos3 independent   ok  cpu 1.549s (u 0.798 s 0.751) act 0.956s cycles 46 overruns 0
+07:10:45   calibration pre [cpu 0.420 wall 0.420] post [cpu 0.414 wall 0.414]
+07:11:05 r05-k01 pos1 independent   ok  cpu 0.372s (u 0.212 s 0.160) act 1.061s cycles 46 overruns 0
+07:11:21 r05-k01 pos2 usef          ok  cpu 0.399s (u 0.256 s 0.143) act 0.941s cycles 46 overruns 0
+07:11:38 r05-k01 pos3 single-direct ok  cpu 0.351s (u 0.166 s 0.185) act 0.936s cycles 46 overruns 0
+07:11:40   calibration pre [cpu 0.408 wall 0.408] post [cpu 0.421 wall 0.421]
+07:11:59 r05-k02 pos1 single-direct ok  cpu 0.405s (u 0.231 s 0.174) act 0.944s cycles 46 overruns 0
+07:12:15 r05-k02 pos2 independent   ok  cpu 0.642s (u 0.400 s 0.243) act 1.015s cycles 46 overruns 0
+07:12:31 r05-k02 pos3 usef          ok  cpu 0.408s (u 0.219 s 0.189) act 0.985s cycles 46 overruns 0
+07:12:34   calibration pre [cpu 0.439 wall 0.439] post [cpu 0.415 wall 0.415]
+07:12:53 r06-k01 pos1 single-direct ok  cpu 0.400s (u 0.228 s 0.172) act 0.940s cycles 46 overruns 0
+07:13:09 r06-k01 pos2 independent   ok  cpu 0.394s (u 0.235 s 0.159) act 0.969s cycles 46 overruns 0
+07:13:25 r06-k01 pos3 usef          ok  cpu 0.402s (u 0.215 s 0.187) act 0.924s cycles 46 overruns 0
+07:13:27   calibration pre [cpu 0.411 wall 0.411] post [cpu 0.400 wall 0.400]
+07:13:45 r06-k04 pos1 single-direct ok  cpu 0.383s (u 0.202 s 0.181) act 0.904s cycles 46 overruns 0
+07:14:00 r06-k04 pos2 usef          ok  cpu 0.362s (u 0.161 s 0.201) act 0.785s cycles 46 overruns 0
+07:14:16 r06-k04 pos3 independent   ok  cpu 0.947s (u 0.559 s 0.388) act 0.865s cycles 46 overruns 0
+07:14:19   calibration pre [cpu 0.408 wall 0.408] post [cpu 0.410 wall 0.410]
+07:14:37 r06-k08 pos1 independent   ok  cpu 1.388s (u 0.730 s 0.658) act 0.825s cycles 46 overruns 0
+07:14:52 r06-k08 pos2 single-direct ok  cpu 0.338s (u 0.171 s 0.167) act 0.779s cycles 46 overruns 0
+07:15:08 r06-k08 pos3 usef          ok  cpu 0.369s (u 0.185 s 0.184) act 0.846s cycles 46 overruns 0
+07:15:10   calibration pre [cpu 0.407 wall 0.407] post [cpu 0.413 wall 0.413]
+07:15:28 r06-k02 pos1 single-direct ok  cpu 0.296s (u 0.171 s 0.125) act 0.725s cycles 46 overruns 0
+07:15:43 r06-k02 pos2 independent   ok  cpu 0.612s (u 0.308 s 0.303) act 0.819s cycles 46 overruns 0
+07:16:02 r06-k02 pos3 usef          ok  cpu 0.347s (u 0.176 s 0.171) act 0.998s cycles 46 overruns 0
+07:16:05   calibration pre [cpu 0.407 wall 0.407] post [cpu 0.400 wall 0.400]
+07:16:26 r06-k16 pos1 single-direct ok  cpu 0.395s (u 0.185 s 0.210) act 1.042s cycles 46 overruns 0
+07:16:41 r06-k16 pos2 independent   ok  cpu 2.513s (u 1.373 s 1.140) act 0.870s cycles 46 overruns 0
+07:16:57 r06-k16 pos3 usef          ok  cpu 0.366s (u 0.191 s 0.175) act 0.883s cycles 46 overruns 0
+07:16:58   calibration pre [cpu 0.395 wall 0.395] post [cpu 0.424 wall 0.424]
+07:17:13 r07-k16 pos1 independent   ok  cpu 2.598s (u 1.297 s 1.302) act 0.660s cycles 46 overruns 0
+07:17:26 r07-k16 pos2 usef          ok  cpu 0.382s (u 0.235 s 0.147) act 0.800s cycles 46 overruns 0
+07:17:40 r07-k16 pos3 single-direct ok  cpu 0.394s (u 0.233 s 0.161) act 0.857s cycles 46 overruns 0
+07:17:41   calibration pre [cpu 0.420 wall 0.420] post [cpu 0.419 wall 0.419]
+07:17:56 r07-k01 pos1 usef          ok  cpu 0.382s (u 0.226 s 0.155) act 0.807s cycles 46 overruns 0
+07:18:09 r07-k01 pos2 single-direct ok  cpu 0.402s (u 0.208 s 0.194) act 0.845s cycles 46 overruns 0
+07:18:22 r07-k01 pos3 independent   ok  cpu 0.311s (u 0.170 s 0.141) act 0.637s cycles 46 overruns 0
+07:18:23   calibration pre [cpu 0.419 wall 0.419] post [cpu 0.444 wall 0.444]
+07:18:39 r07-k08 pos1 usef          ok  cpu 0.354s (u 0.221 s 0.133) act 0.730s cycles 46 overruns 0
+07:18:53 r07-k08 pos2 independent   ok  cpu 1.454s (u 0.795 s 0.659) act 0.797s cycles 46 overruns 0
+07:19:06 r07-k08 pos3 single-direct ok  cpu 0.386s (u 0.193 s 0.193) act 0.774s cycles 46 overruns 0
+07:19:07   calibration pre [cpu 0.422 wall 0.422] post [cpu 0.406 wall 0.406]
+07:19:21 r07-k04 pos1 independent   ok  cpu 0.942s (u 0.561 s 0.381) act 0.853s cycles 46 overruns 0
+07:19:34 r07-k04 pos2 usef          ok  cpu 0.405s (u 0.263 s 0.142) act 0.832s cycles 46 overruns 0
+07:19:47 r07-k04 pos3 single-direct ok  cpu 0.385s (u 0.215 s 0.170) act 0.827s cycles 46 overruns 0
+07:19:49   calibration pre [cpu 0.417 wall 0.417] post [cpu 0.407 wall 0.407]
+07:20:03 r07-k02 pos1 usef          ok  cpu 0.416s (u 0.249 s 0.167) act 0.885s cycles 46 overruns 0
+07:20:16 r07-k02 pos2 single-direct ok  cpu 0.334s (u 0.155 s 0.179) act 0.721s cycles 46 overruns 0
+07:20:30 r07-k02 pos3 independent   ok  cpu 0.633s (u 0.315 s 0.318) act 0.824s cycles 46 overruns 0
+07:20:32   calibration pre [cpu 0.407 wall 0.407] post [cpu 0.413 wall 0.413]
+07:20:47 r08-k01 pos1 single-direct ok  cpu 0.379s (u 0.182 s 0.197) act 0.846s cycles 46 overruns 0
+07:21:01 r08-k01 pos2 usef          ok  cpu 0.312s (u 0.188 s 0.124) act 0.741s cycles 46 overruns 0
+07:21:15 r08-k01 pos3 independent   ok  cpu 0.346s (u 0.194 s 0.152) act 0.839s cycles 46 overruns 0
+07:21:16   calibration pre [cpu 0.415 wall 0.415] post [cpu 0.400 wall 0.400]
+07:21:33 r08-k16 pos1 usef          ok  cpu 0.404s (u 0.232 s 0.171) act 0.954s cycles 46 overruns 0
+07:21:48 r08-k16 pos2 single-direct ok  cpu 0.379s (u 0.210 s 0.169) act 0.794s cycles 46 overruns 0
+07:22:02 r08-k16 pos3 independent   ok  cpu 2.587s (u 1.315 s 1.272) act 0.691s cycles 46 overruns 0
+07:22:03   calibration pre [cpu 0.482 wall 0.482] post [cpu 0.413 wall 0.413]
+07:22:18 r08-k02 pos1 single-direct ok  cpu 0.341s (u 0.205 s 0.136) act 0.826s cycles 46 overruns 0
+07:22:31 r08-k02 pos2 usef          ok  cpu 0.355s (u 0.184 s 0.172) act 0.819s cycles 46 overruns 0
+07:22:45 r08-k02 pos3 independent   ok  cpu 0.558s (u 0.291 s 0.267) act 0.792s cycles 46 overruns 0
+07:22:46   calibration pre [cpu 0.417 wall 0.417] post [cpu 0.420 wall 0.420]
+07:23:01 r08-k04 pos1 single-direct ok  cpu 0.319s (u 0.219 s 0.100) act 0.782s cycles 46 overruns 0
+07:23:14 r08-k04 pos2 independent   ok  cpu 0.844s (u 0.459 s 0.385) act 0.823s cycles 46 overruns 0
+07:23:27 r08-k04 pos3 usef          ok  cpu 0.375s (u 0.184 s 0.192) act 0.797s cycles 46 overruns 0
+07:23:28   calibration pre [cpu 0.412 wall 0.412] post [cpu 0.403 wall 0.403]
+07:23:42 r08-k08 pos1 independent   ok  cpu 1.482s (u 0.800 s 0.681) act 0.803s cycles 46 overruns 0
+07:23:56 r08-k08 pos2 usef          ok  cpu 0.382s (u 0.181 s 0.201) act 0.803s cycles 46 overruns 0
+07:24:09 r08-k08 pos3 single-direct ok  cpu 0.375s (u 0.173 s 0.203) act 0.839s cycles 46 overruns 0
+07:24:10   calibration pre [cpu 0.416 wall 0.417] post [cpu 0.420 wall 0.420]
+07:24:25 r09-k08 pos1 single-direct ok  cpu 0.360s (u 0.201 s 0.159) act 0.799s cycles 46 overruns 0
+07:24:39 r09-k08 pos2 independent   ok  cpu 1.405s (u 0.786 s 0.620) act 0.646s cycles 46 overruns 0
+07:24:52 r09-k08 pos3 usef          ok  cpu 0.319s (u 0.208 s 0.110) act 0.698s cycles 46 overruns 0
+07:24:53   calibration pre [cpu 0.419 wall 0.419] post [cpu 0.429 wall 0.429]
+07:25:08 r09-k02 pos1 single-direct ok  cpu 0.349s (u 0.181 s 0.167) act 0.813s cycles 46 overruns 0
+07:25:21 r09-k02 pos2 usef          ok  cpu 0.323s (u 0.209 s 0.114) act 0.760s cycles 46 overruns 0
+07:25:35 r09-k02 pos3 independent   ok  cpu 0.477s (u 0.243 s 0.233) act 0.715s cycles 46 overruns 0
+07:25:36   calibration pre [cpu 0.410 wall 0.410] post [cpu 0.415 wall 0.415]
+07:25:50 r09-k04 pos1 single-direct ok  cpu 0.284s (u 0.169 s 0.115) act 0.619s cycles 46 overruns 0
+07:26:05 r09-k04 pos2 usef          ok  cpu 0.298s (u 0.159 s 0.139) act 0.689s cycles 46 overruns 0
+07:26:18 r09-k04 pos3 independent   ok  cpu 0.892s (u 0.473 s 0.419) act 0.678s cycles 46 overruns 0
+07:26:20   calibration pre [cpu 0.418 wall 0.419] post [cpu 0.404 wall 0.404]
+07:26:35 r09-k16 pos1 independent   ok  cpu 2.630s (u 1.299 s 1.331) act 0.748s cycles 46 overruns 0
+07:26:49 r09-k16 pos2 single-direct ok  cpu 0.426s (u 0.253 s 0.173) act 0.881s cycles 46 overruns 0
+07:27:03 r09-k16 pos3 usef          ok  cpu 0.305s (u 0.140 s 0.165) act 0.632s cycles 46 overruns 0
+07:27:04   calibration pre [cpu 0.409 wall 0.409] post [cpu 0.403 wall 0.403]
+07:27:18 r09-k01 pos1 single-direct ok  cpu 0.366s (u 0.198 s 0.168) act 0.827s cycles 46 overruns 0
+07:27:32 r09-k01 pos2 usef          ok  cpu 0.352s (u 0.190 s 0.161) act 0.834s cycles 46 overruns 0
+07:27:45 r09-k01 pos3 independent   ok  cpu 0.407s (u 0.218 s 0.188) act 0.890s cycles 46 overruns 0
+07:27:46   calibration pre [cpu 0.402 wall 0.402] post [cpu 0.397 wall 0.397]
+07:27:47 done: 156 runs (6 warm-up), invalid 0, abandoned (partial-block) runs 0, flagged blocks 0/50, extension recommended: False

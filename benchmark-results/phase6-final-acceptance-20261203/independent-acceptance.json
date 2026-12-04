@@ -1,0 +1,214 @@
+{
+  "automated_review": "Mandatory archived evidence checks passed. See the acceptance matrix for the scoped decision.",
+  "candidate": {
+    "backup_inventory_sha256": "f0757798046dddf75ebe34794049d0e727e56ea5733115e69442dfd9528d375d",
+    "entries": 215,
+    "manifest_sha256": "9045453078b5d4ca0904f3d017180d62fedbe0ee6d07a60eb078001e620ed160",
+    "matched_directly": 207,
+    "restored_from_verified_backup": {
+      "CHANGELOG.md": {
+        "closure_sha256": "f3bf57a557b8765074ce0fe859c32bab14922c41d2933229784c366a27f256a5",
+        "tested_sha256": "fb4db95056d69faec0411965252384613cedd2b69169d0b5f4e8eb2ba37263c6"
+      },
+      "IMPLEMENTATION_STATUS.md": {
+        "closure_sha256": "162b40a558c8e50a48b312d6cc26d11b49b251f6860d44f57ca6f09c281a7696",
+        "tested_sha256": "5d01c5e0154aa873767c78b5e01a959403299e2db2c1eabb4e3eb9092aa891d8"
+      },
+      "README.md": {
+        "closure_sha256": "27d5be042ebe69da334b39b136f89a7497dec4d0431dcc6ad601eac2086c9892",
+        "tested_sha256": "8ea6b435817637faeb441f8827219a24e01a2a1d74cb7588852acca94452640c"
+      },
+      "TESTING.md": {
+        "closure_sha256": "3cee9a3b08c99b9cc52250f804b70b167081654b13454b921139719d57e8e77a",
+        "tested_sha256": "1b6082a646b9740672f1a3309c36daf13497c46b1ef4bb0f2ecbaffeaf60e089"
+      },
+      "docs/IMPLEMENTATION_ROADMAP.md": {
+        "closure_sha256": "5510bdf2e27f73994cfb5b84e90da93151d7bc89c7e6a0bdacbfc37f546c3cc7",
+        "tested_sha256": "be6afb9b826893c82b2b096df1d87a0e5e5721cc5b081a5ccb8d5caec986d2f1"
+      },
+      "docs/PHASE6_DEVELOPMENT_CHECKPOINT.md": {
+        "closure_sha256": "fc60e9437688dd7ec4071988aa9686cd96adc1d1581ef18e994dd4e88dd2f8b1",
+        "tested_sha256": "4a9af8124fc5a6a007d5ead9ebed75ff2c0d3af92b4e0c262b0b45653c3c4041"
+      },
+      "docs/SENTINEL_HANDOVER_CHECKLIST.md": {
+        "closure_sha256": "10d47f47c0e2fd26f288d032e42bf7ae9132626bae339cfe5a59fdad38431a7a",
+        "tested_sha256": "c01642520bc2982f0578391e120fb0be24e56e3e8d0ef2f14b11adef58733f5e"
+      },
+      "docs/SENTINEL_TEAM_HANDOVER.md": {
+        "closure_sha256": "7d8fd32ebfc0f6c586612c18562ade0151698d94090a64ec26321bece5551764",
+        "tested_sha256": "cb2a7f2c89785f1f2e8e7352454c72f0d5af14b1d9da21e45031d6480ad22ab2"
+      }
+    }
+  },
+  "development": {
+    "allowlist_sha256": "ce5deacd1b5a6a5555b7b174a09edf0b053c5f740a31b3d97cefe565599593e1",
+    "chromium": {
+      "browsers": {
+        "desktop": [
+          1440,
+          1050
+        ],
+        "engine": "Chromium",
+        "mobile": [
+          390,
+          844
+        ]
+      },
+      "checks": [
+        "unauthenticated reads rejected",
+        "synthetic scope advertised",
+        "two synthetic incidents",
+        "failed sign-in visible",
+        "synthetic and stale visible",
+        "credentials stay out of browser storage and URLs",
+        "navigation #/events",
+        "event type filter",
+        "no results state",
+        "navigation #/incidents",
+        "navigation #/incident/[id]",
+        "identity and evidence visible",
+        "recorded simulation visible",
+        "navigation #/process/[identity]",
+        "navigation #/process/[identity]",
+        "unavailable process surfaces an error state",
+        "navigation #/policy",
+        "simulation and denial summaries visible",
+        "navigation #/health",
+        "unavailable health values visible",
+        "navigation #/configuration",
+        "navigation #/",
+        "responsive layout has no page-wide horizontal overflow",
+        "keyboard navigation reaches the next route",
+        "no browser exceptions or external page requests",
+        "startup requires an operator registry",
+        "non-loopback binding is refused before serving",
+        "real local audit runtime returns telemetry",
+        "port already in use rejected",
+        "SQLite persists live telemetry through graceful shutdown",
+        "restart preserves existing database and credentials"
+      ],
+      "deployment": {
+        "database_preserved": true,
+        "environment": "isolated local Linux/WSL",
+        "loopback": true,
+        "policy_mode": "audit",
+        "shutdown": "complete",
+        "workflow_reservations": 0
+      },
+      "failures": [],
+      "screenshots": [
+        "overview.png",
+        "incident.png",
+        "process.png",
+        "health.png",
+        "overview-mobile.png"
+      ]
+    },
+    "dashboard_render_passed": 4,
+    "development_paths": 55,
+    "focused_passed": 71,
+    "pinned_install_and_matched_assets_reported": {
+      "frontend": "package-lock.json, clean output matched verified browser assets byte-for-byte",
+      "production_dependencies": "requirements.txt and scripts/phase6/python-constraints.txt"
+    },
+    "wsl": {
+      "collected": 912,
+      "command": "bash scripts/wsl-test.sh -q -rs",
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 911,
+      "seconds": 168.85,
+      "skip_reason": "native CN_PROC PID namespace mismatch",
+      "skipped": 1,
+      "warning": "Starlette TestClient httpx deprecation",
+      "warnings": 1
+    }
+  },
+  "native": {
+    "archive": {
+      "bytes": 4226,
+      "internal_checksums_verified": 10,
+      "regular_members": 11,
+      "session": "sentinel-phase6-XxL2ye",
+      "sha256": "2f7b81d37447f84c449ecd1533908a86c7bd647fbade8dd7df8d294d61a566e1"
+    },
+    "authenticated_api_summary": {
+      "connector_observations": 15502,
+      "loopback_read_guard": true,
+      "native_namespace": true,
+      "policy": "audit",
+      "runtime": true,
+      "stored_events": 15883
+    },
+    "database_exported": false,
+    "environment": {
+      "cpus": 4,
+      "filesystem": "ext4",
+      "kernel": "6.16.8+kali-amd64",
+      "node": "v24.22.2",
+      "npm": "12.2.2",
+      "python": "3.14.7",
+      "ram_gib_approx": 5.9,
+      "uid": 1000
+    },
+    "install_status": 0,
+    "native_browser_manual": {
+      "answers": {
+        "live_events": "y",
+        "overview": "y",
+        "runtime_health": "y",
+        "signin": "y"
+      },
+      "browser_access": "PASS",
+      "coverage_qualifier": "Owner sign-in and general exploration; individual answers are manual self-reports.",
+      "individual_page_coverage": "PARTIAL"
+    },
+    "network_installation_mode": "not established",
+    "owner_sqlite_shutdown_summary": {
+      "events": 18736,
+      "pending": {
+        "collector_pending": 0,
+        "fabric_pending": 0,
+        "storage_pending": 0
+      },
+      "recorded_host_actions": 0,
+      "shutdown": "complete",
+      "simulation_workflows": 0,
+      "sqlite_integrity": "ok"
+    },
+    "source_checks": {
+      "checked_seal": true,
+      "destination_after": 215,
+      "destination_before": 215,
+      "source_before": 215,
+      "transfer_entries": 217
+    },
+    "stored_event_growth": 2853
+  },
+  "performance": {
+    "baseline": {
+      "api_latency_ms": 2.2107645,
+      "combined_gzip_asset_bytes": 53261,
+      "event_response_bytes": 16551,
+      "peak_worker_rss_kib": 65656
+    },
+    "candidate": {
+      "api_latency_ms": 2.908448,
+      "combined_gzip_asset_bytes": 58948,
+      "event_response_bytes": 14400,
+      "peak_worker_rss_kib": 68160
+    },
+    "change_percent": {
+      "api_latency_ms": 31.56,
+      "combined_gzip_asset_bytes": 10.68,
+      "event_response_bytes": -13.0,
+      "peak_worker_rss_kib": 3.81
+    },
+    "engineering_hypothesis": "partially_supported_within_local_scope",
+    "requests_per_query_per_worker": 60,
+    "rows_per_worker": 12000,
+    "scope": "Raw Phase 5 endpoint versus authenticated, redacted Phase 6 endpoint; local ASGI workers.",
+    "workers_per_version": 5
+  },
+  "schema": "sentinel-phase6-closure-v1"
+}

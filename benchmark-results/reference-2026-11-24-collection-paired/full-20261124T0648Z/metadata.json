@@ -1,0 +1,98 @@
+{
+  "environment": {
+    "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "wsl": true,
+    "cpu_model": "13th Gen Intel(R) Core(TM) i5-13450HX",
+    "cpu_count": 16,
+    "psi_cpu_available": true
+  },
+  "parameters": {
+    "consumers": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "repetitions": 10,
+    "seed": 20261116,
+    "balanced_orders": true,
+    "actions": 160,
+    "action_dt": 0.05,
+    "lifetime": 0.6,
+    "interval": 0.25,
+    "in_run_warmup_s": 0.5,
+    "warmup_blocks_k": [
+      1,
+      16
+    ],
+    "bootstrap": {
+      "resamples": 10000,
+      "seed": 20261117
+    }
+  },
+  "thresholds": {
+    "calibration_cpu_over_median": 1.5,
+    "calibration_pre_post_cpu_disagreement": 1.5,
+    "calibration_wall_over_median": 1.5,
+    "saturation_overrun_fraction": 0.05,
+    "extension_flagged_block_fraction": 0.3,
+    "minimum_bootstrap_n": 8
+  },
+  "definitions": {
+    "monitor_cpu_s": "user+system CPU of the monitor process over the measurement window (getrusage RUSAGE_SELF, us resolution). Includes collection, normalization, distribution, consumer work and harness bookkeeping. Excludes kernel inotify fan-out charged to the writing (generator) process.",
+    "activity_cpu_s": "user+system CPU of the generator and its children (getrusage RUSAGE_CHILDREN delta). Includes kernel fsnotify fan-out, which legitimately grows with the number of inotify instances (independent approach); therefore NOT an environment signal.",
+    "window_s": "monotonic time from GO to end of drain; fixed by the schedule + drain; sanity check only.",
+    "collection_latency_us": "generator action time (CLOCK_MONOTONIC, after the action) -> completion of the poll of the collector that first observed it. Primary comparison uses independent pipeline 0 (same position in the cycle as the shared approaches).",
+    "intra_cycle_wait_us": "observing collector's poll completion -> hand-off of the collector set's events to distribution (time spent waiting for the other collectors of the same set).",
+    "processing_latency_us": "hand-off -> consumer receipt. Excludes other collectors' polling.",
+    "cpu_per_useful_event_ms": "monitor CPU / unique ground-truth events observed by consumer 0. Not a throughput: the event rate is fixed by the schedule.",
+    "rss_peak_delta_kb": "VmHWM - VmRSS(before window). Coarse (page/arena granularity, allocator reuse); secondary.",
+    "collector_level_duplicates": "re-emissions of a ground-truth key by one collector set (counted once per set, not once per consumer).",
+    "consumer_delivered_duplicates": "duplicate deliveries summed over all consumers (fan-out included; not comparable across approaches without normalization)."
+  },
+  "rss_limitations": "RSS is process-level resident memory sampled via /proc/self/status. It is coarse (page and arena granularity), affected by allocator reuse and by preallocated harness buffers, and does not attribute memory to components. Treat as secondary.",
+  "calibration_workload": {
+    "description": "fresh subprocess: CRC32 over a fixed 256 KiB buffer + ProcessCollector procfs snapshots; user/sys/wall/segment timings/PSI recorded",
+    "cpu_iterations": 10000,
+    "snapshots": 20,
+    "target_duration_s": 0.5
+  },
+  "psi_policy": "CPU pressure-stall (PSI) is recorded as DIAGNOSTIC ONLY and is not a flagging signal. Phase 2C showed 40 ms calibration-window PSI rates varying ~165x (0.0011-0.18) in a quiet period; whole-run PSI was steadier (~2.2x range) but still varied with no relation to benchmark CPU, and no slow period has ever been observed with PSI recorded, so there is no evidence it tracks the slowdowns of interest. It may be re-evaluated against data from a real slow period.",
+  "bootstrap_policy": "Percentile bootstrap of the median paired ratio, 10,000 resamples, recorded seed. Computed only when n >= minimum_bootstrap_n (8): below that, resampled medians take very few distinct values (for n=2 the 'interval' is just [min, max]) and coverage is unreliable, so the interval is reported as not meaningful. Even at n=10 the interval is approximate and descriptive, not a significance test.",
+  "measurement_window": {
+    "policy": "fixed number of poll cycles per run, identical for all approaches, derived from the schedule only",
+    "cycles": 46,
+    "drain_cycles_required": 3,
+    "generator_margin_s": 1.5,
+    "invalid_if": "generator not finished with >= DRAIN_CYCLES cycles remaining"
+  },
+  "changes_from_phase_2c": [
+    "calibration workload 400 -> 10,000 CRC iterations (~41 ms -> ~0.5 s); segment timings added",
+    "PSI removed as a flagging signal (diagnostic only); whole-block PSI recorded per block",
+    "bootstrap interval reported only when n >= 8; otherwise 'not meaningful'",
+    "measurement window: fixed cycle count instead of 'generator done + drain seconds'",
+    "pilot outputs written to a new timestamped directory",
+    "Phase 2 final: generator margin 0.5 s -> 1.5 s (window 42 -> 46 cycles at default parameters; identical across approaches; workload unchanged); completion margin recorded per run",
+    "Phase 2F: crash-safe journal (journal.jsonl), atomic output writes, --resume with block-level recovery policy, detached execution (--detach) and status probe (--status); measurement unchanged"
+  ],
+  "flag_policy": "flags identify environmental anomalies only; no measurement is adjusted; flagged blocks stay in the primary analysis; a sensitivity analysis excludes them",
+  "invalid_policy": "a block with any invalid run is excluded from paired analysis and listed; no retries",
+  "extension_rule": "recommend +10 repetitions if > 30% of blocks are flagged (decision on environment quality only, never on outcomes)",
+  "workload": "original bench_collection.py generator (deterministic schedule), unmodified",
+  "processcollector_duplicate_classification": "Classify matched process.created events of ONE collector set from existing normalized metadata.\n\nfirst sighting                                   -> genuine_creation (observed)\nexec_transition & exe present & name/prev differ -> genuine_exec_transition (observed)\nexec_transition & no exe key                     -> spurious_unreadable_exe (observed metadata)\n    ... and state == 'Z'                         -> zombie_confirmed (procfs state observed at that poll)\n    ... and poll time within [exit expected, reap] -> zombie_window_consistent (inferred from timing)\nanything else                                    -> unclassified\n",
+  "zombie_window_slack_ms": {
+    "before_expected_exit": 5.0,
+    "after_reap": 1.0
+  },
+  "recovery_policy": "Phase 2F recovery policy. Every calibration and every run is appended to journal.jsonl (fsync'd, SHA-256 per record) the moment it completes. The BLOCK is the unit of completion: a block is complete only when its pre-calibration, all three runs (in planned order) and its post-calibration are journaled. On --resume: (1) the stored plan, seed, parameters, thresholds, window and calibration constants must reproduce exactly (config fingerprint) and the harness file must be unchanged (unless --allow-code-change, which is recorded), otherwise the resume is rejected; (2) a torn final journal line (crash during an append) is truncated and recorded; any other damage (bad checksum, sequence gap, duplicate identity, out-of-order run) rejects the resume; (3) completed blocks are skipped and never re-run; (4) an incomplete block is re-run IN FULL as a new attempt (fresh pre-calibration, all three approaches), because paired comparison requires all three runs under the same bracketing calibrations; the earlier partial runs are retained in the journal and in abandoned_runs.json and are excluded from analysis. Every resume is recorded in metadata.json['resumes'] and in the journal. Final outputs are derived only from the journal and written atomically; an interruption during aggregation is recovered by --resume, which re-derives them.",
+  "started_at": "2026-11-24T06:47:52.217130+00:00",
+  "config_fingerprint": "395836e9cb0adf20ab88dc0badb04f9e04244165f144209d3f271c2c0d6d62db",
+  "harness_sha256": "ba9b1d1f9e67fe92eaeaf4df4d4a14d6868ab8c59fdd9c88ecfa4d28025f6aa2",
+  "resumes": [],
+  "finished_at": "2026-11-24T07:27:47.537622+00:00",
+  "invalid_runs": 0,
+  "abandoned_runs": 0
+}

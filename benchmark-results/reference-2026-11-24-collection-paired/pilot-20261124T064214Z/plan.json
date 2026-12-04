@@ -1,0 +1,77 @@
+{
+  "seed": 20261116,
+  "warmup_blocks_k": [
+    1,
+    16
+  ],
+  "warmup_blocks": [
+    {
+      "block_id": "warmup-0-k01",
+      "repetition": -1,
+      "consumers": 1,
+      "order": [
+        "usef",
+        "independent",
+        "single-direct"
+      ],
+      "sequence": -1
+    },
+    {
+      "block_id": "warmup-1-k16",
+      "repetition": -1,
+      "consumers": 16,
+      "order": [
+        "independent",
+        "usef",
+        "single-direct"
+      ],
+      "sequence": -2
+    }
+  ],
+  "blocks": [
+    {
+      "block_id": "r00-k16",
+      "repetition": 0,
+      "consumers": 16,
+      "order": [
+        "usef",
+        "independent",
+        "single-direct"
+      ],
+      "sequence": 0
+    },
+    {
+      "block_id": "r00-k01",
+      "repetition": 0,
+      "consumers": 1,
+      "order": [
+        "independent",
+        "single-direct",
+        "usef"
+      ],
+      "sequence": 1
+    },
+    {
+      "block_id": "r01-k16",
+      "repetition": 1,
+      "consumers": 16,
+      "order": [
+        "single-direct",
+        "independent",
+        "usef"
+      ],
+      "sequence": 2
+    },
+    {
+      "block_id": "r01-k01",
+      "repetition": 1,
+      "consumers": 1,
+      "order": [
+        "independent",
+        "single-direct",
+        "usef"
+      ],
+      "sequence": 3
+    }
+  ]
+}

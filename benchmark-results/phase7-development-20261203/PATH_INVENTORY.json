@@ -1,0 +1,103 @@
+{
+  "existing_modified": [
+    "IMPLEMENTATION_STATUS.md",
+    "TESTING.md",
+    "docs/IMPLEMENTATION_ROADMAP.md"
+  ],
+  "introduced": [
+    "benchmark-results/phase7-development-20261203/CANDIDATE_SHA256SUMS",
+    "benchmark-results/phase7-development-20261203/FROZEN_SHA256SUMS",
+    "benchmark-results/phase7-development-20261203/PATH_INVENTORY.json",
+    "benchmark-results/phase7-development-20261203/README.md",
+    "benchmark-results/phase7-development-20261203/RELEASE_ALLOWLIST.txt",
+    "benchmark-results/phase7-development-20261203/SHA256SUMS",
+    "benchmark-results/phase7-development-20261203/controlled-analysis.json",
+    "benchmark-results/phase7-development-20261203/controlled-results.json",
+    "benchmark-results/phase7-development-20261203/figures/controlled-quality.svg",
+    "benchmark-results/phase7-development-20261203/figures/sustained-storage-rss.svg",
+    "benchmark-results/phase7-development-20261203/figures/wsl-system-resources.svg",
+    "benchmark-results/phase7-development-20261203/fixtures/detection-fixtures.json",
+    "benchmark-results/phase7-development-20261203/fixtures/policy-fixtures.json",
+    "benchmark-results/phase7-development-20261203/focused-test.txt",
+    "benchmark-results/phase7-development-20261203/full-wsl-test.txt",
+    "benchmark-results/phase7-development-20261203/historical-recomputed.json",
+    "benchmark-results/phase7-development-20261203/native-plan.json",
+    "benchmark-results/phase7-development-20261203/sqlite-independent.json",
+    "benchmark-results/phase7-development-20261203/wsl-plan.json",
+    "benchmark-results/phase7-development-20261203/wsl-summary.json",
+    "docs/PHASE7_DETECTION_AND_POLICY_EVALUATION.md",
+    "docs/PHASE7_DEVELOPMENT_CHECKPOINT.md",
+    "docs/PHASE7_EXPERIMENTAL_METHODOLOGY.md",
+    "docs/PHASE7_NATIVE_EVALUATION_RUNBOOK.md",
+    "docs/PHASE7_PERFORMANCE_EVALUATION.md",
+    "docs/PHASE7_RESEARCH_HYPOTHESES.md",
+    "docs/PHASE7_RESEARCH_LIMITATIONS.md",
+    "docs/PHASE7_STABILITY_AND_RECOVERY.md",
+    "docs/PHASE7_STATISTICAL_ANALYSIS.md",
+    "docs/PHASE7_TELEMETRY_ATTRIBUTION_MATRIX.md",
+    "docs/PHASE7_WORKLOAD_CATALOG.md",
+    "scripts/native_validation/phase7_evaluation_candidate_20261203.sha256",
+    "scripts/phase7/analysis.py",
+    "scripts/phase7/campaign.py",
+    "scripts/phase7/common.py",
+    "scripts/phase7/controlled.py",
+    "scripts/phase7/figures.py",
+    "scripts/phase7/historical.py",
+    "scripts/phase7/live.py",
+    "scripts/phase7/native_review.py",
+    "scripts/phase7/protocol.json",
+    "scripts/phase7/run-native.sh",
+    "scripts/phase7/workload.py",
+    "tests/test_phase7_evaluation.py"
+  ],
+  "phase6_baseline_reported_revision": "93cdf7731d33a0d6b035d6e8b1b9bd8a3049d81e",
+  "phase6_historical_candidate": {
+    "current_bytes_match": 207,
+    "entries": 215,
+    "sha256": "9045453078b5d4ca0904f3d017180d62fedbe0ee6d07a60eb078001e620ed160",
+    "verified_original_document_sha256": {
+      "CHANGELOG.md": "fb4db95056d69faec0411965252384613cedd2b69169d0b5f4e8eb2ba37263c6",
+      "IMPLEMENTATION_STATUS.md": "5d01c5e0154aa873767c78b5e01a959403299e2db2c1eabb4e3eb9092aa891d8",
+      "README.md": "8ea6b435817637faeb441f8827219a24e01a2a1d74cb7588852acca94452640c",
+      "TESTING.md": "1b6082a646b9740672f1a3309c36daf13497c46b1ef4bb0f2ecbaffeaf60e089",
+      "docs/IMPLEMENTATION_ROADMAP.md": "be6afb9b826893c82b2b096df1d87a0e5e5721cc5b081a5ccb8d5caec986d2f1",
+      "docs/PHASE6_DEVELOPMENT_CHECKPOINT.md": "4a9af8124fc5a6a007d5ead9ebed75ff2c0d3af92b4e0c262b0b45653c3c4041",
+      "docs/SENTINEL_HANDOVER_CHECKLIST.md": "c01642520bc2982f0578391e120fb0be24e56e3e8d0ef2f14b11adef58733f5e",
+      "docs/SENTINEL_TEAM_HANDOVER.md": "cb2a7f2c89785f1f2e8e7352454c72f0d5af14b1d9da21e45031d6480ad22ab2"
+    }
+  },
+  "phase7_candidate": {
+    "entries": 244,
+    "manifest": "scripts/native_validation/phase7_evaluation_candidate_20261203.sha256",
+    "sha256": "4a684ddf14a07bac81c941309878b8f9224df0123a2aabf38221ff4b9c29d37e"
+  },
+  "prechange_backup": {
+    "entries": 227,
+    "id": "Phase7_PreChange_20261203T113620598509Z",
+    "inventory_sha256": "63e692c10b1236dcdc80d0269d665184bcdc5fcdf9a52ce1ac311eff0c7b7a5f"
+  },
+  "previously_excluded_phase5": {
+    "included_in_this_release": 0,
+    "verified_unchanged": 13
+  },
+  "privacy": "Raw logs, process identities, databases, private samples and generated test operator data are outside the exact release inventory. Public live evidence contains run identifiers, anonymized configuration paths and numeric results. Synthetic IDs and metadata in fixture corpora are authored examples.",
+  "private_wsl_archive": {
+    "custody_directory_id": "phase7-private-wsl-20261203-aEkDFB",
+    "raw_log_sha256": {
+      "active-pilot.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "controlled-initial.log": "47291a60680238a657a32297d5ac4b73b374ed436d42751c9b40f9664e75322c",
+      "controlled-verified.log": "e0f2cd0a867b0b8bd264eb37dd5e2154aad7f0cf22409df01b7e85a60cb8e986",
+      "focused-final.log": "4881beb3df53b1dc38469ed7bbdd39eff883d3fc16b6d9cfebf0a81caa8f3018",
+      "focused-initial.log": "fd838a9e298e30be4441bcb4eb719331409415adb5afa191dabdd425ff5e40b2",
+      "smoke-initial.log": "c9aae933b368f52714c458e68249958473193c8832e1eed38aa7f6ce4043cde1",
+      "wsl-campaign.log": "72d4c9e6e25b3d8806d128a858fc178ace0c13b667bb732a1814296ddfd606f2",
+      "wsl-full.log": "53c752e1d52b50a016ecc5b24c6397b2ae23a5f5c958c35ab64ef902079ab607"
+    },
+    "sha256": "72db80cb44db7efff1b56968a95f3e096e1f83b992717b10c62e9783afdb0377"
+  },
+  "release_allowlist": {
+    "entries": 47,
+    "path": "benchmark-results/phase7-development-20261203/RELEASE_ALLOWLIST.txt",
+    "sha256": "86d6ceef156a88bc4747e0116026795d08cd3c346aab7c803edb278729d89861"
+  }
+}

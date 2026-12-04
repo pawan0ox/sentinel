@@ -1,0 +1,14 @@
+{
+ "pid": 2664,
+ "pid_start_ticks": 89310,
+ "host": "Poorvik",
+ "session_started_at": "2026-11-24T06:44:30.332519+00:00",
+ "updated_at": "2026-11-24T06:47:34.420708+00:00",
+ "state": "completed",
+ "blocks_total": 6,
+ "phase": "finalized",
+ "exit_code": 0,
+ "blocks_complete": 6,
+ "measured_runs_complete": 12,
+ "warmup_runs_complete": 6
+}

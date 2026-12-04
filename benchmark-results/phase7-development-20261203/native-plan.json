@@ -1,0 +1,431 @@
+{
+  "mode": "native",
+  "protocol_sha256": "e1169b0e64084a98e4c025c909b16095fdbae7af7a11cc96eccd5de714c5ea65",
+  "rows": [
+    {
+      "block": 0,
+      "level": "moderate",
+      "profile": "context-hybrid",
+      "run_id": "moderate-0-context-hybrid",
+      "seed": 703608824
+    },
+    {
+      "block": 0,
+      "level": "moderate",
+      "profile": "alone",
+      "run_id": "moderate-0-alone",
+      "seed": 703608824
+    },
+    {
+      "block": 0,
+      "level": "moderate",
+      "profile": "managed-hybrid",
+      "run_id": "moderate-0-managed-hybrid",
+      "seed": 703608824
+    },
+    {
+      "block": 0,
+      "level": "moderate",
+      "profile": "events",
+      "run_id": "moderate-0-events",
+      "seed": 703608824
+    },
+    {
+      "block": 0,
+      "level": "moderate",
+      "profile": "polling",
+      "run_id": "moderate-0-polling",
+      "seed": 703608824
+    },
+    {
+      "block": 0,
+      "level": "moderate",
+      "profile": "hybrid",
+      "run_id": "moderate-0-hybrid",
+      "seed": 703608824
+    },
+    {
+      "block": 1,
+      "level": "moderate",
+      "profile": "polling",
+      "run_id": "moderate-1-polling",
+      "seed": 1601692213
+    },
+    {
+      "block": 1,
+      "level": "moderate",
+      "profile": "hybrid",
+      "run_id": "moderate-1-hybrid",
+      "seed": 1601692213
+    },
+    {
+      "block": 1,
+      "level": "moderate",
+      "profile": "context-hybrid",
+      "run_id": "moderate-1-context-hybrid",
+      "seed": 1601692213
+    },
+    {
+      "block": 1,
+      "level": "moderate",
+      "profile": "managed-hybrid",
+      "run_id": "moderate-1-managed-hybrid",
+      "seed": 1601692213
+    },
+    {
+      "block": 1,
+      "level": "moderate",
+      "profile": "events",
+      "run_id": "moderate-1-events",
+      "seed": 1601692213
+    },
+    {
+      "block": 1,
+      "level": "moderate",
+      "profile": "alone",
+      "run_id": "moderate-1-alone",
+      "seed": 1601692213
+    },
+    {
+      "block": 2,
+      "level": "moderate",
+      "profile": "events",
+      "run_id": "moderate-2-events",
+      "seed": 1795803362
+    },
+    {
+      "block": 2,
+      "level": "moderate",
+      "profile": "hybrid",
+      "run_id": "moderate-2-hybrid",
+      "seed": 1795803362
+    },
+    {
+      "block": 2,
+      "level": "moderate",
+      "profile": "context-hybrid",
+      "run_id": "moderate-2-context-hybrid",
+      "seed": 1795803362
+    },
+    {
+      "block": 2,
+      "level": "moderate",
+      "profile": "polling",
+      "run_id": "moderate-2-polling",
+      "seed": 1795803362
+    },
+    {
+      "block": 2,
+      "level": "moderate",
+      "profile": "managed-hybrid",
+      "run_id": "moderate-2-managed-hybrid",
+      "seed": 1795803362
+    },
+    {
+      "block": 2,
+      "level": "moderate",
+      "profile": "alone",
+      "run_id": "moderate-2-alone",
+      "seed": 1795803362
+    },
+    {
+      "block": 3,
+      "level": "moderate",
+      "profile": "managed-hybrid",
+      "run_id": "moderate-3-managed-hybrid",
+      "seed": 1533153233
+    },
+    {
+      "block": 3,
+      "level": "moderate",
+      "profile": "hybrid",
+      "run_id": "moderate-3-hybrid",
+      "seed": 1533153233
+    },
+    {
+      "block": 3,
+      "level": "moderate",
+      "profile": "alone",
+      "run_id": "moderate-3-alone",
+      "seed": 1533153233
+    },
+    {
+      "block": 3,
+      "level": "moderate",
+      "profile": "polling",
+      "run_id": "moderate-3-polling",
+      "seed": 1533153233
+    },
+    {
+      "block": 3,
+      "level": "moderate",
+      "profile": "context-hybrid",
+      "run_id": "moderate-3-context-hybrid",
+      "seed": 1533153233
+    },
+    {
+      "block": 3,
+      "level": "moderate",
+      "profile": "events",
+      "run_id": "moderate-3-events",
+      "seed": 1533153233
+    },
+    {
+      "block": 4,
+      "level": "moderate",
+      "profile": "events",
+      "run_id": "moderate-4-events",
+      "seed": 452953849
+    },
+    {
+      "block": 4,
+      "level": "moderate",
+      "profile": "polling",
+      "run_id": "moderate-4-polling",
+      "seed": 452953849
+    },
+    {
+      "block": 4,
+      "level": "moderate",
+      "profile": "context-hybrid",
+      "run_id": "moderate-4-context-hybrid",
+      "seed": 452953849
+    },
+    {
+      "block": 4,
+      "level": "moderate",
+      "profile": "managed-hybrid",
+      "run_id": "moderate-4-managed-hybrid",
+      "seed": 452953849
+    },
+    {
+      "block": 4,
+      "level": "moderate",
+      "profile": "alone",
+      "run_id": "moderate-4-alone",
+      "seed": 452953849
+    },
+    {
+      "block": 4,
+      "level": "moderate",
+      "profile": "hybrid",
+      "run_id": "moderate-4-hybrid",
+      "seed": 452953849
+    },
+    {
+      "block": 0,
+      "level": "elevated",
+      "profile": "alone",
+      "run_id": "elevated-0-alone",
+      "seed": 458129704
+    },
+    {
+      "block": 0,
+      "level": "elevated",
+      "profile": "managed-hybrid",
+      "run_id": "elevated-0-managed-hybrid",
+      "seed": 458129704
+    },
+    {
+      "block": 0,
+      "level": "elevated",
+      "profile": "events",
+      "run_id": "elevated-0-events",
+      "seed": 458129704
+    },
+    {
+      "block": 0,
+      "level": "elevated",
+      "profile": "context-hybrid",
+      "run_id": "elevated-0-context-hybrid",
+      "seed": 458129704
+    },
+    {
+      "block": 0,
+      "level": "elevated",
+      "profile": "polling",
+      "run_id": "elevated-0-polling",
+      "seed": 458129704
+    },
+    {
+      "block": 0,
+      "level": "elevated",
+      "profile": "hybrid",
+      "run_id": "elevated-0-hybrid",
+      "seed": 458129704
+    },
+    {
+      "block": 1,
+      "level": "elevated",
+      "profile": "context-hybrid",
+      "run_id": "elevated-1-context-hybrid",
+      "seed": 2098248234
+    },
+    {
+      "block": 1,
+      "level": "elevated",
+      "profile": "managed-hybrid",
+      "run_id": "elevated-1-managed-hybrid",
+      "seed": 2098248234
+    },
+    {
+      "block": 1,
+      "level": "elevated",
+      "profile": "alone",
+      "run_id": "elevated-1-alone",
+      "seed": 2098248234
+    },
+    {
+      "block": 1,
+      "level": "elevated",
+      "profile": "polling",
+      "run_id": "elevated-1-polling",
+      "seed": 2098248234
+    },
+    {
+      "block": 1,
+      "level": "elevated",
+      "profile": "events",
+      "run_id": "elevated-1-events",
+      "seed": 2098248234
+    },
+    {
+      "block": 1,
+      "level": "elevated",
+      "profile": "hybrid",
+      "run_id": "elevated-1-hybrid",
+      "seed": 2098248234
+    },
+    {
+      "block": 2,
+      "level": "elevated",
+      "profile": "polling",
+      "run_id": "elevated-2-polling",
+      "seed": 261295809
+    },
+    {
+      "block": 2,
+      "level": "elevated",
+      "profile": "context-hybrid",
+      "run_id": "elevated-2-context-hybrid",
+      "seed": 261295809
+    },
+    {
+      "block": 2,
+      "level": "elevated",
+      "profile": "hybrid",
+      "run_id": "elevated-2-hybrid",
+      "seed": 261295809
+    },
+    {
+      "block": 2,
+      "level": "elevated",
+      "profile": "alone",
+      "run_id": "elevated-2-alone",
+      "seed": 261295809
+    },
+    {
+      "block": 2,
+      "level": "elevated",
+      "profile": "events",
+      "run_id": "elevated-2-events",
+      "seed": 261295809
+    },
+    {
+      "block": 2,
+      "level": "elevated",
+      "profile": "managed-hybrid",
+      "run_id": "elevated-2-managed-hybrid",
+      "seed": 261295809
+    },
+    {
+      "block": 3,
+      "level": "elevated",
+      "profile": "alone",
+      "run_id": "elevated-3-alone",
+      "seed": 218028028
+    },
+    {
+      "block": 3,
+      "level": "elevated",
+      "profile": "context-hybrid",
+      "run_id": "elevated-3-context-hybrid",
+      "seed": 218028028
+    },
+    {
+      "block": 3,
+      "level": "elevated",
+      "profile": "polling",
+      "run_id": "elevated-3-polling",
+      "seed": 218028028
+    },
+    {
+      "block": 3,
+      "level": "elevated",
+      "profile": "events",
+      "run_id": "elevated-3-events",
+      "seed": 218028028
+    },
+    {
+      "block": 3,
+      "level": "elevated",
+      "profile": "hybrid",
+      "run_id": "elevated-3-hybrid",
+      "seed": 218028028
+    },
+    {
+      "block": 3,
+      "level": "elevated",
+      "profile": "managed-hybrid",
+      "run_id": "elevated-3-managed-hybrid",
+      "seed": 218028028
+    },
+    {
+      "block": 4,
+      "level": "elevated",
+      "profile": "hybrid",
+      "run_id": "elevated-4-hybrid",
+      "seed": 692290233
+    },
+    {
+      "block": 4,
+      "level": "elevated",
+      "profile": "events",
+      "run_id": "elevated-4-events",
+      "seed": 692290233
+    },
+    {
+      "block": 4,
+      "level": "elevated",
+      "profile": "polling",
+      "run_id": "elevated-4-polling",
+      "seed": 692290233
+    },
+    {
+      "block": 4,
+      "level": "elevated",
+      "profile": "context-hybrid",
+      "run_id": "elevated-4-context-hybrid",
+      "seed": 692290233
+    },
+    {
+      "block": 4,
+      "level": "elevated",
+      "profile": "alone",
+      "run_id": "elevated-4-alone",
+      "seed": 692290233
+    },
+    {
+      "block": 4,
+      "level": "elevated",
+      "profile": "managed-hybrid",
+      "run_id": "elevated-4-managed-hybrid",
+      "seed": 692290233
+    }
+  ],
+  "sustained": {
+    "segments": 2,
+    "total_seconds": 1200
+  },
+  "unsupported_profiles": []
+}

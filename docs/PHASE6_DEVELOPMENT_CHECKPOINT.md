@@ -1,0 +1,9 @@
+# Phase 6 development checkpoint
+
+**Phase 6 is accepted in its declared scope.** Use the [tested candidate manifest](../scripts/native_validation/phase6_local_candidate_20261203.sha256), [checksum seal](../benchmark-results/phase6-local-20261203/CANDIDATE_SHA256SUMS) and [final release allowlist](../benchmark-results/phase6-final-acceptance-20261203/RELEASE_ALLOWLIST.txt). The source starts from the owner-reported Phase 5 baseline `c8b7a645de62ccdb1d440fbc972b382c0c91a578`. Evidence and historical manifests remain intact.
+
+The pre-change snapshot is `Sentinel_backups/Phase6_PreChange_20261203T082729040030Z`. Its 240-file inventory verified at SHA-256 `17a3c35c27fbd4e2c1e39b05c2518e1cd9e85e1584f82a1f2a632ce4e23862e6`. It contains the previous source and dashboard required to reproduce the comparison. The candidate's file inventory records each modified and introduced path. Existing private Phase 5 artifacts are preserved and excluded from the Phase 6 publication set.
+
+Use the [deployment guide](PHASE6_DEPLOYMENT_GUIDE.md) for installation and startup and the [operator guide](PHASE6_OPERATOR_GUIDE.md) for demonstrations. The [evaluation](PHASE6_EVALUATION_REPORT.md) preserves the development results and workload limits. The [final acceptance report](PHASE6_FINAL_ACCEPTANCE_REPORT.md) records independent archive review of the completed Kali audit session. The owner handles branch inspection, selective staging and commit. [Pre-commit verification](PHASE6_FINAL_RELEASE_REVIEW.md)
+
+Phase 7 has not begun. Before expanding the scope, review the native results, representative benign pilots, exact attribution availability, audit retention and operational support. Production deployment and any future real-response design require separate review, stronger operator accountability, consent and independent safety evidence.

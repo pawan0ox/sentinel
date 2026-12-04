@@ -1,0 +1,39 @@
+{
+  "started_at": "2026-11-16T09:37:52.943425+00:00",
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "implementation": "CPython",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "wsl": true,
+  "cpu_model": "13th Gen Intel(R) Core(TM) i5-13450HX",
+  "cpu_count": 16,
+  "parameters": {
+    "events": [
+      10000,
+      50000,
+      100000
+    ],
+    "consumers": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "repetitions": 5,
+    "batch_sizes": [
+      1
+    ],
+    "approaches": [
+      "independent",
+      "usef",
+      "shared-direct"
+    ],
+    "seed": 1337,
+    "sample_every": 10,
+    "warmup_events": 2000
+  },
+  "methodology": "each run in a fresh subprocess; warm-up then gc.collect() before the measured section; approaches interleaved (rotated) within each repetition; medians across repetitions",
+  "elapsed_s": 428.76117723900006,
+  "invalid_runs": 0
+}

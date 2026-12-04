@@ -1,0 +1,483 @@
+{
+  "schema": "sentinel-phase4-closure-verification-v1",
+  "native_session": "phase4-corrected-20261203T054144Z-U3s9m9",
+  "archive": {
+    "name": "phase4-native-smoke.tar.gz",
+    "sha256": "2ccfdbe2cc6eb7e5f9493108520792a4a163134a77d27d83f0f61aac6fad360a",
+    "bytes": 681485,
+    "members": 207
+  },
+  "environment": {
+    "kernel": "6.16.8+kali-amd64",
+    "python": "3.14.7",
+    "cpu_count": 4,
+    "uid": 1000,
+    "valid": true
+  },
+  "gates": {
+    "native_environment": true,
+    "source_before": true,
+    "cn_proc_self_test": true,
+    "network_baseline": true,
+    "owned_service_workload": true,
+    "persisted_sen_103": true,
+    "exact_parent_child_evidence": true,
+    "owned_tcp_visible_in_procfs": true,
+    "new_loopback_observation": true,
+    "sqlite_readback": true,
+    "audit_no_executed_response": true,
+    "clean_shutdown": true,
+    "source_after": true,
+    "coherent_report": true
+  },
+  "exit_statuses": {
+    "native": 0,
+    "source-after": 0,
+    "gate-review": 0
+  },
+  "source": {
+    "status": "pass",
+    "manifest_sha256": "0a13d3cb49a321ff3f04815d0bb8140656c9bba02c49d68a6a1d4664c71c78b1",
+    "files_checked": 173,
+    "failures": [],
+    "manifest_path": "scripts/native_validation/phase4_native_smoke_corrective_candidate_20261203.sha256",
+    "transfer_entries": 174,
+    "backup_entries": 167,
+    "backup_inventory_sha256": "dcf2498dc32071b0cb7650837f9a49b8787ca902c2cc1ab22f92f0151027e883",
+    "previously_absent": [
+      "benchmark-results/phase4-native-smoke-correction-20261203/original-native-audit.json",
+      "benchmark-results/phase4-native-smoke-correction-20261203/pre-change-reproduction.json",
+      "benchmark-results/phase4-native-smoke-correction-20261203/pre-change-reproduction.py",
+      "docs/PHASE4_NATIVE_SMOKE_CORRECTION.md",
+      "scripts/phase4/smoke_network.py",
+      "tests/test_phase4_native_smoke.py",
+      "scripts/native_validation/phase4_native_smoke_corrective_candidate_20261203.sha256"
+    ],
+    "source_share_verified": true
+  },
+  "network": {
+    "baseline_elapsed_s": 0.051584999999931824,
+    "baseline": {
+      "completed_runtime_loops": 1,
+      "runtime_loop_errors": 0,
+      "collector": {
+        "name": "network",
+        "status": "running",
+        "detail": "procfs socket tables + fd inode mapping",
+        "observations": 0,
+        "errors": 0,
+        "polls": 1,
+        "last_poll": "2026-12-03T05:41:46.622701+00:00",
+        "last_error": null,
+        "warnings": []
+      },
+      "status": "ready",
+      "elapsed_s": 0.051584999999931824,
+      "time": "2026-12-03T05:41:46.666413+00:00",
+      "procfs_tcp_readable": true,
+      "baseline_emission": false
+    },
+    "probe_elapsed_s": 0.11708531799990851,
+    "created_at": "2026-12-03T05:41:46.666429+00:00",
+    "connected_at": "2026-12-03T05:41:46.667628+00:00",
+    "procfs": [
+      {
+        "proto": "tcp",
+        "local_ip": "127.0.0.1",
+        "local_port": 43883,
+        "remote_ip": "127.0.0.1",
+        "remote_port": 58506,
+        "state": "ESTABLISHED",
+        "uid": 1000,
+        "inode": 36776
+      },
+      {
+        "proto": "tcp",
+        "local_ip": "127.0.0.1",
+        "local_port": 58506,
+        "remote_ip": "127.0.0.1",
+        "remote_port": 43883,
+        "state": "ESTABLISHED",
+        "uid": 1000,
+        "inode": 36775
+      }
+    ],
+    "before_creation": {
+      "completed_runtime_loops": 1,
+      "runtime_loop_errors": 0,
+      "collector": {
+        "name": "network",
+        "status": "running",
+        "detail": "procfs socket tables + fd inode mapping",
+        "observations": 0,
+        "errors": 0,
+        "polls": 1,
+        "last_poll": "2026-12-03T05:41:46.622701+00:00",
+        "last_error": null,
+        "warnings": []
+      }
+    },
+    "after_creation": {
+      "completed_runtime_loops": 2,
+      "runtime_loop_errors": 0,
+      "collector": {
+        "name": "network",
+        "status": "running",
+        "detail": "procfs sockets; 129 processes not inspectable (attribution partial)",
+        "observations": 3,
+        "errors": 0,
+        "polls": 2,
+        "last_poll": "2026-12-03T05:41:46.742612+00:00",
+        "last_error": null,
+        "warnings": []
+      }
+    },
+    "matching_events": [
+      {
+        "event_id": "3a3cf69585ad465c8e540be7ed4dbf04",
+        "timestamp": "2026-12-03T05:41:46.752609+00:00",
+        "event_type": "network.connection",
+        "pid": 15204,
+        "ppid": null,
+        "uid": 1000,
+        "process_name": "python3",
+        "source": "network",
+        "target": "127.0.0.1:43883",
+        "metadata": {
+          "proto": "tcp",
+          "local_ip": "127.0.0.1",
+          "local_port": 58506,
+          "remote_ip": "127.0.0.1",
+          "remote_port": 43883,
+          "state": "ESTABLISHED",
+          "inode": 36775,
+          "direction": "outbound",
+          "remote_scope": "loopback",
+          "attribution": "fd_inode",
+          "baseline": false
+        }
+      },
+      {
+        "event_id": "d727b8f95c384bf08de582e249a0b579",
+        "timestamp": "2026-12-03T05:41:46.752614+00:00",
+        "event_type": "network.connection",
+        "pid": 15204,
+        "ppid": null,
+        "uid": 1000,
+        "process_name": "python3",
+        "source": "network",
+        "target": "127.0.0.1:58506",
+        "metadata": {
+          "proto": "tcp",
+          "local_ip": "127.0.0.1",
+          "local_port": 43883,
+          "remote_ip": "127.0.0.1",
+          "remote_port": 58506,
+          "state": "ESTABLISHED",
+          "inode": 36776,
+          "direction": "inbound",
+          "remote_scope": "loopback",
+          "attribution": "fd_inode",
+          "baseline": false
+        }
+      }
+    ]
+  },
+  "sqlite": {
+    "integrity_check": "ok",
+    "database_sha256": "70963bad22fc12e271bcf56a4390b2f0a428b6f9981ed965c4399486453932df",
+    "wal_bytes": 0,
+    "event_counts": {
+      "process.created": 65,
+      "process.observed": 194,
+      "device.usb.observed": 2,
+      "process.exited": 49,
+      "network.listen": 1,
+      "network.connection": 2
+    },
+    "incidents": [
+      {
+        "incident_id": "d80d6c3951fc426a",
+        "score": 20.0,
+        "severity": "normal",
+        "data": "{\"incident_id\": \"d80d6c3951fc426a\", \"title\": \"Writable shell observed under a service\", \"status\": \"observed\", \"created_at\": \"2026-12-03T05:41:48.839667+00:00\", \"updated_at\": \"2026-12-03T05:41:48.839870+00:00\", \"start_time\": \"2026-12-03T05:41:46.822718+00:00\", \"end_time\": \"2026-12-03T05:41:48.829342+00:00\", \"anchor_pid\": 15231, \"anchor_key\": \"process:15231:142279\", \"subject_key\": null, \"process_name\": \"dash\", \"uid\": 1000, \"pids\": [15231], \"process_keys\": [\"process:15231:142279\"], \"event_ids\": [\"b880a0d5131e479687ab06c621f3098a\", \"1ce6490fadbc4972b7b94628b28fca16\"], \"rule_ids\": [\"SEN-103\"], \"detections\": [{\"detection_id\": \"8472880bce124d72bb944ba033414a90\", \"rule_id\": \"SEN-103\", \"title\": \"Writable shell observed under a service\", \"severity\": \"high\", \"timestamp\": \"2026-12-03T05:41:48.829342+00:00\", \"explanation\": \"The exact parent identity on the child matches an earlier service process observation.\", \"event_ids\": [\"b880a0d5131e479687ab06c621f3098a\", \"1ce6490fadbc4972b7b94628b28fca16\"], \"indicators\": {\"suspicious_process\": [\"1ce6490fadbc4972b7b94628b28fca16\"]}, \"links\": [{\"description\": \"The exact parent identity on the child matches an earlier service process observation.\", \"confidence\": \"observed\"}], \"confidence\": 1.0, \"anchor_pid\": 15231, \"pids\": [15231], \"uid\": 1000, \"process_name\": \"dash\", \"behavioural_context\": {\"identity\": \"process:15231:142279\", \"continuity_generation\": 0, \"window_seconds\": 60.0, \"evidence_quality\": \"observed\", \"time_basis\": \"observation receipt time\", \"stages\": [{\"event_id\": \"b880a0d5131e479687ab06c621f3098a\", \"kind\": \"process.created\", \"observed_at\": \"2026-12-03T05:41:46.822718+00:00\"}, {\"event_id\": \"1ce6490fadbc4972b7b94628b28fca16\", \"kind\": \"process.created\", \"observed_at\": \"2026-12-03T05:41:48.829342+00:00\"}], \"limitations\": [\"Legitimate service maintenance can exhibit this sequence.\", \"Receipt ordering does not establish causation.\"]}, \"correlation\": \"new incident\"}], \"score\": {\"total\": 20.0, \"band\": \"normal\", \"capped\": false, \"contributions\": [{\"indicator\": \"suspicious_process\", \"weight\": 20, \"distinct_events\": 1, \"confidence\": 1.0, \"confidence_factor\": 1.0, \"repeat_factor\": 1.0, \"decay_factor\": 1.0, \"points\": 20.0, \"event_ids\": [\"1ce6490fadbc4972b7b94628b28fca16\"], \"detection_ids\": [\"8472880bce124d72bb944ba033414a90\"], \"last_seen\": \"2026-12-03T05:41:48.829342+00:00\"}], \"unknown_indicators\": []}, \"severity\": \"normal\", \"confidence\": 1.0, \"history\": [{\"from\": null, \"to\": \"observed\", \"at\": \"2026-12-03T05:41:48.839678+00:00\", \"actor\": \"system\", \"reason\": \"created from SEN-103\"}], \"timeline\": [{\"event_id\": \"b880a0d5131e479687ab06c621f3098a\", \"timestamp\": \"2026-12-03T05:41:46.822718+00:00\", \"event_type\": \"process.created\", \"summary\": \"process.created: nginx(15214) -> /tmp/sentinel-phase4-904qdwb8/nginx\", \"detection_id\": \"8472880bce124d72bb944ba033414a90\", \"kind\": \"event\"}, {\"event_id\": \"1ce6490fadbc4972b7b94628b28fca16\", \"timestamp\": \"2026-12-03T05:41:48.829342+00:00\", \"event_type\": \"process.created\", \"summary\": \"process.created: dash(15231) -> /tmp/sentinel-phase4-904qdwb8/dash\", \"detection_id\": \"8472880bce124d72bb944ba033414a90\", \"kind\": \"event\"}, {\"timestamp\": \"2026-12-03T05:41:48.829342+00:00\", \"kind\": \"detection\", \"detection_id\": \"8472880bce124d72bb944ba033414a90\", \"event_id\": null, \"event_type\": null, \"summary\": \"[SEN-103] Writable shell observed under a service - The exact parent identity on the child matches an earlier service process observation. (correlation: new incident)\"}]}"
+      }
+    ],
+    "detections": [
+      {
+        "detection_id": "8472880bce124d72bb944ba033414a90",
+        "incident_id": "d80d6c3951fc426a",
+        "rule_id": "SEN-103",
+        "severity": "high",
+        "confidence": 1.0,
+        "data": "{\"detection_id\": \"8472880bce124d72bb944ba033414a90\", \"rule_id\": \"SEN-103\", \"title\": \"Writable shell observed under a service\", \"severity\": \"high\", \"timestamp\": \"2026-12-03T05:41:48.829342+00:00\", \"explanation\": \"The exact parent identity on the child matches an earlier service process observation.\", \"event_ids\": [\"b880a0d5131e479687ab06c621f3098a\", \"1ce6490fadbc4972b7b94628b28fca16\"], \"indicators\": {\"suspicious_process\": [\"1ce6490fadbc4972b7b94628b28fca16\"]}, \"links\": [{\"description\": \"The exact parent identity on the child matches an earlier service process observation.\", \"confidence\": \"observed\"}], \"confidence\": 1.0, \"anchor_pid\": 15231, \"pids\": [15231], \"uid\": 1000, \"process_name\": \"dash\", \"behavioural_context\": {\"identity\": \"process:15231:142279\", \"continuity_generation\": 0, \"window_seconds\": 60.0, \"evidence_quality\": \"observed\", \"time_basis\": \"observation receipt time\", \"stages\": [{\"event_id\": \"b880a0d5131e479687ab06c621f3098a\", \"kind\": \"process.created\", \"observed_at\": \"2026-12-03T05:41:46.822718+00:00\"}, {\"event_id\": \"1ce6490fadbc4972b7b94628b28fca16\", \"kind\": \"process.created\", \"observed_at\": \"2026-12-03T05:41:48.829342+00:00\"}], \"limitations\": [\"Legitimate service maintenance can exhibit this sequence.\", \"Receipt ordering does not establish causation.\"]}, \"correlation\": \"new incident\"}"
+      }
+    ],
+    "links": [
+      {
+        "incident_id": "d80d6c3951fc426a",
+        "event_id": "b880a0d5131e479687ab06c621f3098a"
+      },
+      {
+        "incident_id": "d80d6c3951fc426a",
+        "event_id": "1ce6490fadbc4972b7b94628b28fca16"
+      }
+    ],
+    "decisions": [
+      {
+        "decision_id": "d997b0549806486899a6fe6c2fe2a35b",
+        "incident_id": "d80d6c3951fc426a",
+        "action": "LOG",
+        "executed": 1,
+        "mode": "audit",
+        "outcome": "logged"
+      }
+    ],
+    "sen_103_evidence": [
+      {
+        "event_id": "b880a0d5131e479687ab06c621f3098a",
+        "timestamp": "2026-12-03T05:41:46.822718+00:00",
+        "event_type": "process.created",
+        "pid": 15214,
+        "ppid": 15204,
+        "uid": 1000,
+        "process_name": "nginx",
+        "source": "process_events",
+        "target": "/tmp/sentinel-phase4-904qdwb8/nginx",
+        "metadata": {
+          "cmdline": "/tmp/sentinel-phase4-904qdwb8/nginx /tmp/sentinel-phase4-904qdwb8/dash",
+          "exe": "/tmp/sentinel-phase4-904qdwb8/nginx",
+          "starttime": 142079,
+          "start_time": "2026-12-03T05:41:46.790000+00:00",
+          "euid": 1000,
+          "ruid": 1000,
+          "egid": 1000,
+          "rgid": 1000,
+          "parent_name": "python3",
+          "state": "R",
+          "self": false,
+          "source": "cn_proc",
+          "enrichment": "complete",
+          "identity": "pid+starttime",
+          "kernel_timestamp_ns": 1420792821849,
+          "parent_starttime": 142036,
+          "continuity_generation": 0,
+          "metadata_availability": "complete"
+        }
+      },
+      {
+        "event_id": "1ce6490fadbc4972b7b94628b28fca16",
+        "timestamp": "2026-12-03T05:41:48.829342+00:00",
+        "event_type": "process.created",
+        "pid": 15231,
+        "ppid": 15214,
+        "uid": 1000,
+        "process_name": "dash",
+        "source": "process_events",
+        "target": "/tmp/sentinel-phase4-904qdwb8/dash",
+        "metadata": {
+          "cmdline": "/tmp/sentinel-phase4-904qdwb8/dash -c sleep 3; :",
+          "exe": "/tmp/sentinel-phase4-904qdwb8/dash",
+          "starttime": 142279,
+          "start_time": "2026-12-03T05:41:48.790000+00:00",
+          "euid": 1000,
+          "ruid": 1000,
+          "egid": 1000,
+          "rgid": 1000,
+          "parent_name": "nginx",
+          "state": "R",
+          "self": false,
+          "source": "cn_proc",
+          "enrichment": "complete",
+          "identity": "pid+starttime",
+          "kernel_timestamp_ns": 1422799375042,
+          "parent_starttime": 142079,
+          "continuity_generation": 0,
+          "metadata_availability": "complete"
+        }
+      }
+    ]
+  },
+  "telemetry": {
+    "event_count": 313,
+    "loops": 45,
+    "normalizer": {
+      "translated": 313,
+      "failed": 0,
+      "unknown": 0,
+      "discarded": 0
+    },
+    "collected_by_source": {
+      "process_events": 98,
+      "process": 210,
+      "file": 0,
+      "network": 3,
+      "usb": 2
+    },
+    "context": {
+      "nodes": 250,
+      "edges": 183,
+      "by_kind": {
+        "process": 240,
+        "user": 6,
+        "usb_device": 2,
+        "network": 2
+      },
+      "events_in_window": 313,
+      "processed": 313,
+      "tracked_pids": 240,
+      "uncertain_lifecycles": 8
+    },
+    "fabric": {
+      "pending": 0,
+      "max_buffer": 10000,
+      "published": 313,
+      "dispatched": 313,
+      "dropped": 0,
+      "dropped_incoming": 0,
+      "evicted": 0,
+      "per_type": {
+        "process.created": 65,
+        "process.observed": 194,
+        "device.usb.observed": 2,
+        "process.exited": 49,
+        "network.listen": 1,
+        "network.connection": 2
+      },
+      "fanout": {
+        "complete": 313,
+        "partial": 0,
+        "failed": 0,
+        "unrouted": 0
+      },
+      "subscribers": [
+        {
+          "name": "context-engine",
+          "stage": 10,
+          "delivered": 313,
+          "errors": 0,
+          "enabled": true,
+          "last_error": null,
+          "dependency_skips": 0
+        },
+        {
+          "name": "storage",
+          "stage": 19,
+          "delivered": 313,
+          "errors": 0,
+          "enabled": true,
+          "last_error": null,
+          "dependency_skips": 0
+        },
+        {
+          "name": "detection-engine",
+          "stage": 20,
+          "delivered": 313,
+          "errors": 0,
+          "enabled": true,
+          "last_error": null,
+          "dependency_skips": 0
+        }
+      ]
+    },
+    "delivery": {
+      "polled": 313,
+      "translation_discarded": 0,
+      "translation_failed": 0,
+      "publication_admitted": 313,
+      "publication_failed": 0,
+      "fabric_dropped_before_fanout": 0
+    },
+    "storage": {
+      "pending": 0,
+      "max_pending": 10000,
+      "written": 313,
+      "filtered": 0,
+      "rejected": 0,
+      "flush_errors": 0,
+      "incident_write_errors": 0,
+      "decision_write_errors": 0
+    },
+    "shutdown": {
+      "state": "complete",
+      "failures": [],
+      "collector_pending": 0,
+      "fabric_pending": 0,
+      "storage_pending": 0,
+      "wait_timeouts": 0
+    },
+    "connector_namespace": "PID namespace compatible (self-test child pid 15205 matched FORK and EXIT)",
+    "connector_loss": {
+      "by_category": {
+        "transport_enobufs": 0,
+        "transport_truncation": 0,
+        "socket_failure": 0,
+        "queue_overflow": 0
+      },
+      "session": {
+        "transport_enobufs": 0,
+        "transport_truncation": 0,
+        "socket_failure": 0,
+        "queue_overflow": 0
+      },
+      "session_id": 1,
+      "lost_notification_count": null,
+      "known_dropped_observations": 0,
+      "reports_delivered": 0
+    },
+    "connector_queue": {
+      "capacity": 50000,
+      "depth": 0,
+      "enqueued": 98,
+      "removed": 98,
+      "dropped": 0,
+      "high_water": 16,
+      "loss_report_pending": false,
+      "loss_reports_coalesced": 0,
+      "drained": 98,
+      "occupancy": 0.0,
+      "consistent": true,
+      "after_drain": {
+        "delivered": 98,
+        "suppressed_duplicate": 0,
+        "discarded_stale_session": 0,
+        "claim_failed": 0,
+        "in_delivery_or_failed": 0
+      }
+    },
+    "connector_sequence": {
+      "status": "advisory",
+      "scope": "per_cpu",
+      "meaning": "discontinuities among received per-CPU sequence numbers; not a lost-notification count",
+      "observed": 143,
+      "cpus_tracked": 4,
+      "discontinuities": 0,
+      "unobserved_sequence_numbers": 0,
+      "suspected_missing_estimate": 0,
+      "out_of_order_or_duplicate": 0,
+      "untracked_cpu": 0,
+      "session": {
+        "observed": 143,
+        "discontinuities": 0,
+        "unobserved_sequence_numbers": 0,
+        "out_of_order_or_duplicate": 0
+      },
+      "generation": {
+        "observed": 143,
+        "discontinuities": 0,
+        "unobserved_sequence_numbers": 0,
+        "out_of_order_or_duplicate": 0
+      }
+    },
+    "final_socket_snapshot": {
+      "status": "unavailable",
+      "reason": "not connected",
+      "rcvbuf_effective": null,
+      "read_at": 1426.076091247,
+      "session": 1,
+      "socket_generation": 0,
+      "source": "cache",
+      "age_s": 0.00044998299995313573
+    }
+  }
+}

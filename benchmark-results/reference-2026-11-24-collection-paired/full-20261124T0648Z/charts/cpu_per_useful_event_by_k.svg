@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 440" width="780" height="440" role="img" aria-label="Monitor CPU per useful (ground-truth) event vs consumers">
+<style>svg{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e4e3df}.axis{stroke:#bdbcb6}.ref{stroke:#8a8983}.ring{stroke:#fcfcfb}.s0{stroke:#2a78d6}.f0{fill:#2a78d6}.s1{stroke:#eb6834}.f1{fill:#eb6834}.s2{stroke:#1baf7a}.f2{fill:#1baf7a}@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.grid{stroke:#33332f}.axis{stroke:#55544f}.ref{stroke:#8a8983}.ring{stroke:#1a1a19}.s0{stroke:#3987e5}.f0{fill:#3987e5}.s1{stroke:#d95926}.f1{fill:#d95926}.s2{stroke:#199e70}.f2{fill:#199e70}}</style>
+<rect class="bg" width="780" height="440"/>
+<text class="t1" x="84" y="26" font-size="16" font-weight="600">Monitor CPU per useful (ground-truth) event vs consumers</text>
+<text class="t2" x="84" y="46" font-size="12">median of 10 paired blocks per k (primary analysis) · source: aggregated.json</text>
+<line class="grid" x1="84" x2="570" y1="384.0" y2="384.0" stroke-width="1"/>
+<text class="t2" x="76" y="388.0" font-size="11" text-anchor="end">0.00 ms</text>
+<line class="grid" x1="84" x2="570" y1="324.8" y2="324.8" stroke-width="1"/>
+<text class="t2" x="76" y="328.8" font-size="11" text-anchor="end">2.40 ms</text>
+<line class="grid" x1="84" x2="570" y1="265.6" y2="265.6" stroke-width="1"/>
+<text class="t2" x="76" y="269.6" font-size="11" text-anchor="end">4.80 ms</text>
+<line class="grid" x1="84" x2="570" y1="206.4" y2="206.4" stroke-width="1"/>
+<text class="t2" x="76" y="210.4" font-size="11" text-anchor="end">7.20 ms</text>
+<line class="grid" x1="84" x2="570" y1="147.2" y2="147.2" stroke-width="1"/>
+<text class="t2" x="76" y="151.2" font-size="11" text-anchor="end">9.60 ms</text>
+<line class="grid" x1="84" x2="570" y1="88.0" y2="88.0" stroke-width="1"/>
+<text class="t2" x="76" y="92.0" font-size="11" text-anchor="end">12.00 ms</text>
+<line class="axis" x1="84" x2="570" y1="384" y2="384" stroke-width="1"/>
+<text class="t2" x="84.0" y="402" font-size="11" text-anchor="middle">1</text>
+<text class="t2" x="205.5" y="402" font-size="11" text-anchor="middle">2</text>
+<text class="t2" x="327.0" y="402" font-size="11" text-anchor="middle">4</text>
+<text class="t2" x="448.5" y="402" font-size="11" text-anchor="middle">8</text>
+<text class="t2" x="570.0" y="402" font-size="11" text-anchor="middle">16</text>
+<text class="t2" x="327.0" y="426" font-size="12" text-anchor="middle">consumers k (log₂ spacing)</text>
+<circle class="f0" cx="77.0" cy="346.5" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=1 · 1.52 ms (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="346.8" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=1 · 1.51 ms (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="345.4" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=1 · 1.56 ms (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="348.5" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=1 · 1.44 ms (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="341.1" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=1 · 1.74 ms (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="345.8" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=1 · 1.55 ms (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="343.5" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=1 · 1.64 ms (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="352.0" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=1 · 1.30 ms (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="348.5" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=1 · 1.44 ms (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="342.2" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=1 · 1.69 ms (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="322.6" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=2 · 2.49 ms (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="328.5" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=2 · 2.25 ms (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="330.1" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=2 · 2.19 ms (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="326.4" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=2 · 2.34 ms (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="319.0" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=2 · 2.64 ms (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="318.0" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=2 · 2.68 ms (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="321.1" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=2 · 2.55 ms (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="318.9" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=2 · 2.64 ms (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="326.7" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=2 · 2.32 ms (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="335.0" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=2 · 1.99 ms (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="288.1" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=4 · 3.89 ms (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="295.3" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=4 · 3.60 ms (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="295.4" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=4 · 3.59 ms (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="291.3" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=4 · 3.76 ms (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="292.8" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=4 · 3.70 ms (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="291.5" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=4 · 3.75 ms (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="286.7" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=4 · 3.94 ms (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="287.2" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=4 · 3.92 ms (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="297.3" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=4 · 3.52 ms (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="292.3" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=4 · 3.72 ms (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="224.8" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=8 · 6.45 ms (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="235.2" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=8 · 6.03 ms (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="234.6" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=8 · 6.06 ms (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="229.6" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=8 · 6.26 ms (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="224.5" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=8 · 6.47 ms (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="224.8" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=8 · 6.45 ms (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="241.4" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=8 · 5.78 ms (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="234.5" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=8 · 6.06 ms (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="231.7" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=8 · 6.17 ms (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="239.6" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=8 · 5.85 ms (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="112.4" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=16 · 11.01 ms (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="119.5" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=16 · 10.72 ms (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="109.5" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=16 · 11.13 ms (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="112.0" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=16 · 11.03 ms (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="118.0" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=16 · 10.78 ms (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="109.3" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=16 · 11.14 ms (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="125.7" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=16 · 10.47 ms (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="116.9" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=16 · 10.83 ms (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="118.1" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=16 · 10.78 ms (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="113.7" r="2.5" opacity="0.55"><title>Independent collectors (A) · k=16 · 10.96 ms (single block/run)</title></circle>
+<path class="s0" d="M84.0,346.1 L205.5,324.5 L327.0,291.9 L448.5,233.1 L570.0,115.3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f0 ring" cx="84.0" cy="346.1" r="4.5" stroke-width="2"><title>Independent collectors (A) · k=1 · median 1.53 ms</title></circle>
+<circle class="f0 ring" cx="205.5" cy="324.5" r="4.5" stroke-width="2"><title>Independent collectors (A) · k=2 · median 2.41 ms</title></circle>
+<circle class="f0 ring" cx="327.0" cy="291.9" r="4.5" stroke-width="2"><title>Independent collectors (A) · k=4 · median 3.73 ms</title></circle>
+<circle class="f0 ring" cx="448.5" cy="233.1" r="4.5" stroke-width="2"><title>Independent collectors (A) · k=8 · median 6.12 ms</title></circle>
+<circle class="f0 ring" cx="570.0" cy="115.3" r="4.5" stroke-width="2"><title>Independent collectors (A) · k=16 · median 10.89 ms</title></circle>
+<circle class="f1" cx="84.0" cy="342.6" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=1 · 1.68 ms (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="349.1" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=1 · 1.41 ms (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="342.9" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=1 · 1.67 ms (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="350.6" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=1 · 1.35 ms (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="343.2" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=1 · 1.65 ms (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="343.0" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=1 · 1.66 ms (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="342.7" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=1 · 1.68 ms (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="344.8" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=1 · 1.59 ms (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="351.9" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=1 · 1.30 ms (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="347.9" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=1 · 1.46 ms (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="341.8" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=2 · 1.71 ms (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="343.6" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=2 · 1.64 ms (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="350.7" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=2 · 1.35 ms (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="347.5" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=2 · 1.48 ms (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="342.8" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=2 · 1.67 ms (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="342.1" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=2 · 1.70 ms (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="348.3" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=2 · 1.45 ms (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="341.3" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=2 · 1.73 ms (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="347.5" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=2 · 1.48 ms (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="350.8" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=2 · 1.34 ms (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="349.2" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=4 · 1.41 ms (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="353.0" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=4 · 1.26 ms (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="347.3" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=4 · 1.49 ms (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="347.2" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=4 · 1.49 ms (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="350.1" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=4 · 1.38 ms (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="342.4" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=4 · 1.69 ms (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="346.8" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=4 · 1.51 ms (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="342.4" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=4 · 1.69 ms (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="345.4" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=4 · 1.56 ms (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="353.4" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=4 · 1.24 ms (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="354.5" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=8 · 1.19 ms (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="347.8" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=8 · 1.47 ms (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="341.7" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=8 · 1.72 ms (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="347.0" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=8 · 1.50 ms (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="350.3" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=8 · 1.37 ms (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="339.3" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=8 · 1.81 ms (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="346.1" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=8 · 1.54 ms (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="347.7" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=8 · 1.47 ms (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="344.7" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=8 · 1.59 ms (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="351.3" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=8 · 1.33 ms (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="360.8" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=16 · 0.94 ms (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="358.9" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=16 · 1.02 ms (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="346.8" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=16 · 1.51 ms (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="344.8" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=16 · 1.59 ms (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="345.4" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=16 · 1.56 ms (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="339.5" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=16 · 1.81 ms (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="346.3" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=16 · 1.53 ms (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="344.7" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=16 · 1.59 ms (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="342.5" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=16 · 1.68 ms (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="352.6" r="2.5" opacity="0.55"><title>Shared via USEF (B) · k=16 · 1.27 ms (single block/run)</title></circle>
+<path class="s1" d="M84.0,344.0 L205.5,345.5 L327.0,347.3 L448.5,347.3 L570.0,345.9" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f1 ring" cx="84.0" cy="344.0" r="4.5" stroke-width="2"><title>Shared via USEF (B) · k=1 · median 1.62 ms</title></circle>
+<circle class="f1 ring" cx="205.5" cy="345.5" r="4.5" stroke-width="2"><title>Shared via USEF (B) · k=2 · median 1.56 ms</title></circle>
+<circle class="f1 ring" cx="327.0" cy="347.3" r="4.5" stroke-width="2"><title>Shared via USEF (B) · k=4 · median 1.49 ms</title></circle>
+<circle class="f1 ring" cx="448.5" cy="347.3" r="4.5" stroke-width="2"><title>Shared via USEF (B) · k=8 · median 1.49 ms</title></circle>
+<circle class="f1 ring" cx="570.0" cy="345.9" r="4.5" stroke-width="2"><title>Shared via USEF (B) · k=16 · median 1.55 ms</title></circle>
+<circle class="f2" cx="91.0" cy="344.6" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=1 · 1.60 ms (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="350.5" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=1 · 1.36 ms (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="347.3" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=1 · 1.49 ms (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="351.5" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=1 · 1.32 ms (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="342.6" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=1 · 1.68 ms (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="348.0" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=1 · 1.46 ms (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="342.8" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=1 · 1.67 ms (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="342.7" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=1 · 1.68 ms (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="345.0" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=1 · 1.58 ms (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="346.4" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=1 · 1.53 ms (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="353.3" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=2 · 1.24 ms (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="346.1" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=2 · 1.54 ms (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="347.7" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=2 · 1.47 ms (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="350.6" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=2 · 1.36 ms (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="346.4" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=2 · 1.52 ms (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="342.3" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=2 · 1.69 ms (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="353.6" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=2 · 1.23 ms (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="349.6" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=2 · 1.39 ms (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="348.9" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=2 · 1.42 ms (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="348.2" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=2 · 1.45 ms (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="346.3" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=4 · 1.53 ms (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="346.2" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=4 · 1.53 ms (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="351.7" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=4 · 1.31 ms (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="345.3" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=4 · 1.57 ms (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="349.7" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=4 · 1.39 ms (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="340.5" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=4 · 1.76 ms (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="344.6" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=4 · 1.60 ms (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="344.4" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=4 · 1.60 ms (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="351.2" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=4 · 1.33 ms (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="354.8" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=4 · 1.18 ms (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="348.3" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=8 · 1.45 ms (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="351.9" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=8 · 1.30 ms (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="342.9" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=8 · 1.67 ms (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="347.5" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=8 · 1.48 ms (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="349.8" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=8 · 1.39 ms (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="343.3" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=8 · 1.65 ms (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="349.3" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=8 · 1.41 ms (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="344.3" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=8 · 1.61 ms (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="345.4" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=8 · 1.56 ms (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="347.0" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=8 · 1.50 ms (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="346.6" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=16 · 1.52 ms (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="348.5" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=16 · 1.44 ms (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="348.3" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=16 · 1.45 ms (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="342.5" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=16 · 1.68 ms (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="353.1" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=16 · 1.25 ms (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="336.4" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=16 · 1.93 ms (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="343.4" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=16 · 1.64 ms (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="343.6" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=16 · 1.64 ms (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="345.0" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=16 · 1.58 ms (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="340.3" r="2.5" opacity="0.55"><title>Shared, direct calls (C) · k=16 · 1.77 ms (single block/run)</title></circle>
+<path class="s2" d="M84.0,345.7 L205.5,348.6 L327.0,346.2 L448.5,347.2 L570.0,344.3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f2 ring" cx="84.0" cy="345.7" r="4.5" stroke-width="2"><title>Shared, direct calls (C) · k=1 · median 1.55 ms</title></circle>
+<circle class="f2 ring" cx="205.5" cy="348.6" r="4.5" stroke-width="2"><title>Shared, direct calls (C) · k=2 · median 1.44 ms</title></circle>
+<circle class="f2 ring" cx="327.0" cy="346.2" r="4.5" stroke-width="2"><title>Shared, direct calls (C) · k=4 · median 1.53 ms</title></circle>
+<circle class="f2 ring" cx="448.5" cy="347.2" r="4.5" stroke-width="2"><title>Shared, direct calls (C) · k=8 · median 1.49 ms</title></circle>
+<circle class="f2 ring" cx="570.0" cy="344.3" r="4.5" stroke-width="2"><title>Shared, direct calls (C) · k=16 · median 1.61 ms</title></circle>
+<circle class="f0" cx="586" cy="111.3" r="4"/>
+<text class="t1" x="596" y="115.3" font-size="12">Independent collectors</text>
+<text class="t2" x="596" y="129.3" font-size="11">median 10.89 ms</text>
+<circle class="f2" cx="586" cy="340.3" r="4"/>
+<text class="t1" x="596" y="344.3" font-size="12">Shared, direct calls</text>
+<text class="t2" x="596" y="358.3" font-size="11">median 1.61 ms</text>
+<circle class="f1" cx="586" cy="370.3" r="4"/>
+<text class="t1" x="596" y="374.3" font-size="12">Shared via USEF</text>
+<text class="t2" x="596" y="388.3" font-size="11">median 1.55 ms</text>
+<line class="s0" x1="84" x2="102" y1="62" y2="62" stroke-width="2"/>
+<text class="t2" x="108" y="66" font-size="11">Independent collectors (A)</text>
+<line class="s1" x1="312" x2="330" y1="62" y2="62" stroke-width="2"/>
+<text class="t2" x="336" y="66" font-size="11">Shared via USEF (B)</text>
+<line class="s2" x1="491" x2="509" y1="62" y2="62" stroke-width="2"/>
+<text class="t2" x="515" y="66" font-size="11">Shared, direct calls (C)</text>
+<text class="t2" x="84" y="82" font-size="10">line = median · small dots = individual runs</text>
+</svg>

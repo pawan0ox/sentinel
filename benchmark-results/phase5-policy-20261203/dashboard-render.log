@@ -1,0 +1,13 @@
+v24.20.0
+✔ renders evidence, attribution and limitations as safe text (3.2633ms)
+✔ legacy incidents omit the contextual section (0.18085ms)
+✔ shows recommendation, thresholds, reasons and non-execution (0.522426ms)
+✔ legacy policy rows remain separate from simulations (0.123273ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32.551341

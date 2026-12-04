@@ -1,0 +1,32 @@
+{
+  "started_at": "2026-11-16T10:27:12.991086+00:00",
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "wsl": true,
+  "cpu_model": "13th Gen Intel(R) Core(TM) i5-13450HX",
+  "cpu_count": 16,
+  "parameters": {
+    "consumers": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "repetitions": 5,
+    "approaches": [
+      "independent",
+      "usef",
+      "single-direct"
+    ],
+    "actions": 160,
+    "action_dt": 0.05,
+    "lifetime": 0.6,
+    "interval": 0.25,
+    "warmup_s": 0.5
+  },
+  "methodology": "each run in a fresh monitor subprocess; activity from a separate generator process with a deterministic schedule and monotonic-clock ground truth; warm-up poll cycles before GO; approaches rotated per repetition; medians across repetitions",
+  "elapsed_s": 1003.6017893260005,
+  "invalid_runs": 0
+}

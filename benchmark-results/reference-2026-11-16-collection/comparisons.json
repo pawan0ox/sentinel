@@ -1,0 +1,52 @@
+[
+  {
+    "consumers": 1,
+    "monitor_cpu_ratio_independent_over_usef": 0.9861379174981191,
+    "activity_cpu_ratio_independent_over_usef": 1.0067700282265624,
+    "cycle_p95_ratio_independent_over_usef": 0.9640263363812098,
+    "collection_p95_ratio_independent_over_usef": 0.998773376772493,
+    "raw_observations_ratio": 0.9925093632958801,
+    "duplicated_collection_cpu_s": -0.03251100000000001,
+    "fabric_overhead_cpu_s": -0.029121000000000036
+  },
+  {
+    "consumers": 2,
+    "monitor_cpu_ratio_independent_over_usef": 1.2371551485716752,
+    "activity_cpu_ratio_independent_over_usef": 0.90846670324561,
+    "cycle_p95_ratio_independent_over_usef": 0.8252756254181203,
+    "collection_p95_ratio_independent_over_usef": 0.994846149860733,
+    "raw_observations_ratio": 1.984375,
+    "duplicated_collection_cpu_s": 0.45064099999999996,
+    "fabric_overhead_cpu_s": 0.302295
+  },
+  {
+    "consumers": 4,
+    "monitor_cpu_ratio_independent_over_usef": 3.492910783467675,
+    "activity_cpu_ratio_independent_over_usef": 1.000066990184598,
+    "cycle_p95_ratio_independent_over_usef": 3.8860412374644295,
+    "collection_p95_ratio_independent_over_usef": 1.0578170012229782,
+    "raw_observations_ratio": 3.9774436090225564,
+    "duplicated_collection_cpu_s": 0.703805,
+    "fabric_overhead_cpu_s": 0.024948000000000053
+  },
+  {
+    "consumers": 8,
+    "monitor_cpu_ratio_independent_over_usef": 12.808483912576623,
+    "activity_cpu_ratio_independent_over_usef": 1.4803155079188557,
+    "cycle_p95_ratio_independent_over_usef": 10.985197951723201,
+    "collection_p95_ratio_independent_over_usef": 1.16592712406939,
+    "raw_observations_ratio": 8.33984375,
+    "duplicated_collection_cpu_s": 4.989293000000001,
+    "fabric_overhead_cpu_s": -0.256378
+  },
+  {
+    "consumers": 16,
+    "monitor_cpu_ratio_independent_over_usef": 12.782747470300501,
+    "activity_cpu_ratio_independent_over_usef": 0.9202019147084421,
+    "cycle_p95_ratio_independent_over_usef": 11.311841021139369,
+    "collection_p95_ratio_independent_over_usef": 1.3631285468155938,
+    "raw_observations_ratio": 16.1875,
+    "duplicated_collection_cpu_s": 8.624539,
+    "fabric_overhead_cpu_s": 0.16720100000000004
+  }
+]

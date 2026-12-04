@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 440" width="780" height="440" role="img" aria-label="Paired monitor-CPU ratio per block vs consumers">
+<style>svg{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}.bg{fill:#fcfcfb}.t1{fill:#0b0b0b}.t2{fill:#52514e}.grid{stroke:#e4e3df}.axis{stroke:#bdbcb6}.ref{stroke:#8a8983}.ring{stroke:#fcfcfb}.s0{stroke:#2a78d6}.f0{fill:#2a78d6}.s1{stroke:#eb6834}.f1{fill:#eb6834}.s2{stroke:#1baf7a}.f2{fill:#1baf7a}@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t1{fill:#f0efec}.t2{fill:#c3c2b7}.grid{stroke:#33332f}.axis{stroke:#55544f}.ref{stroke:#8a8983}.ring{stroke:#1a1a19}.s0{stroke:#3987e5}.f0{fill:#3987e5}.s1{stroke:#d95926}.f1{fill:#d95926}.s2{stroke:#199e70}.f2{fill:#199e70}}</style>
+<rect class="bg" width="780" height="440"/>
+<text class="t1" x="84" y="26" font-size="16" font-weight="600">Paired monitor-CPU ratio per block vs consumers</text>
+<text class="t2" x="84" y="46" font-size="12">ratio &gt; 1: first-named approach used more CPU · primary analysis · source: paired.json</text>
+<line class="grid" x1="84" x2="570" y1="384.0" y2="384.0" stroke-width="1"/>
+<text class="t2" x="76" y="388.0" font-size="11" text-anchor="end">0.5×</text>
+<line class="grid" x1="84" x2="570" y1="324.8" y2="324.8" stroke-width="1"/>
+<text class="t2" x="76" y="328.8" font-size="11" text-anchor="end">1×</text>
+<line class="grid" x1="84" x2="570" y1="265.6" y2="265.6" stroke-width="1"/>
+<text class="t2" x="76" y="269.6" font-size="11" text-anchor="end">2×</text>
+<line class="grid" x1="84" x2="570" y1="206.4" y2="206.4" stroke-width="1"/>
+<text class="t2" x="76" y="210.4" font-size="11" text-anchor="end">4×</text>
+<line class="grid" x1="84" x2="570" y1="147.2" y2="147.2" stroke-width="1"/>
+<text class="t2" x="76" y="151.2" font-size="11" text-anchor="end">8×</text>
+<line class="grid" x1="84" x2="570" y1="88.0" y2="88.0" stroke-width="1"/>
+<text class="t2" x="76" y="92.0" font-size="11" text-anchor="end">16×</text>
+<line class="ref" x1="84" x2="570" y1="324.8" y2="324.8" stroke-width="1"/>
+<text class="t2" x="88" y="319.8" font-size="11">1× = parity</text>
+<line class="axis" x1="84" x2="570" y1="384" y2="384" stroke-width="1"/>
+<text class="t2" x="84.0" y="402" font-size="11" text-anchor="middle">1</text>
+<text class="t2" x="205.5" y="402" font-size="11" text-anchor="middle">2</text>
+<text class="t2" x="327.0" y="402" font-size="11" text-anchor="middle">4</text>
+<text class="t2" x="448.5" y="402" font-size="11" text-anchor="middle">8</text>
+<text class="t2" x="570.0" y="402" font-size="11" text-anchor="middle">16</text>
+<text class="t2" x="327.0" y="426" font-size="12" text-anchor="middle">consumers k (log₂ spacing) · log₂ y-axis</text>
+<circle class="f0" cx="77.0" cy="333.4" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=1 · 0.90445× (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="319.4" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=1 · 1.06578× (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="330.2" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=1 · 0.938743× (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="319.4" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=1 · 1.06495× (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="320.4" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=1 · 1.05254× (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="330.7" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=1 · 0.93283× (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="326.4" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=1 · 0.980983× (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="342.1" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=1 · 0.81635× (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="316.0" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=1 · 1.10834× (single block/run)</title></circle>
+<circle class="f0" cx="77.0" cy="312.4" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=1 · 1.15647× (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="292.9" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=2 · 1.45338× (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="297.7" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=2 · 1.3732× (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="283.6" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=2 · 1.61951× (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="285.8" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=2 · 1.57914× (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="285.7" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=2 · 1.58022× (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="285.9" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=2 · 1.57602× (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="276.4" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=2 · 1.76271× (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="288.9" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=2 · 1.52302× (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="286.3" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=2 · 1.56951× (single block/run)</title></circle>
+<circle class="f0" cx="198.5" cy="291.5" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=2 · 1.47649× (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="238.2" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=4 · 2.75811× (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="235.0" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=4 · 2.86172× (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="249.5" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=4 · 2.41547× (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="245.9" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=4 · 2.51959× (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="240.4" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=4 · 2.68753× (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="256.5" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=4 · 2.22504× (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="242.7" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=4 · 2.61641× (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="252.7" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=4 · 2.32605× (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="255.6" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=4 · 2.24879× (single block/run)</title></circle>
+<circle class="f0" cx="320.0" cy="231.1" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=4 · 2.99472× (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="180.7" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=8 · 5.40481× (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="204.2" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=8 · 4.10527× (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="217.1" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=8 · 3.52862× (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="202.9" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=8 · 4.16955× (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="192.1" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=8 · 4.73033× (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="216.3" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=8 · 3.56346× (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="211.6" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=8 · 3.76456× (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="204.0" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=8 · 4.11339× (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="209.0" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=8 · 3.87964× (single block/run)</title></circle>
+<circle class="f0" cx="441.5" cy="198.0" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=8 · 4.41103× (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="114.8" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=16 · 11.6931× (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="123.6" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=16 · 10.5496× (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="154.0" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=16 · 7.38679× (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="159.3" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=16 · 6.94419× (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="159.9" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=16 · 6.8945× (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="169.4" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=16 · 6.16689× (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="160.3" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=16 · 6.86048× (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="161.1" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=16 · 6.80189× (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="166.1" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=16 · 6.41131× (single block/run)</title></circle>
+<circle class="f0" cx="563.0" cy="140.8" r="2.5" opacity="0.55"><title>Independent ÷ USEF · k=16 · 8.61971× (single block/run)</title></circle>
+<path class="s0" d="M84.0,323.4 L205.5,286.1 L327.0,244.2 L448.5,204.1 L570.0,159.6" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f0 ring" cx="84.0" cy="323.4" r="4.5" stroke-width="2"><title>Independent ÷ USEF · k=1 · median 1.01676×</title></circle>
+<circle class="f0 ring" cx="205.5" cy="286.1" r="4.5" stroke-width="2"><title>Independent ÷ USEF · k=2 · median 1.57277×</title></circle>
+<circle class="f0 ring" cx="327.0" cy="244.2" r="4.5" stroke-width="2"><title>Independent ÷ USEF · k=4 · median 2.568×</title></circle>
+<circle class="f0 ring" cx="448.5" cy="204.1" r="4.5" stroke-width="2"><title>Independent ÷ USEF · k=8 · median 4.10933×</title></circle>
+<circle class="f0 ring" cx="570.0" cy="159.6" r="4.5" stroke-width="2"><title>Independent ÷ USEF · k=16 · median 6.91935×</title></circle>
+<circle class="f1" cx="84.0" cy="329.1" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=1 · 0.950348× (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="316.0" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=1 · 1.10898× (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="320.5" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=1 · 1.05179× (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="317.1" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=1 · 1.09487× (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="321.7" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=1 · 1.03755× (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="319.7" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=1 · 1.06161× (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="326.1" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=1 · 0.98501× (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="346.6" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=1 · 0.774533× (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="332.7" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=1 · 0.911624× (single block/run)</title></circle>
+<circle class="f1" cx="84.0" cy="315.8" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=1 · 1.11071× (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="265.6" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=2 · 1.99939× (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="292.3" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=2 · 1.46338× (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="291.0" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=2 · 1.48533× (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="278.3" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=2 · 1.72354× (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="278.0" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=2 · 1.73069× (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="285.5" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=2 · 1.58475× (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="262.8" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=2 · 2.06732× (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="270.3" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=2 · 1.89392× (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="282.8" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=2 · 1.63592× (single block/run)</title></circle>
+<circle class="f1" cx="205.5" cy="298.1" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=2 · 1.36737× (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="245.1" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=4 · 2.5423× (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="251.9" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=4 · 2.34725× (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="238.7" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=4 · 2.74125× (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="250.2" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=4 · 2.39658× (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="241.2" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=4 · 2.66011× (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="260.4" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=4 · 2.12614× (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="247.6" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=4 · 2.47062× (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="248.4" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=4 · 2.44669× (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="241.6" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=4 · 2.64752× (single block/run)</title></circle>
+<circle class="f1" cx="327.0" cy="226.9" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=4 · 3.14459× (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="197.2" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=8 · 4.45716× (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="193.9" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=8 · 4.63046× (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="214.6" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=8 · 3.63245× (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="201.7" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=8 · 4.22702× (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="193.3" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=8 · 4.6633× (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="208.3" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=8 · 3.91009× (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="204.1" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=8 · 4.10975× (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="211.6" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=8 · 3.76336× (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="207.5" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=8 · 3.94845× (single block/run)</title></circle>
+<circle class="f1" cx="448.5" cy="208.5" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=8 · 3.90484× (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="155.5" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=16 · 7.26147× (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="153.2" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=16 · 7.46052× (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="150.6" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=16 · 7.6873× (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="164.2" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=16 · 6.55758× (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="141.0" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=16 · 8.60434× (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="175.1" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=16 · 5.77046× (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="166.7" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=16 · 6.36941× (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="163.6" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=16 · 6.60293× (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="160.8" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=16 · 6.82503× (single block/run)</title></circle>
+<circle class="f1" cx="570.0" cy="169.2" r="2.5" opacity="0.55"><title>Independent ÷ direct · k=16 · 6.18101× (single block/run)</title></circle>
+<path class="s1" d="M84.0,321.1 L205.5,280.5 L327.0,246.3 L448.5,205.8 L570.0,162.2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f1 ring" cx="84.0" cy="321.1" r="4.5" stroke-width="2"><title>Independent ÷ direct · k=1 · median 1.04467×</title></circle>
+<circle class="f1 ring" cx="205.5" cy="280.5" r="4.5" stroke-width="2"><title>Independent ÷ direct · k=2 · median 1.67973×</title></circle>
+<circle class="f1 ring" cx="327.0" cy="246.3" r="4.5" stroke-width="2"><title>Independent ÷ direct · k=4 · median 2.50646×</title></circle>
+<circle class="f1 ring" cx="448.5" cy="205.8" r="4.5" stroke-width="2"><title>Independent ÷ direct · k=8 · median 4.0291×</title></circle>
+<circle class="f1 ring" cx="570.0" cy="162.2" r="4.5" stroke-width="2"><title>Independent ÷ direct · k=16 · median 6.71398×</title></circle>
+<circle class="f2" cx="91.0" cy="320.6" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=1 · 1.05075× (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="321.4" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=1 · 1.04053× (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="315.1" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=1 · 1.12043× (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="322.4" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=1 · 1.0281× (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="326.0" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=1 · 0.985761× (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="313.8" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=1 · 1.13805× (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="324.5" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=1 · 1.00411× (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="329.3" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=1 · 0.948776× (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="341.5" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=1 · 0.822516× (single block/run)</title></circle>
+<circle class="f2" cx="91.0" cy="328.2" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=1 · 0.960431× (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="297.6" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=2 · 1.37568× (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="319.4" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=2 · 1.06567× (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="332.2" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=2 · 0.917147× (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="317.3" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=2 · 1.09144× (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="317.0" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=2 · 1.09522× (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="324.3" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=2 · 1.00554× (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="311.2" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=2 · 1.17281× (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="306.2" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=2 · 1.24353× (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="321.3" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=2 · 1.04231× (single block/run)</title></circle>
+<circle class="f2" cx="212.5" cy="331.4" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=2 · 0.926092× (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="331.8" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=4 · 0.921756× (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="341.7" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=4 · 0.820223× (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="314.0" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=4 · 1.13487× (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="329.1" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=4 · 0.951178× (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="325.7" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=4 · 0.989797× (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="328.7" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=4 · 0.955551× (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="329.7" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=4 · 0.944276× (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="320.5" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=4 · 1.05186× (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="310.9" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=4 · 1.17731× (single block/run)</title></circle>
+<circle class="f2" cx="334.0" cy="320.6" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=4 · 1.05004× (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="341.3" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=8 · 0.824665× (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="314.5" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=8 · 1.12793× (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="322.3" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=8 · 1.02943× (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="323.6" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=8 · 1.01378× (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="326.0" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=8 · 0.98583× (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="316.9" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=8 · 1.09727× (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="317.3" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=8 · 1.0917× (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="332.4" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=8 · 0.914905× (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="323.3" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=8 · 1.01774× (single block/run)</title></circle>
+<circle class="f2" cx="455.5" cy="335.2" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=8 · 0.885245× (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="365.5" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=16 · 0.621003× (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="354.4" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=16 · 0.707188× (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="321.4" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=16 · 1.04068× (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="329.7" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=16 · 0.944326× (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="305.9" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=16 · 1.248× (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="330.5" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=16 · 0.935716× (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="331.1" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=16 · 0.92842× (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="327.3" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=16 · 0.97075× (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="319.5" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=16 · 1.06453× (single block/run)</title></circle>
+<circle class="f2" cx="577.0" cy="353.2" r="2.5" opacity="0.55"><title>USEF ÷ direct · k=16 · 0.717078× (single block/run)</title></circle>
+<path class="s2" d="M84.0,323.4 L205.5,318.3 L327.0,327.2 L448.5,323.5 L570.0,330.1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f2 ring" cx="84.0" cy="323.4" r="4.5" stroke-width="2"><title>USEF ÷ direct · k=1 · median 1.0161×</title></circle>
+<circle class="f2 ring" cx="205.5" cy="318.3" r="4.5" stroke-width="2"><title>USEF ÷ direct · k=2 · median 1.07856×</title></circle>
+<circle class="f2 ring" cx="327.0" cy="327.2" r="4.5" stroke-width="2"><title>USEF ÷ direct · k=4 · median 0.972674×</title></circle>
+<circle class="f2 ring" cx="448.5" cy="323.5" r="4.5" stroke-width="2"><title>USEF ÷ direct · k=8 · median 1.01576×</title></circle>
+<circle class="f2 ring" cx="570.0" cy="330.1" r="4.5" stroke-width="2"><title>USEF ÷ direct · k=16 · median 0.940021×</title></circle>
+<circle class="f0" cx="586" cy="155.6" r="4"/>
+<text class="t1" x="596" y="159.6" font-size="12">Independent ÷ USEF</text>
+<text class="t2" x="596" y="173.6" font-size="11">median 6.91935×</text>
+<circle class="f1" cx="586" cy="185.6" r="4"/>
+<text class="t1" x="596" y="189.6" font-size="12">Independent ÷ direct</text>
+<text class="t2" x="596" y="203.6" font-size="11">median 6.71398×</text>
+<circle class="f2" cx="586" cy="326.1" r="4"/>
+<text class="t1" x="596" y="330.1" font-size="12">USEF ÷ direct</text>
+<text class="t2" x="596" y="344.1" font-size="11">median 0.940021×</text>
+<line class="s0" x1="84" x2="102" y1="62" y2="62" stroke-width="2"/>
+<text class="t2" x="108" y="66" font-size="11">Independent ÷ USEF</text>
+<line class="s1" x1="256" x2="274" y1="62" y2="62" stroke-width="2"/>
+<text class="t2" x="280" y="66" font-size="11">Independent ÷ direct</text>
+<line class="s2" x1="442" x2="460" y1="62" y2="62" stroke-width="2"/>
+<text class="t2" x="466" y="66" font-size="11">USEF ÷ direct</text>
+<text class="t2" x="84" y="82" font-size="10">line = median · small dots = individual blocks</text>
+</svg>

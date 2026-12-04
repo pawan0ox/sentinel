@@ -1,0 +1,159 @@
+{
+  "candidate_entries": 244,
+  "candidate_sha256": "4a684ddf14a07bac81c941309878b8f9224df0123a2aabf38221ff4b9c29d37e",
+  "closure_backup_entries": 11,
+  "closure_backup_inventory_sha256": "e9095f5717673196d505414732e3815adbf8394034ace458fffe3744ec874f4b",
+  "closure_backup_name": "Phase7_FinalAcceptance_PreChange_20261203T130550758780841Z_66qDt2",
+  "current_candidate_matches": 232,
+  "existing_modified_paths": [
+    "CHANGELOG.md",
+    "IMPLEMENTATION_STATUS.md",
+    "README.md",
+    "TESTING.md",
+    "docs/IMPLEMENTATION_ROADMAP.md",
+    "docs/SENTINEL_HANDOVER_CHECKLIST.md",
+    "docs/SENTINEL_TEAM_HANDOVER.md"
+  ],
+  "introduced_paths": [
+    "benchmark-results/phase7-development-20261203/CANDIDATE_SHA256SUMS",
+    "benchmark-results/phase7-development-20261203/FROZEN_SHA256SUMS",
+    "benchmark-results/phase7-development-20261203/PATH_INVENTORY.json",
+    "benchmark-results/phase7-development-20261203/README.md",
+    "benchmark-results/phase7-development-20261203/RELEASE_ALLOWLIST.txt",
+    "benchmark-results/phase7-development-20261203/SHA256SUMS",
+    "benchmark-results/phase7-development-20261203/controlled-analysis.json",
+    "benchmark-results/phase7-development-20261203/controlled-results.json",
+    "benchmark-results/phase7-development-20261203/figures/controlled-quality.svg",
+    "benchmark-results/phase7-development-20261203/figures/sustained-storage-rss.svg",
+    "benchmark-results/phase7-development-20261203/figures/wsl-system-resources.svg",
+    "benchmark-results/phase7-development-20261203/fixtures/detection-fixtures.json",
+    "benchmark-results/phase7-development-20261203/fixtures/policy-fixtures.json",
+    "benchmark-results/phase7-development-20261203/focused-test.txt",
+    "benchmark-results/phase7-development-20261203/full-wsl-test.txt",
+    "benchmark-results/phase7-development-20261203/historical-recomputed.json",
+    "benchmark-results/phase7-development-20261203/native-plan.json",
+    "benchmark-results/phase7-development-20261203/sqlite-independent.json",
+    "benchmark-results/phase7-development-20261203/wsl-plan.json",
+    "benchmark-results/phase7-development-20261203/wsl-summary.json",
+    "benchmark-results/phase7-final-acceptance-20261203/README.md",
+    "benchmark-results/phase7-final-acceptance-20261203/RELEASE_ALLOWLIST.txt",
+    "benchmark-results/phase7-final-acceptance-20261203/RELEASE_SHA256SUMS",
+    "benchmark-results/phase7-final-acceptance-20261203/SHA256SUMS",
+    "benchmark-results/phase7-final-acceptance-20261203/acceptance.json",
+    "benchmark-results/phase7-final-acceptance-20261203/custody_receipt.py",
+    "benchmark-results/phase7-final-acceptance-20261203/figures.py",
+    "benchmark-results/phase7-final-acceptance-20261203/figures/controlled-quality.svg",
+    "benchmark-results/phase7-final-acceptance-20261203/figures/native-lifecycle.svg",
+    "benchmark-results/phase7-final-acceptance-20261203/figures/native-resources.svg",
+    "benchmark-results/phase7-final-acceptance-20261203/figures/native-sustained.svg",
+    "benchmark-results/phase7-final-acceptance-20261203/native-custody/SHA256SUMS",
+    "benchmark-results/phase7-final-acceptance-20261203/native-custody/receipt.json",
+    "benchmark-results/phase7-final-acceptance-20261203/native-reviewed/SHA256SUMS",
+    "benchmark-results/phase7-final-acceptance-20261203/native-reviewed/review-status.json",
+    "benchmark-results/phase7-final-acceptance-20261203/native-reviewed/summary.json",
+    "benchmark-results/phase7-final-acceptance-20261203/recomputed.json",
+    "benchmark-results/phase7-final-acceptance-20261203/reconcile.py",
+    "benchmark-results/phase7-final-acceptance-20261203/review.py",
+    "benchmark-results/phase7-final-acceptance-20261203/source-reconciliation.json",
+    "benchmark-results/phase7-final-acceptance-20261203/verification.json",
+    "docs/PHASE1_TO_7_RESEARCH_EVIDENCE.md",
+    "docs/PHASE7_DETECTION_AND_POLICY_EVALUATION.md",
+    "docs/PHASE7_DEVELOPMENT_CHECKPOINT.md",
+    "docs/PHASE7_EXPERIMENTAL_METHODOLOGY.md",
+    "docs/PHASE7_FINAL_ACCEPTANCE_REPORT.md",
+    "docs/PHASE7_FINAL_RELEASE_REVIEW.md",
+    "docs/PHASE7_NATIVE_EVALUATION_RUNBOOK.md",
+    "docs/PHASE7_PERFORMANCE_EVALUATION.md",
+    "docs/PHASE7_RESEARCH_HYPOTHESES.md",
+    "docs/PHASE7_RESEARCH_LIMITATIONS.md",
+    "docs/PHASE7_STABILITY_AND_RECOVERY.md",
+    "docs/PHASE7_STATISTICAL_ANALYSIS.md",
+    "docs/PHASE7_TELEMETRY_ATTRIBUTION_MATRIX.md",
+    "docs/PHASE7_WORKLOAD_CATALOG.md",
+    "scripts/native_validation/phase7_evaluation_candidate_20261203.sha256",
+    "scripts/phase7/analysis.py",
+    "scripts/phase7/campaign.py",
+    "scripts/phase7/common.py",
+    "scripts/phase7/controlled.py",
+    "scripts/phase7/figures.py",
+    "scripts/phase7/historical.py",
+    "scripts/phase7/live.py",
+    "scripts/phase7/native_review.py",
+    "scripts/phase7/protocol.json",
+    "scripts/phase7/run-native.sh",
+    "scripts/phase7/workload.py",
+    "tests/test_phase7_evaluation.py"
+  ],
+  "native_custody_receipt_sha256": "ff3e7a95ea4e64e36b822163ec2d1c26b52a1d41d491e3667bc28b12854e5779",
+  "native_private_inventory_verified_locally_entries": 651,
+  "original_development_paths_retained": 47,
+  "provisional_release_paths_retained": 73,
+  "release_allowlist_sha256": "fd00877de9a53097af01cea9249a5c4416263df6cbb7d0f1ae49c7200e2fcb30",
+  "release_paths": 75,
+  "restored_original_bytes_from_backup": {
+    "CHANGELOG.md": {
+      "backup": "Phase7_FinalAcceptance_PreChange_20261203T130550758780841Z_66qDt2",
+      "closure_sha256": "dc0bdd603915585301145f57fdfc1546febc0bdbc45fe528d9b1f44ce3640d9c",
+      "original_sha256": "f3bf57a557b8765074ce0fe859c32bab14922c41d2933229784c366a27f256a5"
+    },
+    "IMPLEMENTATION_STATUS.md": {
+      "backup": "Phase7_FinalAcceptance_PreChange_20261203T130550758780841Z_66qDt2",
+      "closure_sha256": "00a1f2d94fca2b60a42b94b69ee53260e422dc1a271ad5a4f457d99ace3a0c8c",
+      "original_sha256": "4bf9f5a093de5a480cc8084ecf6579378a526109c0d89ecc9773690d9905a5cd"
+    },
+    "README.md": {
+      "backup": "Phase7_FinalAcceptance_PreChange_20261203T130550758780841Z_66qDt2",
+      "closure_sha256": "5f6d49e06f0cdeda4ba8af208e8e179441574c71f49233750c0bee22c38bd237",
+      "original_sha256": "27d5be042ebe69da334b39b136f89a7497dec4d0431dcc6ad601eac2086c9892"
+    },
+    "TESTING.md": {
+      "backup": "Phase7_FinalAcceptance_PreChange_20261203T130550758780841Z_66qDt2",
+      "closure_sha256": "01bbb3cde6fa999b013b696fd328d8b197d036e481ab3d4159c9fba2dc0d7e1b",
+      "original_sha256": "0e1e47bec8ecc9ded20ea3a103a4ee5261ea56b0a918a43311dc652adb5cdd4b"
+    },
+    "docs/IMPLEMENTATION_ROADMAP.md": {
+      "backup": "Phase7_FinalAcceptance_PreChange_20261203T130550758780841Z_66qDt2",
+      "closure_sha256": "518f8a3bdf12f332435295b5d57996af2e4652b719171e4842264b75ef61aaa5",
+      "original_sha256": "599dea569cbf4b67607cbe9d5244ea7dfe1ffc9bb188434ec5ef0140311e7f64"
+    },
+    "docs/PHASE7_DEVELOPMENT_CHECKPOINT.md": {
+      "backup": "Phase7_FinalAcceptance_PreChange_20261203T130550758780841Z_66qDt2",
+      "closure_sha256": "a0148ed360b36301c0ae2d3c4586958e71bf80ce041608b57a4285a3bd15d95c",
+      "original_sha256": "caab175afaa8a9df3d6d5b726a459d604acf1599f685e3e43baf2f5912992649"
+    },
+    "docs/PHASE7_NATIVE_EVALUATION_RUNBOOK.md": {
+      "backup": "Phase7_CustodyClosure_PreChange_20261203T134238451322885Z_0A7uUO",
+      "closure_sha256": "96a06604122c7d0eabcc958167fd3b7469bdc94b85cd66572f4b367e692b3625",
+      "original_sha256": "1e0a3a4ccbafcb5a09f2127c18c33bba131559924334176ad343d5f2d0b27abe"
+    },
+    "docs/PHASE7_PERFORMANCE_EVALUATION.md": {
+      "backup": "Phase7_FinalAcceptance_PreChange_20261203T130550758780841Z_66qDt2",
+      "closure_sha256": "da1a70375fc80960cd878488267d006e3a357d37bd46e1f1932df4c07968ace4",
+      "original_sha256": "9f0793c01a4e7b00d32654a7fe05ae1df312170475098d9125bafc8670b00448"
+    },
+    "docs/PHASE7_RESEARCH_LIMITATIONS.md": {
+      "backup": "Phase7_FinalAcceptance_PreChange_20261203T130550758780841Z_66qDt2",
+      "closure_sha256": "95abe1e2a56b134f8ecec59bdacadfc2a9cad53abde19edecf67bdccb4a6f293",
+      "original_sha256": "75ac6af55a201ad4d0cf4298ce06d0abc0ee29b0dc2142d9b2ab360c62899a18"
+    },
+    "docs/PHASE7_STABILITY_AND_RECOVERY.md": {
+      "backup": "Phase7_FinalAcceptance_PreChange_20261203T130550758780841Z_66qDt2",
+      "closure_sha256": "93aa635fb8d2eb84de389a2222e293e85b5f4215f96263ec4f71a9cb95d6ab51",
+      "original_sha256": "2d369f78463fe2b4804a4264afd2e9aa0a5c2363b9285e4104abfc38034dd558"
+    },
+    "docs/SENTINEL_HANDOVER_CHECKLIST.md": {
+      "backup": "Phase7_FinalAcceptance_PreChange_20261203T130550758780841Z_66qDt2",
+      "closure_sha256": "4eb577dfde091796ddaf399ffa1db5f4f4bdf9e54c3e1c0f0cf7563015cdab7c",
+      "original_sha256": "10d47f47c0e2fd26f288d032e42bf7ae9132626bae339cfe5a59fdad38431a7a"
+    },
+    "docs/SENTINEL_TEAM_HANDOVER.md": {
+      "backup": "Phase7_FinalAcceptance_PreChange_20261203T130550758780841Z_66qDt2",
+      "closure_sha256": "40a1e693ee25be972d42f6d538f029e5bc5fa5b4bf84fa1f6a594b405f545965",
+      "original_sha256": "7d8fd32ebfc0f6c586612c18562ade0151698d94090a64ec26321bece5551764"
+    }
+  },
+  "supplementary_backup_entries": 21,
+  "supplementary_backup_inventory_sha256": "ff681c32ab1a2946d1759924951c9a83d5ca860dee7cfe5e2f03c21853d7e6a3",
+  "supplementary_backup_name": "Phase7_CustodyClosure_PreChange_20261203T134238451322885Z_0A7uUO",
+  "verified_unchanged_phase5_private_paths": 13
+}

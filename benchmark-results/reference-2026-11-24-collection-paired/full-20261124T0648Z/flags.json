@@ -1,0 +1,614 @@
+{
+  "medians": {
+    "calibration_cpu_s": 0.411057,
+    "calibration_wall_s": 0.41106091249992005,
+    "calibration_psi_rate_diagnostic": 0.00016014179078239314
+  },
+  "psi_policy": "CPU pressure-stall (PSI) is recorded as DIAGNOSTIC ONLY and is not a flagging signal. Phase 2C showed 40 ms calibration-window PSI rates varying ~165x (0.0011-0.18) in a quiet period; whole-run PSI was steadier (~2.2x range) but still varied with no relation to benchmark CPU, and no slow period has ever been observed with PSI recorded, so there is no evidence it tracks the slowdowns of interest. It may be re-evaluated against data from a real slow period.",
+  "blocks": {
+    "r00-k01": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.009733920737666376,
+          3.698380127502408e-05
+        ],
+        "block_psi_rate": 0.005833168147102855
+      }
+    },
+    "r00-k08": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.008813162316682653,
+          0.009896659738783758
+        ],
+        "block_psi_rate": 0.004494661727493451
+      }
+    },
+    "r00-k02": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.009781980203897717,
+          0.0100100295451878
+        ],
+        "block_psi_rate": 0.004735752216124574
+      }
+    },
+    "r00-k04": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.00021950447894591294,
+          5.651497642756144e-05
+        ],
+        "block_psi_rate": 0.00484163391574628
+      }
+    },
+    "r00-k16": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.004166916871265143,
+          5.140035242528794e-05
+        ],
+        "block_psi_rate": 0.00419714166997493
+      }
+    },
+    "r01-k04": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.0,
+          0.009784985554124506
+        ],
+        "block_psi_rate": 0.005779757505871108
+      }
+    },
+    "r01-k01": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.009863764833388685,
+          0.009893703087692973
+        ],
+        "block_psi_rate": 0.006080217877036291
+      }
+    },
+    "r01-k16": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          4.378951004333703e-05,
+          0.009935152435224893
+        ],
+        "block_psi_rate": 0.004569519437773642
+      }
+    },
+    "r01-k08": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.0,
+          0.0
+        ],
+        "block_psi_rate": 0.0046424700043869015
+      }
+    },
+    "r01-k02": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          1.9123395913715823e-05,
+          0.002385474361431601
+        ],
+        "block_psi_rate": 0.004513195092108954
+      }
+    },
+    "r02-k16": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          2.0749451466350453e-05,
+          0.010037542627253662
+        ],
+        "block_psi_rate": 0.004821825839375159
+      }
+    },
+    "r02-k04": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.00999329721624057,
+          0.00017465212633958178
+        ],
+        "block_psi_rate": 0.005194245373410197
+      }
+    },
+    "r02-k02": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.009967412957137536,
+          0.00012983397133905963
+        ],
+        "block_psi_rate": 0.005154355633041215
+      }
+    },
+    "r02-k01": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.009966007635183103,
+          0.010014764205310396
+        ],
+        "block_psi_rate": 0.005176964703948529
+      }
+    },
+    "r02-k08": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.008510384976688708,
+          0.00013881893956767418
+        ],
+        "block_psi_rate": 0.006451693318390875
+      }
+    },
+    "r03-k04": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.011512071787313657,
+          0.00991328647488624
+        ],
+        "block_psi_rate": 0.005477335701757982
+      }
+    },
+    "r03-k01": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.0001244427802296594,
+          0.009985495189442065
+        ],
+        "block_psi_rate": 0.005619856729809543
+      }
+    },
+    "r03-k16": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.00013412303635911704,
+          0.010015518293870242
+        ],
+        "block_psi_rate": 0.005139648974586007
+      }
+    },
+    "r03-k02": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          1.739569675045463e-05,
+          3.226690973279564e-05
+        ],
+        "block_psi_rate": 0.006220439285640415
+      }
+    },
+    "r03-k08": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.009756863418684378,
+          4.99261253821366e-05
+        ],
+        "block_psi_rate": 0.005322358030389862
+      }
+    },
+    "r04-k04": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          3.0221394684321342e-05,
+          4.285829156740534e-05
+        ],
+        "block_psi_rate": 0.006291691145484971
+      }
+    },
+    "r04-k02": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          3.1640746563025764e-05,
+          2.9485461303827426e-05
+        ],
+        "block_psi_rate": 0.006013203448311326
+      }
+    },
+    "r04-k08": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.0001456314552252045,
+          0.0
+        ],
+        "block_psi_rate": 0.0053853418944171715
+      }
+    },
+    "r04-k16": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          6.175589717376495e-05,
+          0.00013012682323446383
+        ],
+        "block_psi_rate": 0.005625556722152358
+      }
+    },
+    "r04-k01": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.0001276178244325305,
+          0.009735859800058647
+        ],
+        "block_psi_rate": 0.005862554433033002
+      }
+    },
+    "r05-k16": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.009836047063234767,
+          0.00021005353798165809
+        ],
+        "block_psi_rate": 0.004410465126796083
+      }
+    },
+    "r05-k04": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          2.1759157952692405e-05,
+          0.009682768632916953
+        ],
+        "block_psi_rate": 0.005017983643627523
+      }
+    },
+    "r05-k08": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.00014036852180414282,
+          0.00013782821913382127
+        ],
+        "block_psi_rate": 0.00543147761148953
+      }
+    },
+    "r05-k01": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          2.2047577805696516e-05,
+          2.3767015427235943e-05
+        ],
+        "block_psi_rate": 0.00540311718618765
+      }
+    },
+    "r05-k02": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          5.013704345508909e-05,
+          2.4119157863007914e-05
+        ],
+        "block_psi_rate": 0.005684516267386663
+      }
+    },
+    "r06-k01": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          3.405791763946957e-05,
+          0.0
+        ],
+        "block_psi_rate": 0.006444422374421104
+      }
+    },
+    "r06-k04": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.0,
+          0.011856981571256258
+        ],
+        "block_psi_rate": 0.004953868976044112
+      }
+    },
+    "r06-k08": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.019777925435907853,
+          0.002791462391753922
+        ],
+        "block_psi_rate": 0.005253587961473492
+      }
+    },
+    "r06-k02": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.009888228289857645,
+          0.010075364376039453
+        ],
+        "block_psi_rate": 0.005540225149726111
+      }
+    },
+    "r06-k16": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          5.5714695437987046e-05,
+          0.009452867487884683
+        ],
+        "block_psi_rate": 0.005488379345082347
+      }
+    },
+    "r07-k16": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          1.6672557438475742e-05,
+          0.009319548291977375
+        ],
+        "block_psi_rate": 0.005632196453802345
+      }
+    },
+    "r07-k01": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.00013116248951970213,
+          0.00014417561209514797
+        ],
+        "block_psi_rate": 0.005872778690228772
+      }
+    },
+    "r07-k08": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.009652764803936932,
+          0.00013794657487785033
+        ],
+        "block_psi_rate": 0.0055392560018815195
+      }
+    },
+    "r07-k04": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.01664936180214104,
+          0.00012038474611074257
+        ],
+        "block_psi_rate": 0.00667071049257318
+      }
+    },
+    "r07-k02": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          1.966993069496148e-05,
+          0.009759435748003855
+        ],
+        "block_psi_rate": 0.006033443558468507
+      }
+    },
+    "r08-k01": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.00014451791416719597,
+          0.0017715259348660417
+        ],
+        "block_psi_rate": 0.00569115068916901
+      }
+    },
+    "r08-k16": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.008214769508277604,
+          0.00014523436065748958
+        ],
+        "block_psi_rate": 0.004543227203673711
+      }
+    },
+    "r08-k02": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.012540753525489291,
+          0.009718339956558252
+        ],
+        "block_psi_rate": 0.005564024095497708
+      }
+    },
+    "r08-k04": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.01555328610961379,
+          0.009970966032374684
+        ],
+        "block_psi_rate": 0.0052894914728907096
+      }
+    },
+    "r08-k08": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.0001272426453216542,
+          0.0
+        ],
+        "block_psi_rate": 0.004995603998270185
+      }
+    },
+    "r09-k08": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          3.10334187403827e-05,
+          0.011789139900750359
+        ],
+        "block_psi_rate": 0.005063770659485481
+      }
+    },
+    "r09-k02": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.009840714121468579,
+          0.0
+        ],
+        "block_psi_rate": 0.00551730939904149
+      }
+    },
+    "r09-k04": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.020964069222938798,
+          0.001506362649507042
+        ],
+        "block_psi_rate": 0.004837798459774451
+      }
+    },
+    "r09-k16": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.009903198880740796,
+          3.473623931136361e-05
+        ],
+        "block_psi_rate": 0.004912045906641929
+      }
+    },
+    "r09-k01": {
+      "flagged": false,
+      "reasons": [],
+      "unavailable": [],
+      "diagnostics": {
+        "calibration_psi_rate": [
+          0.009454710057087675,
+          6.0459333132964856e-05
+        ],
+        "block_psi_rate": 0.006595482058750344
+      }
+    }
+  },
+  "warmup_blocks_not_flagged": [
+    "warmup-0-k01",
+    "warmup-1-k16"
+  ]
+}

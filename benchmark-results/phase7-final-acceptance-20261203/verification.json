@@ -1,0 +1,25 @@
+{
+  "schema": "sentinel-phase7-closure-verification-v1",
+  "archived_wsl_collection": {"collected": 922, "passed": 921, "failed": 0, "skipped": 1, "warnings": 1, "elapsed_seconds": 193.44},
+  "archived_focused_passed": 75,
+  "previous_phase_native_archives_checked": ["phase3_final", "phase4_original_and_corrected", "phase5", "phase6"],
+  "previous_phase_compact_packages_verified": [3, 4, 5, 6],
+  "private_wsl_archive_checksum_verified": true,
+  "native_and_wsl_numeric_recalculation_repeat_equal": true,
+  "historical_recalculation_equal": true,
+  "fresh_controlled_replay_equal_except_stopwatch_values": true,
+  "initial_restricted_replay_stopped": true,
+  "socket_enabled_replay_exit": 0,
+  "invalid_projection_and_export_mutations_rejected": 10,
+  "custody_checker_tests": {"valid_mock_receipt": "passed", "changed_member": "rejected", "actual_native_session": "owner_completed_on_kali"},
+  "custody_receipt_independent_checks": {
+    "exact_export_inventory_and_sha256": true,
+    "schema_and_expected_values": true,
+    "candidate_private_inventory_and_public_summary_links": true,
+    "source_checker_matches_reviewed_release_bytes": true,
+    "private_raw_artifacts_accessed_from_wsl": false
+  },
+  "visual_figure_review": "four publication plots with native sampled data or controlled synthetic labels",
+  "full_production_regression_repeated_at_closure": false,
+  "native_campaign_repeated_at_closure": false
+}

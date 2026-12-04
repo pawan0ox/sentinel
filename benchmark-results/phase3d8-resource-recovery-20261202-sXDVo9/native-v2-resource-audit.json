@@ -1,0 +1,619 @@
+{
+  "invocation": "phase3d8-20261202T111905Z-s837k0_7",
+  "regression_command": {
+    "argv": [
+      "/usr/bin/python3",
+      "-m",
+      "pytest",
+      "-q",
+      "-rs",
+      "--junitxml",
+      "/home/kali/sentinel-validation/phase3-final-corrective-20261202T104643Z/results/phase3d8-20261202T111905Z-s837k0_7/native_regression.xml"
+    ],
+    "status": "complete",
+    "exit_code": 0,
+    "timed_out": false,
+    "elapsed_s": 601.000895777,
+    "log": "/home/kali/sentinel-validation/phase3-final-corrective-20261202T104643Z/results/phase3d8-20261202T111905Z-s837k0_7/logs/native_regression.log"
+  },
+  "regression": {
+    "collected": 785,
+    "passed": 784,
+    "failed": [],
+    "skipped": [
+      {
+        "test": "test_f5_legacy_equivalence_with_original_evaluator",
+        "reason": "original harness backup not present on this host"
+      }
+    ]
+  },
+  "source_before": {
+    "status": "pass",
+    "manifest_sha256": "1c1b9547c4dfe75e5f9d361826072478c530a9685c7e2512929e42bb1bb818cd",
+    "files_checked": 142,
+    "failures": []
+  },
+  "source_after": {
+    "status": "pass",
+    "manifest_sha256": "1c1b9547c4dfe75e5f9d361826072478c530a9685c7e2512929e42bb1bb818cd",
+    "files_checked": 142,
+    "failures": []
+  },
+  "original_acceptance": "incomplete",
+  "rows": [
+    {
+      "kind": "native",
+      "output": "runs/native-001",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5174100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-002",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5174100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-003",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5174100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-004",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5174100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-005",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5174100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-006",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5174100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-007",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5174100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-008",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5174100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-009",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5174100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-010",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5174100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-011",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5174136,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-012",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5174236,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-013",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173996,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-014",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-015",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-016",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-017",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-018",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-019",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-020",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-021",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-022",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-023",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173200,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-024",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173200,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-025",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173200,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-026",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173200,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-027",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173000,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-028",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173000,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-029",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5172996,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-030",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5172996,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-031",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5172996,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-032",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5172996,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-033",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173000,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-034",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173000,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-035",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-036",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-037",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-038",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "native",
+      "output": "runs/native-039",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "synthetic",
+      "output": "synthetic/collector",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    },
+    {
+      "kind": "synthetic",
+      "output": "synthetic/downstream",
+      "reason": "one-minute load exceeds twice the online CPU count",
+      "memory_available_kib": 5173100,
+      "cpu_count": 2,
+      "load_average": [
+        18.94,
+        12.99,
+        6.0
+      ],
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7"
+    }
+  ]
+}

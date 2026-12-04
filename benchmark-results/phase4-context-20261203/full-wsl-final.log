@@ -1,0 +1,21 @@
+........................................................................ [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 26%]
+........................................................................ [ 34%]
+........................................................................ [ 43%]
+........................................................................ [ 52%]
+........................................................................ [ 60%]
+........................................................................ [ 69%]
+.........................................s.............................. [ 78%]
+........................................................................ [ 86%]
+........................................................................ [ 95%]
+.....................................                                    [100%]
+=============================== warnings summary ===============================
+../../../../home/poorv/.venvs/sentinel/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /home/poorv/.venvs/sentinel/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_process_events.py:658: NOT TESTED here: PID namespace mismatch: 2 connector events received but none for the self-test child (local pid 5100, parent 4479); connector PIDs belong to another PID namespace (e.g. WSL2 distribution or container). Polling remains active.
+828 passed, 1 skipped, 1 warning in 164.32s (0:02:44)

@@ -1,0 +1,566 @@
+{
+  "schema": "phase3d8-native-acceptance-v3",
+  "campaign_status": "campaign_recorded",
+  "status": "incomplete",
+  "native_verified": false,
+  "native_workload_attempted": false,
+  "checks": {
+    "N1_environment_and_clocks": true,
+    "source_integrity": true,
+    "matrix_integrity": true,
+    "dependency_provenance": true,
+    "N2_regression": true,
+    "N3_sequential_lifecycle": false,
+    "N4_concurrent_lifecycle": false,
+    "N5_metadata": false,
+    "N6_transport_and_reconciliation": false,
+    "N7_pid_reuse_controls_and_ordering": false,
+    "N8_downstream_and_persistence": false,
+    "N9_stability_and_shutdown": false,
+    "N10_instrumentation_overhead": false
+  },
+  "objectives": {
+    "N3": "not_evaluated",
+    "N4": "not_evaluated",
+    "N5": "not_evaluated",
+    "N6": "not_evaluated",
+    "N7_native_reuse": "not_evaluated",
+    "N8": "not_evaluated",
+    "N9": "not_evaluated",
+    "N10": "not_evaluated"
+  },
+  "valid_native_rows_by_family": {
+    "N3": 0,
+    "N4": 0,
+    "N6": 0,
+    "N8": 0,
+    "N9": 0,
+    "N10": 0
+  },
+  "manifest_sha256": "1c1b9547c4dfe75e5f9d361826072478c530a9685c7e2512929e42bb1bb818cd",
+  "regression": {
+    "collected": 785,
+    "passed": 784,
+    "failed": [],
+    "skipped": [
+      {
+        "test": "test_f5_legacy_equivalence_with_original_evaluator",
+        "reason": "original harness backup not present on this host"
+      }
+    ]
+  },
+  "native_pid_reuse": "not_evaluated",
+  "native_pid_reuse_pairs": {},
+  "loss_and_reconciliation": [],
+  "native_actual_loss": "not_evaluated",
+  "native_identity_recovery": "not_evaluated",
+  "historical_reconstruction": "unsupported",
+  "long_soak": "not_run",
+  "instrumentation_outer_cpu_s": {},
+  "controlled_collector": {
+    "valid": false,
+    "status": "invalid",
+    "reason": "missing or unsupported fault-results schema",
+    "source": "/tmp/sentinel-native-resource-analysis.vTCTa9/results/phase3d8-20261202T111905Z-s837k0_7/synthetic/collector/phase3d6_fault_results.json"
+  },
+  "controlled_downstream": null,
+  "runs": [
+    {
+      "family": "N6",
+      "index": 1,
+      "repetition": 4,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N6",
+      "index": 2,
+      "repetition": 3,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N3",
+      "index": 3,
+      "repetition": 2,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N3",
+      "index": 4,
+      "repetition": 3,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N6",
+      "index": 5,
+      "repetition": 2,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N10",
+      "index": 6,
+      "repetition": 0,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N10",
+      "index": 7,
+      "repetition": 1,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N6",
+      "index": 8,
+      "repetition": 2,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N10",
+      "index": 9,
+      "repetition": 3,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N10",
+      "index": 10,
+      "repetition": 0,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N6",
+      "index": 11,
+      "repetition": 3,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N8",
+      "index": 12,
+      "repetition": 0,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N8",
+      "index": 13,
+      "repetition": 2,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N3",
+      "index": 14,
+      "repetition": 1,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N6",
+      "index": 15,
+      "repetition": 0,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N10",
+      "index": 16,
+      "repetition": 1,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N4",
+      "index": 17,
+      "repetition": 4,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N6",
+      "index": 18,
+      "repetition": 1,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N6",
+      "index": 19,
+      "repetition": 4,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N10",
+      "index": 20,
+      "repetition": 3,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N4",
+      "index": 21,
+      "repetition": 3,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N3",
+      "index": 22,
+      "repetition": 4,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N6",
+      "index": 23,
+      "repetition": 0,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N6",
+      "index": 24,
+      "repetition": 3,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N6",
+      "index": 25,
+      "repetition": 0,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N10",
+      "index": 26,
+      "repetition": 2,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N9",
+      "index": 27,
+      "repetition": 0,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N4",
+      "index": 28,
+      "repetition": 0,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N6",
+      "index": 29,
+      "repetition": 2,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N10",
+      "index": 30,
+      "repetition": 4,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N6",
+      "index": 31,
+      "repetition": 1,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N8",
+      "index": 32,
+      "repetition": 1,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N10",
+      "index": 33,
+      "repetition": 4,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N4",
+      "index": 34,
+      "repetition": 2,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N6",
+      "index": 35,
+      "repetition": 4,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N4",
+      "index": 36,
+      "repetition": 1,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N3",
+      "index": 37,
+      "repetition": 0,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N10",
+      "index": 38,
+      "repetition": 2,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "family": "N6",
+      "index": 39,
+      "repetition": 1,
+      "execution": "skipped_resource_limit",
+      "evidence_valid": false,
+      "objective": "not_evaluated",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    }
+  ],
+  "synthetic_runs": [
+    {
+      "name": "collector-fault-campaign",
+      "execution": "skipped_resource_limit",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    },
+    {
+      "name": "downstream-fault-tests",
+      "execution": "skipped_resource_limit",
+      "classification": "not_executed",
+      "reason": "one-minute load exceeds twice the online CPU count"
+    }
+  ],
+  "resource_recovery": {
+    "valid": null,
+    "reason": "historical runner used immediate resource gates"
+  },
+  "environment": {
+    "schema": "phase3d6-native-preflight-v1",
+    "created_at_utc": "2026-12-02T11:19:05.762745+00:00",
+    "environment": {
+      "distribution": "Kali GNU/Linux Rolling",
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7",
+      "python_executable": "/usr/bin/python3",
+      "cpu_count": 2,
+      "memory_gib": 5.87,
+      "memory_available_kib": 5224116,
+      "swap_total_kib": 976556,
+      "swap_used_kib": 0,
+      "load_average": [
+        0.22,
+        0.11,
+        0.04
+      ],
+      "nspid": [
+        2237
+      ],
+      "native_pid_namespace": true,
+      "cn_proc_platform_supported": true,
+      "cn_proc_platform_reason": "netlink available",
+      "receive_buffer_default": 212992,
+      "receive_buffer_max": 212992,
+      "proc_net_netlink_available": true,
+      "proc_net_netlink_header": [
+        "sk",
+        "Eth",
+        "Pid",
+        "Groups",
+        "Rmem",
+        "Wmem",
+        "Dump",
+        "Locks",
+        "Drops",
+        "Inode"
+      ],
+      "production_runtime_instrumentation_default": false,
+      "runtime_builder_instrumentation_off": true,
+      "explicit_constructor_instrumentation_off": true,
+      "explicit_constructor_instrumentation_on": true
+    },
+    "reference_environment": {
+      "distribution": "Kali GNU/Linux Rolling",
+      "kernel": "6.16.8+kali-amd64",
+      "python": "3.14.7",
+      "cpu_count": 2,
+      "memory_gib": 4.79
+    },
+    "reference_comparability": {
+      "distribution": true,
+      "kernel": true,
+      "python": true,
+      "cpu_count": true,
+      "memory_gib": false
+    },
+    "environment_differences": {
+      "memory_gib": {
+        "observed": 5.87,
+        "reference": 4.79,
+        "comparability_impact": "record and assess; this environment is not assumed equivalent"
+      }
+    },
+    "native_candidate": true,
+    "cn_proc_self_test": "not_run_by_this_probe; run phase3d2_harness.py preflight",
+    "socket_identity_correlation": "not_run_by_this_probe; inspect native self-test diagnostics",
+    "sequence_discontinuities": {
+      "meaning": "advisory only; nonzero E1 low-pressure gaps require investigation",
+      "acceptance_failure_by_itself": false
+    }
+  },
+  "time_namespace": {
+    "compatible": true,
+    "offsets": {
+      "monotonic": [
+        0,
+        0
+      ],
+      "boottime": [
+        0,
+        0
+      ]
+    },
+    "time_namespace": "time:[4026531834]",
+    "boottime_minus_monotonic_ns": 942,
+    "sample_window_ns": 2877
+  }
+}
