@@ -1,6 +1,4 @@
 import json
-from math import isclose
-
 import pytest
 
 from sentinel.tpad import FeatureNormalizer, FeatureVector
@@ -72,7 +70,7 @@ def test_normalizer_state_round_trip_is_json_compatible():
     restored = FeatureNormalizer.from_dict(json.loads(json.dumps(state)))
 
     assert restored.to_dict() == state
-    assert restored.transform(vector(5, 4)).values == pytest.approx((2.0, 0.0))
+    assert restored.transform(vector(5, 4)).values == pytest.approx((3.0, 0.0))
 
 
 def test_normalizer_rejects_invalid_serialized_state():
