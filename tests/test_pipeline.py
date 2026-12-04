@@ -133,7 +133,7 @@ def test_runtime_replay_ingest_starts_and_stops_tpad_worker():
     assert tpad["events_enqueued"] == 2
     assert tpad["events_processed"] == 2
     assert tpad["worker_running"] == 0
-    assert not any(s["name"] == "tpad" for s in rt.fabric.subscriptions())
+    assert not any(s.name == "tpad" for s in rt.fabric.subscriptions())
 
 
 def test_runtime_collector_lifecycle_starts_and_stops_tpad_worker():
@@ -141,9 +141,9 @@ def test_runtime_collector_lifecycle_starts_and_stops_tpad_worker():
 
     rt.start_collectors()
     assert rt.status()["tpad"]["worker_running"] == 1
-    assert any(s["name"] == "tpad" for s in rt.fabric.subscriptions())
+    assert any(s.name == "tpad" for s in rt.fabric.subscriptions())
 
     assert rt.stop()
     assert rt.status()["tpad"]["worker_running"] == 0
-    assert not any(s["name"] == "tpad" for s in rt.fabric.subscriptions())
+    assert not any(s.name == "tpad" for s in rt.fabric.subscriptions())
     assert rt.status()["shutdown"]["state"] == "complete"
