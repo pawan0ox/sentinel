@@ -75,9 +75,24 @@ second OS telemetry collection path.
 
 ## Current implementation status
 
-The first implementation slice is `sentinel/tpad/buffer.py`: a bounded,
-single-owner temporal history with FILE_ACCESSED coalescing, causal barriers,
-sequence/timing markers, explicit low-signal shedding, and diagnostics.
-USEF subscription, bounded ingress worker, safe ContextGraph snapshots, graph
-window construction, model training/inference, and dashboard integration remain
-subsequent implementation steps.
+Implemented components:
+
+- Bounded temporal event buffer with causal-aware FILE_ACCESSED coalescing,
+  explicit low-signal shedding, sequence markers, and diagnostics.
+- USEF ingress worker and Sentinel runtime lifecycle integration.
+- Detached, read-only ContextGraph snapshots.
+- Temporal graph builder with 60-second windows and 10-second stride. Windows
+  are half-open and emitted only when the event-time watermark reaches the end
+  boundary. The current scheduler assumes no arbitrarily late events; explicit
+  lateness handling remains future work.
+- Deterministic system-level and process-level numerical feature extraction.
+  Feature vectors include event-type/category counts, coalescing statistics,
+  activity rates, inter-aggregate timing, graph node/edge counts, and edge
+  confidence counts. Raw identifiers remain in evidence and are not model
+  features.
+
+Feature extraction is a deterministic preprocessing stage, not an anomaly
+model. GraphSAGE training/inference, normalization fitted on training data,
+window-quality/degradation scoring, and dashboard integration remain future
+work.
+
