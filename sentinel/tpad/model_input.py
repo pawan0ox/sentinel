@@ -6,8 +6,10 @@ process-index mappings are evidence alignment metadata, not model features.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from math import isfinite
 from types import MappingProxyType
+from typing import Mapping
 from .graph import TemporalGraphWindow
 from ..context.graph import NodeKind
 from ..schema import EventCategory, EventType
@@ -26,15 +28,15 @@ EDGE_RELATIONS = (
 class GraphModelInput:
     """Immutable tensor-ready data; node_keys are for evidence only."""
 
-    start: object
-    end: object
+    start: datetime
+    end: datetime
     node_keys: tuple[str, ...]
     node_feature_names: tuple[str, ...]
     node_features: tuple[tuple[float, ...], ...]
     edge_index: tuple[tuple[int, int], ...]
     edge_feature_names: tuple[str, ...]
     edge_features: tuple[tuple[float, ...], ...]
-    process_node_indices: object
+    process_node_indices: Mapping[str, int]
 
     def __post_init__(self):
         if len(self.node_keys) != len(self.node_features):
