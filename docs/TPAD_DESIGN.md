@@ -90,9 +90,14 @@ Implemented components:
   activity rates, inter-aggregate timing, graph node/edge counts, and edge
   confidence counts. Raw identifiers remain in evidence and are not model
   features.
+- Training-only feature normalization using population z-scores, safe handling
+  of constant columns, finite-value/schema validation, configurable clipping,
+  and JSON-compatible state export/import. Fit separate normalizers for
+  system-level and process-level vectors. Fit only on reviewed-benign training
+  samples; reuse the fitted state unchanged for validation and inference.
 
-Feature extraction is a deterministic preprocessing stage, not an anomaly
-model. GraphSAGE training/inference, normalization fitted on training data,
+Feature extraction and normalization are deterministic preprocessing stages,
+not an anomaly model. GraphSAGE training/inference, anomaly scoring,
 window-quality/degradation scoring, and dashboard integration remain future
 work.
 
