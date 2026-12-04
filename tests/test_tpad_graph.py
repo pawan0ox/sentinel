@@ -1,0 +1,97 @@
+from datetime import timedelta
+
+from sentinel.context import ContextEngine
+from sentinel.schema import EventType
+from sentinel.tpad import TemporalEventBuffer, TemporalGraphBuilder
+
+from .conftest import at, ev, proc
+
+
+def test_builder_creates_whole_system_and_process_centred_views():
+    context = ContextEngine()
+    context.handle(proc(100, 1, "worker", starttime=1000))
+    context.handle(ev(EventType.FILE_MODIFIED, 2, pid=100, target="/tmp/report",
+                      metadata={"attribution": "fanotify"}))
+    snapshot = context.graph_snapshot()
+
+    buffer = TemporalEventBuffer()
+    access = ev(EventType.FILE_ACCESSED, 5, pid=100, target="/etc/shadow",
+                metadata={"starttime": 1000})
+    network = ev(EventType.NETWORK_CONNECTION, 8, pid=100, target="203.0.113.5:443",
+                 metadata={"starttime": 1000})
+    buffer.add(access, 1)
+    buffer.add(network, 2)
+
+    builder = TemporalGraphBuilder()
+    window = builder.build_window(
+        buffer.snapshot(), snapshot, start=at(0), end=at(60)
+    )
+
+    key = "process:100:1000"
+    assert [item.event.event_type for item in window.events] == [
+        EventType.FILE_ACCESSED, EventType.NETWORK_CONNECTION
+    ]
+    assert {item.process_key for item in window.events} == {key}
+    assert key in window.process_subgraphs
+    assert window.process_subgraphs[key].events == window.events
+    assert any(node.key == key for node in window.nodes)
+    assert all(edge.confidence.value == "observed" for edge in window.edges)
+
+
+def test_scheduler_emits_overlapping_windows_once_in_stride_order():
+    buffer = TemporalEventBuffer()
+    for seq, second in enumerate(range(0, 71, 10), start=1):
+        buffer.add(ev(EventType.FILE_ACCESSED, second, pid=100, target=f"/tmp/{second}",
+                      metadata={"starttime": 1000}), seq)
+    context = ContextEngine()
+    context.handle(proc(100, 1, "worker", starttime=1000))
+
+    builder = TemporalGraphBuilder()
+    first = builder.build_ready_windows(buffer.snapshot(), context.graph_snapshot())
+    assert [window.end for window in first] == [at(60), at(70)]
+    assert first[0].start == at(0)
+    assert first[1].start == at(10)
+    assert first[0].events[-1].event.timestamp == at(50)
+    assert first[1].events[-1].event.timestamp == at(60)
+
+    # No duplicate windows are emitted without new time coverage.
+    assert builder.build_ready_windows(buffer.snapshot(), context.graph_snapshot()) == []
+
+
+def test_pid_only_event_is_not_linked_when_snapshot_identity_is_ambiguous():
+    context = ContextEngine()
+    context.handle(proc(100, 1, "old-worker", t=0, starttime=1000))
+    context.handle(proc(100, 1, "new-worker", t=5, starttime=2000))
+    event = ev(EventType.FILE_ACCESSED, 6, pid=100, target="/tmp/x",
+               metadata={"identity": "pid_only"})
+    buffer = TemporalEventBuffer()
+    buffer.add(event, 1)
+
+    window = TemporalGraphBuilder().build_window(
+        buffer.snapshot(), context.graph_snapshot(), start=at(0), end=at(60)
+    )
+    assert window.events[0].process_key is None
+    assert window.process_subgraphs == {}
+
+
+def test_windows_retain_only_events_inside_half_open_interval():
+    buffer = TemporalEventBuffer()
+    buffer.add(ev(EventType.FILE_ACCESSED, 0, pid=100, target="/tmp/a",
+                  metadata={"starttime": 1000}), 1)
+    buffer.add(ev(EventType.FILE_ACCESSED, 60, pid=100, target="/tmp/b",
+                  metadata={"starttime": 1000}), 2)
+    context = ContextEngine()
+    context.handle(proc(100, 1, "worker", starttime=1000))
+
+    window = TemporalGraphBuilder().build_window(
+        buffer.snapshot(), context.graph_snapshot(), start=at(0), end=at(60)
+    )
+    assert len(window.events) == 1
+    assert window.events[0].event.target == "/tmp/a"
+
+
+def test_builder_rejects_invalid_window_configuration():
+    import pytest
+
+    with pytest.raises(ValueError):
+        TemporalGraphBuilder(window_seconds=55, stride_seconds=10)
