@@ -131,3 +131,74 @@ def test_invalid_configuration_and_double_start():
     with pytest.raises(RuntimeError):
         worker.start(fabric)
     assert worker.stop()
+
+
+
+def test_queue_saturation_does_not_block_downstream_subscribers():
+    entered = threading.Event()
+    release = threading.Event()
+
+    class BlockingBuffer:
+        def add(self, event, seq):
+            if event.pid == 1:
+                entered.set()
+                assert release.wait(2)
+
+    fabric = EventFabric()
+    worker = TpadWorker(BlockingBuffer(), queue_capacity=1)
+    downstream = []
+    worker.start(fabric)
+    fabric.subscribe(
+        "detection-test",
+        lambda event: downstream.append(event.pid),
+        stage=STAGE_DETECTION,
+    )
+
+    assert fabric.publish(make_event(1))
+    fabric.dispatch()
+    assert entered.wait(1)
+
+    assert fabric.publish(make_event(2))
+    assert fabric.publish(make_event(3))
+    fabric.dispatch()
+
+    # TPAD's bounded queue drops one event, but USEF still fans out all
+    # three events to the later Detection stage.
+    assert downstream == [1, 2, 3]
+    assert worker.diagnostics()["queue_dropped"] == 1
+
+    release.set()
+    assert worker.stop(drain=True)
+
+
+def test_processing_error_does_not_stop_worker_or_downstream_subscribers():
+    class SometimesFailingBuffer:
+        def __init__(self):
+            self.processed = []
+
+        def add(self, event, seq):
+            if event.pid == 1:
+                raise RuntimeError("simulated TPAD processing failure")
+            self.processed.append(event.pid)
+
+    fabric = EventFabric()
+    buffer = SometimesFailingBuffer()
+    worker = TpadWorker(buffer)
+    downstream = []
+    worker.start(fabric)
+    fabric.subscribe(
+        "detection-test",
+        lambda event: downstream.append(event.pid),
+        stage=STAGE_DETECTION,
+    )
+
+    assert fabric.publish(make_event(1))
+    assert fabric.publish(make_event(2))
+    fabric.dispatch()
+
+    wait_for(lambda: worker.diagnostics()["processing_errors"] == 1)
+    wait_for(lambda: worker.diagnostics()["events_processed"] == 1)
+
+    assert downstream == [1, 2]
+    assert buffer.processed == [2]
+    assert worker.stop(drain=True)
