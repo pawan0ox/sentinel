@@ -20,8 +20,7 @@ def test_builder_creates_whole_system_and_process_centred_views():
     buffer.add(access, 1)
     buffer.add(network, 2)
 
-    builder = TemporalGraphBuilder()
-    window = builder.build_window(
+    window = TemporalGraphBuilder().build_window(
         buffer.snapshot(), snapshot, start=at(0), end=at(60)
     )
 
@@ -36,15 +35,15 @@ def test_builder_creates_whole_system_and_process_centred_views():
     assert all(edge.confidence.value == "observed" for edge in window.edges)
 
 
-def test_scheduler_emits_overlapping_windows_once_in_stride_order():
+def test_scheduler_emits_only_complete_overlapping_windows_once():
     buffer = TemporalEventBuffer()
     for seq, second in enumerate(range(0, 71, 10), start=1):
         buffer.add(ev(EventType.FILE_ACCESSED, second, pid=100, target=f"/tmp/{second}",
                       metadata={"starttime": 1000}), seq)
     context = ContextEngine()
     context.handle(proc(100, 1, "worker", starttime=1000))
-
     builder = TemporalGraphBuilder()
+
     first = builder.build_ready_windows(buffer.snapshot(), context.graph_snapshot())
     assert [window.end for window in first] == [at(60), at(70)]
     assert first[0].start == at(0)
@@ -52,8 +51,14 @@ def test_scheduler_emits_overlapping_windows_once_in_stride_order():
     assert first[0].events[-1].event.timestamp == at(50)
     assert first[1].events[-1].event.timestamp == at(60)
 
-    # A window ending at 80 is incomplete until the event-time watermark reaches 80.\n    assert builder.build_ready_windows(buffer.snapshot(), context.graph_snapshot()) == []\n\n    # No duplicate windows are emitted without new time coverage.
+    # The next window is not complete until the watermark reaches 80 seconds.
     assert builder.build_ready_windows(buffer.snapshot(), context.graph_snapshot()) == []
+    buffer.add(ev(EventType.FILE_ACCESSED, 80, pid=100, target="/tmp/80",
+                  metadata={"starttime": 1000}), 8)
+    next_windows = builder.build_ready_windows(buffer.snapshot(), context.graph_snapshot())
+    assert [window.end for window in next_windows] == [at(80)]
+    assert next_windows[0].start == at(20)
+    assert next_windows[0].events[-1].event.timestamp == at(70)
 
 
 def test_pid_only_event_is_not_linked_when_snapshot_identity_is_ambiguous():
