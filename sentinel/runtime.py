@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 import threading
+from pathlib import Path
 import time
 import uuid
 from typing import Any, Iterable
@@ -31,6 +32,7 @@ from .response_workflow import ResponseWorkflow
 from .schema import SecurityEvent, utcnow
 from .scoring import ThreatScorer
 from .storage import Storage
+from .tpad.dataset import TpadDatasetRecorder
 from .tpad.worker import TpadWorker
 
 log = logging.getLogger("sentinel.runtime")
@@ -67,6 +69,7 @@ class SentinelRuntime:
         self.cfg = cfg or SentinelConfig()
         self.fabric = EventFabric(self.cfg.fabric.max_buffer, self.cfg.fabric.quarantine_after)
         self.tpad = TpadWorker()
+        self.tpad_dataset_recorder: TpadDatasetRecorder | None = None
         self.normalizer = Normalizer()
         self.context = ContextEngine(self.cfg.context.window_seconds, exited_retention_seconds=self.cfg.context.exited_retention_seconds,
                                      max_process_nodes=self.cfg.context.max_process_nodes,
@@ -174,6 +177,30 @@ class SentinelRuntime:
         self.recover()
         if not self.tpad.diagnostics()["worker_running"]:
             self.tpad.start(self.fabric)
+
+        # A recorder is single-use; create a fresh instance for every runtime session.
+        self.tpad_dataset_recorder = None
+        if self.cfg.tpad_dataset.enabled:
+            dataset_cfg = self.cfg.tpad_dataset
+            session_id = (
+                f"{utcnow().strftime('%Y%m%dT%H%M%SZ')}-"
+                f"{uuid.uuid4().hex[:8]}"
+            )
+            base_dir = Path(dataset_cfg.directory).expanduser()
+            session_dir = base_dir / session_id
+            recorder = TpadDatasetRecorder(
+                session_dir,
+                queue_capacity=dataset_cfg.queue_capacity,
+                startup_timeout=dataset_cfg.startup_timeout_seconds,
+            )
+            # Keep the instance even on startup failure so status() exposes diagnostics.
+            self.tpad_dataset_recorder = recorder
+            try:
+                recorder.start(self.fabric)
+                log.info("TPAD dataset recording started: %s", session_dir)
+            except Exception:
+                log.exception("TPAD dataset recorder failed to start; Sentinel continues")
+
         for c in self.collectors:
             try:
                 c.start()
@@ -306,12 +333,33 @@ class SentinelRuntime:
                 log.exception("collector %s failed to stop", collector.name)
         try:
             self.fabric.dispatch(max_events=self.fabric.max_buffer)
+        except Exception:
+            failures.append("final USEF dispatch failed")
+            log.exception("runtime final dispatch failed")
+
+        try:
             if not self.tpad.stop(drain=True):
                 failures.append("TPAD worker did not stop")
+        except Exception:
+            failures.append("TPAD worker shutdown failed")
+            log.exception("TPAD worker shutdown failed")
+
+        if self.tpad_dataset_recorder is not None:
+            try:
+                if not self.tpad_dataset_recorder.stop(
+                    drain=True,
+                    timeout=self.cfg.tpad_dataset.shutdown_timeout_seconds,
+                ):
+                    failures.append("TPAD dataset recorder did not stop")
+            except Exception:
+                failures.append("TPAD dataset recorder shutdown failed")
+                log.exception("TPAD dataset recorder shutdown failed")
+
+        try:
             self.storage.flush()
         except Exception:
-            failures.append("dispatch, TPAD shutdown, or storage flush failed")
-            log.exception("runtime shutdown delivery failed")
+            failures.append("storage flush failed")
+            log.exception("runtime storage flush failed")
         pending = self.storage.delivery_status()["pending"]
         fabric_pending = self.fabric.pending
         self._shutdown_complete = not (failures or unfinished or pending or fabric_pending)
@@ -360,6 +408,17 @@ class SentinelRuntime:
             "delivery": dict(self.delivery), "shutdown": {**self.shutdown_status, "wait_timeouts": self.shutdown_wait_timeouts},
             "fabric": self.fabric.snapshot(),
             "tpad": self.tpad.diagnostics(),
+            "tpad_dataset": {
+                "enabled": self.cfg.tpad_dataset.enabled,
+                "directory": (
+                    str(self.tpad_dataset_recorder.directory)
+                    if self.tpad_dataset_recorder is not None else None
+                ),
+                "diagnostics": (
+                    self.tpad_dataset_recorder.diagnostics()
+                    if self.tpad_dataset_recorder is not None else None
+                ),
+            },
             "context": self.context.snapshot(),
             "detection": self.detection.snapshot(),
             "incidents": {**self.incidents.snapshot(), "listener_errors": self.incidents.listener_errors},
