@@ -99,10 +99,15 @@ directory. Ensure `tpad-capture.yaml` has dataset recording enabled and watches
 
 ## Run the 12-hour sequential pilot
 
-The pilot script starts one Sentinel session for each category and runs the
-matching generator profile. It gives Sentinel an additional 60 seconds after
-the generator finishes so the final label sidecar is embedded in the Sentinel
-manifest. Run it from the repository root:
+The pilot script starts one fresh Sentinel session for each category and runs
+the matching generator profile. It snapshots existing session directories and
+selects only the new directory created by that Sentinel process. It passes that
+exact directory and the synthetic-ingress socket to the generator, then checks
+that the final manifest run ID matches the generator run ID. It gives Sentinel
+an additional 60 seconds after the generator finishes so the final label sidecar
+is embedded in the Sentinel manifest. Only after Sentinel stops and the
+manifest checks pass does the runner clean up that run's generated files. Run
+it from the repository root:
 
 ```bash
 cd ~/sentinel
