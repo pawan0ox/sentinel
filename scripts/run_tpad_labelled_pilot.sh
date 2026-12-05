@@ -40,6 +40,8 @@ run_segment() {
   local sentinel_log="$LOG_ROOT/sentinel-$label-$stamp.log"
   local generator_summary="$LOG_ROOT/generator-$label-$stamp-summary.json"
   local session_dir=""
+  local before_sessions
+  before_sessions="$(find "$DATA_ROOT" -mindepth 1 -maxdepth 1 -type d -print 2>/dev/null | sort || true)"
 
   echo
   echo "=== Starting $label phase ($duration seconds) ==="
@@ -47,12 +49,23 @@ run_segment() {
     >"$sentinel_log" 2>&1 &
   SENTINEL_PID=$!
 
-  # Wait for this runtime's fresh recorder directory and open JSONL file.
+  # Select only a directory that did not exist before this Sentinel process started.
   for _ in $(seq 1 120); do
-    local candidate
-    candidate="$(find "$DATA_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n1 | cut -d' ' -f2- || true)"
-    if [[ -n "$candidate" && -f "$candidate/events.jsonl" && "$candidate" -nt "$sentinel_log" ]]; then
-      session_dir="$candidate"
+    local -a new_sessions=()
+    while IFS= read -r candidate; do
+      [[ -z "$candidate" ]] && continue
+      if ! grep -Fqx -- "$candidate" <<<"$before_sessions"; then
+        new_sessions+=("$candidate")
+      fi
+    done < <(find "$DATA_ROOT" -mindepth 1 -maxdepth 1 -type d -print 2>/dev/null | sort)
+
+    if (( ${#new_sessions[@]} > 1 )); then
+      echo "More than one new dataset directory appeared; refusing ambiguous session selection:" >&2
+      printf '  %s\n' "${new_sessions[@]}" >&2
+      return 1
+    fi
+    if (( ${#new_sessions[@]} == 1 )) && [[ -f "${new_sessions[0]}/events.jsonl" ]]; then
+      session_dir="${new_sessions[0]}"
       break
     fi
     if ! kill -0 "$SENTINEL_PID" 2>/dev/null; then
@@ -64,7 +77,7 @@ run_segment() {
   done
 
   if [[ -z "$session_dir" ]]; then
-    echo "Timed out waiting for a new Sentinel dataset session. Log: $sentinel_log" >&2
+    echo "Timed out waiting for a newly created Sentinel dataset session. Log: $sentinel_log" >&2
     return 1
   fi
 
@@ -82,8 +95,11 @@ run_segment() {
     --workspace "$WORKSPACE" \
     --log-dir "$LOG_ROOT" \
     --sentinel-dataset-dir "$session_dir" \
+    --synthetic-socket "$SYNTHETIC_SOCKET" \
     --seed "$seed" >"$generator_summary"
-  python3 - "$generator_summary" <<'PY'
+
+  local generator_run_id
+  generator_run_id="$(python3 - "$generator_summary" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -91,10 +107,16 @@ from pathlib import Path
 summary = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 sent = summary.get("synthetic_events_sent", 0)
 failed = summary.get("synthetic_events_failed", 0)
-print("Synthetic USEF delivery:", {"sent": sent, "failed": failed})
+run_id = summary.get("run_id")
+print("Synthetic USEF delivery:", {"run_id": run_id, "sent": sent, "failed": failed})
+if not isinstance(run_id, str) or len(run_id) != 10:
+    raise SystemExit("Generator summary has no valid run_id.")
 if sent <= 0 or failed:
     raise SystemExit("Synthetic USEF delivery was incomplete; do not accept this pilot phase.")
+print(run_id)
 PY
+)"
+  echo "Generator run ID: $generator_run_id"
 
   echo "Generator finished. Waiting for Sentinel to finalize the labelled manifest..."
   wait "$SENTINEL_PID"
@@ -103,13 +125,15 @@ PY
   echo "Dataset: $session_dir"
   echo "Generator summary: $generator_summary"
   echo "Sentinel log: $sentinel_log"
-  python3 - "$session_dir/manifest.json" "$label" <<'PY'
+
+  python3 - "$session_dir/manifest.json" "$label" "$generator_run_id" <<'PY'
 import json
 import sys
 from pathlib import Path
 
 manifest_path = Path(sys.argv[1])
 expected = sys.argv[2]
+expected_run_id = sys.argv[3]
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 collection = manifest.get("collection") or {}
 scenario_ids = set(collection.get("scenario_ids") or [])
@@ -119,16 +143,22 @@ completed = {
 }
 missing_scenarios = sorted(scenario_ids - completed)
 synthetic = collection.get("synthetic_ingress") or {}
-print("Manifest check:", {
+checks = {
     "quality": manifest.get("quality"),
     "review_status": manifest.get("review_status"),
+    "collection_run_id": collection.get("run_id"),
+    "expected_run_id": expected_run_id,
+    "run_id_matches": collection.get("run_id") == expected_run_id,
     "risk_category": collection.get("risk_category"),
     "training_partition": collection.get("training_partition"),
     "label_matches_phase": collection.get("risk_category") == expected,
     "missing_scenarios": missing_scenarios,
     "synthetic_events_sent": synthetic.get("events_sent"),
     "synthetic_events_failed": synthetic.get("events_failed"),
-})
+}
+print("Manifest check:", checks)
+if collection.get("run_id") != expected_run_id:
+    raise SystemExit("Collection label run_id does not match this generator run.")
 if collection.get("risk_category") != expected:
     raise SystemExit("Dataset label is missing or does not match this pilot phase.")
 if missing_scenarios:
@@ -136,6 +166,10 @@ if missing_scenarios:
 if not synthetic.get("enabled") or not synthetic.get("events_sent") or synthetic.get("events_failed"):
     raise SystemExit("Synthetic USEF events are missing or incomplete.")
 PY
+
+  # Cleanup only after Sentinel has stopped and the manifest has passed validation.
+  python3 -m sentinel.tpad.dataset.benign_activity \
+    --workspace "$WORKSPACE" --cleanup-run-id "$generator_run_id"
   cat "$generator_summary"
 }
 
