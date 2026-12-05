@@ -210,6 +210,10 @@ class BenignActivityGenerator:
                 external_https=self.external_https,
             )
             deadline = time.monotonic() + duration_seconds
+            next_external_at = (
+                time.monotonic() + self.rng.uniform(300.0, 900.0)
+                if self.external_https and self.profile == "background" else None
+            )
             try:
                 if self.profile == "validation":
                     self._validation_warmup()
@@ -218,18 +222,19 @@ class BenignActivityGenerator:
                     remaining = deadline - time.monotonic()
                     if remaining <= 0:
                         break
-                    self._one_background_activity()
+                    try:
+                        self._one_background_activity()
+                    except (OSError, subprocess.SubprocessError, socket.timeout) as exc:
+                        self._log("activity_failed", error=f"{type(exc).__name__}: {exc}")
+                    if next_external_at is not None and time.monotonic() >= next_external_at:
+                        try:
+                            self._external_https_request()
+                        except (OSError, http.client.HTTPException, ssl.SSLError) as exc:
+                            self._log("external_https_failed", error=f"{type(exc).__name__}: {exc}")
+                        next_external_at = time.monotonic() + self.rng.uniform(300.0, 900.0)
                     remaining = deadline - time.monotonic()
                     if remaining > 0:
                         self._stop.wait(min(self.rng.uniform(low, high), remaining))
-                # Remove only files created by this run; this produces normal
-                # delete observations and never touches pre-existing user files.
-                for path in list(self._owned_files):
-                    try:
-                        path.unlink(missing_ok=True)
-                        self._log("file_cleanup", path=str(path))
-                    except OSError as exc:
-                        self._log("file_cleanup_failed", path=str(path), error=str(exc))
                 ended = _utc_now()
                 summary = {
                     "run_id": self.run_id,
@@ -244,6 +249,13 @@ class BenignActivityGenerator:
                 self._log("session_finished", counts=dict(self.counts))
                 return summary
             finally:
+                # Remove only files created by this run; never touch pre-existing files.
+                for owned_path in list(self._owned_files):
+                    try:
+                        owned_path.unlink(missing_ok=True)
+                        self._log("file_cleanup", path=str(owned_path))
+                    except OSError as exc:
+                        self._log("file_cleanup_failed", path=str(owned_path), error=str(exc))
                 self._log_handle = None
 
     def stop(self) -> None:
