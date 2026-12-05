@@ -1,6 +1,7 @@
 """Tests for the standalone labelled TPAD activity generator."""
 import json
 import socket
+from pathlib import Path
 
 import pytest
 
@@ -9,6 +10,7 @@ from sentinel.tpad.dataset.benign_activity import (
     PROFILE_INTERVALS,
     PROFILE_LABELS,
     SCENARIOS,
+    cleanup_run_artifacts,
 )
 from sentinel.schema import EventType
 from sentinel.synthetic_ingress import SyntheticIngressServer
@@ -164,3 +166,58 @@ def test_non_validation_profile_runs_every_scenario_before_random_repeats(tmp_pa
     monkeypatch.setattr(generator, "_run_scenario", record_scenario)
     generator.run(10)
     assert executed[:len(SCENARIOS["low_suspicion"])] == list(SCENARIOS["low_suspicion"])
+
+
+
+def test_generator_retains_owned_files_until_explicit_post_capture_cleanup(tmp_path, monkeypatch):
+    workspace = tmp_path / "workspace"
+    generator = BenignActivityGenerator(
+        workspace=workspace, log_dir=tmp_path / "logs",
+        profile="low_suspicion", seed=11,
+    )
+
+    def create_then_stop(_scenario_id, _operation):
+        generator._current_scenario = "low.unusual_file_churn"
+        generator._file_create()
+        generator._current_scenario = None
+        generator.stop()
+
+    monkeypatch.setattr(generator, "_run_scenario", create_then_stop)
+    summary = generator.run(5)
+
+    retained = list(workspace.glob(f"tpad-lab-{generator.run_id}-*"))
+    assert len(retained) == 1
+    assert retained[0].is_file()
+
+    final_manifest = Path(summary["manifest_path"]).with_name(
+        Path(summary["manifest_path"]).stem + ".final.json"
+    )
+    label = json.loads(final_manifest.read_text())
+    assert label["cleanup_policy"] == "explicit_after_capture"
+    assert label["retained_artifacts"] == [str(retained[0])]
+    assert "file_cleanup" not in summary["counts"]
+
+
+def test_explicit_cleanup_removes_only_the_selected_run_files(tmp_path):
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    selected = workspace / "tpad-lab-a1b2c3d4e5-one.txt"
+    other_run = workspace / "tpad-lab-f1e2d3c4b5-two.txt"
+    unrelated = workspace / "keep-me.txt"
+    selected.write_text("selected")
+    other_run.write_text("other")
+    unrelated.write_text("unrelated")
+
+    result = cleanup_run_artifacts(workspace, "a1b2c3d4e5")
+
+    assert result["removed"] == [str(selected)]
+    assert not selected.exists()
+    assert other_run.exists()
+    assert unrelated.exists()
+
+
+def test_explicit_cleanup_rejects_invalid_run_id(tmp_path):
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    with pytest.raises(ValueError, match="10-character hexadecimal"):
+        cleanup_run_artifacts(workspace, "../")
