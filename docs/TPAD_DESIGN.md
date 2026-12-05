@@ -115,7 +115,7 @@ extra and is not required by the base Sentinel runtime.
 
 GraphSAGE encoder unit tests cover output shapes, isolated and empty graphs,
 edge-feature influence, directionality, backpropagation, and invalid inputs.
-The first decoder component is implemented: a node-feature reconstruction MLP maps each GraphSAGE latent embedding back to the input node-feature width. Its output layer is linear so the training objective can compare reconstructed numeric features without silently clipping predictions. The decoder supports empty graphs and validates shape, dtype, device, and finite inputs. A directed edge-relation decoder is also implemented. It accepts explicit candidate source/destination node pairs and returns one logit vector over the fixed relationship vocabulary per pair. Candidate pairs are supplied by the caller so a later training objective can combine observed edges with controlled non-edge samples; this decoder does not silently enumerate all possible node pairs. Edge-confidence/time-offset reconstruction, reconstruction-loss design, training, anomaly scoring, window-quality/degradation scoring, and dashboard integration remain future work. The temporal graph projection now
+The first decoder component is implemented: a node-feature reconstruction MLP maps each GraphSAGE latent embedding back to the input node-feature width. Its output layer is linear so the training objective can compare reconstructed numeric features without silently clipping predictions. The decoder supports empty graphs and validates shape, dtype, device, and finite inputs. A directed edge-relation decoder is also implemented. It accepts explicit candidate source/destination node pairs and returns one logit vector over the fixed relationship vocabulary per pair. Candidate pairs are supplied by the caller so a later training objective can combine observed edges with controlled non-edge samples; this decoder does not silently enumerate all possible node pairs. An edge-attribute decoder is now implemented alongside the relation decoder. It predicts confidence-class logits and a raw event-time-offset regression value for each explicitly supplied directed edge pair. Confidence uses categorical logits; time offset remains an unconstrained regression output in seconds relative to the window start, with scaling and loss selection deferred to the training objective. Both outputs support empty edge sets and validate input shape, dtype, device, index bounds, and finite embeddings. Reconstruction-loss design, training, anomaly scoring, window-quality/degradation scoring, and dashboard integration remain future work. The temporal graph projection now
 excludes nodes first observed at or after the window end, excludes edges at or
 after the window end, and derives node recency and privilege/file operation
 counts only from window-valid observations. It does not use mutable cumulative
@@ -124,3 +124,12 @@ This prevents those current-state values and post-window graph structure from
 leaking into historical model inputs. Historical values that cannot be recovered
 from timestamped evidence are deliberately omitted rather than inferred.
 
+
+
+The edge-attribute decoder is configured with the confidence vocabulary size
+(currently three classes: observed, inferred, and temporal). Callers should keep
+that output width aligned with `CONFIDENCES` in
+`sentinel/tpad/model_input.py`. Its time-offset head predicts raw seconds
+relative to the temporal window start; it does not apply clipping or a
+non-negativity constraint. The eventual training objective must define target
+scaling, masking, and regression loss explicitly.
