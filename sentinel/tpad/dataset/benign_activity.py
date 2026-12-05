@@ -26,6 +26,7 @@ from typing import Any
 
 DEFAULT_WORKSPACE = "~/sentinel-tpad-lab/benign-generator"
 DEFAULT_LOG_DIR = "~/sentinel-data/tpad-generator-logs"
+MAX_OWNED_FILES = 20
 PROFILE_INTERVALS = {
     # Higher cadence is for a short visibility check, not representative training.
     "validation": (8.0, 16.0),
