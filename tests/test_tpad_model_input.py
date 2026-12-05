@@ -92,6 +92,9 @@ def test_node_features_ignore_mutable_context_attributes_from_the_future():
 
     assert row[names.index("window_file_operation_count")] == 1
     assert row[names.index("window_privilege_change_count")] == 0
+    # The live ContextGraph node was last updated at t=70, but the latest
+    # evidence available to this [0, 60) window is at t=2.
+    assert row[names.index("last_seen_age_seconds")] == 58.0
     assert "is_placeholder" not in names
     assert "privilege_changes" not in names
     assert "file_operations" not in names
