@@ -64,6 +64,7 @@ class TpadDatasetRecorder:
         self._manifest_written = False
         self._upstream_start: dict[str, Any] | None = None
         self._upstream_end: dict[str, Any] | None = None
+        self._process_diagnostics: dict[str, Any] = {"start": None, "end": None}
         self._stats: dict[str, int] = dict(
             enqueued=0,
             written=0,
@@ -279,6 +280,17 @@ class TpadDatasetRecorder:
         self._write_manifest()
         return True
 
+    def set_process_diagnostics(self, *, phase: str, snapshot: dict[str, Any]) -> None:
+        """Attach a detached, read-only process telemetry snapshot to this session."""
+        if phase not in ("start", "end"):
+            raise ValueError("phase must be 'start' or 'end'")
+        if not isinstance(snapshot, dict):
+            raise TypeError("snapshot must be a dict")
+        with self._lock:
+            if self._manifest_written:
+                raise RuntimeError("manifest has already been written")
+            self._process_diagnostics[phase] = snapshot
+
     def diagnostics(self) -> dict[str, Any]:
         with self._lock:
             result: dict[str, Any] = dict(self._stats)
@@ -313,6 +325,7 @@ class TpadDatasetRecorder:
             "ended_at": ended,
             "stats": stats,
             "quality": "degraded" if degraded else "complete",
+            "process_telemetry": self._process_diagnostics,
             "upstream_usef": {
                 "start": upstream_start,
                 "end": upstream_end,
