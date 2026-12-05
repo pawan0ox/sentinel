@@ -12,6 +12,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "httpx>=0.27,<1"]
+tpad = ["torch>=2.5"]
 
 [project.scripts]
 sentinel = "sentinel.cli:main"
