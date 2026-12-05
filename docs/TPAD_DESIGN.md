@@ -98,8 +98,9 @@ Implemented components:
 - Framework-neutral GraphSAGE model input construction. Each window is
   converted into a deterministic numeric node-feature matrix, directed edge
   index, and edge-feature matrix. Node features encode node kind, graph degree,
-  edge-confidence counts, safe numeric context counters, and process-attributed
-  event category/type counts. Edge features encode a fixed relationship
+  edge-confidence counts, window-local privilege/file operation counts, and
+  process-attributed event category/type counts. Mutable cumulative ContextGraph
+  attributes are not used as model features. Edge features encode a fixed relationship
   vocabulary, confidence, and event-time offset. Raw node keys are retained
   only as evidence mappings and are not model features. Unknown relationships
   fail closed rather than silently changing the training schema.
@@ -114,9 +115,13 @@ extra and is not required by the base Sentinel runtime.
 
 GraphSAGE encoder unit tests cover output shapes, isolated and empty graphs,
 edge-feature influence, directionality, backpropagation, and invalid inputs.
-Training, decoder design, anomaly scoring, temporal-safe historical context
-projection, window-quality/degradation scoring, and dashboard integration
-remain future work. Historical graph snapshots must not be used for training
-until future-information leakage from mutable ContextGraph node state and
-post-window edges is addressed.
+Training, decoder design, anomaly scoring, window-quality/degradation scoring,
+and dashboard integration remain future work. The temporal graph projection now
+excludes nodes first observed at or after the window end, excludes edges at or
+after the window end, and derives node recency and privilege/file operation
+counts only from window-valid observations. It does not use mutable cumulative
+ContextGraph attributes such as current operation counters or placeholder state.
+This prevents those current-state values and post-window graph structure from
+leaking into historical model inputs. Historical values that cannot be recovered
+from timestamped evidence are deliberately omitted rather than inferred.
 
