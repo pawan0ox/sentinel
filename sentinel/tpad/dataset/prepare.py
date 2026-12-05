@@ -74,7 +74,7 @@ def _quality_blockers(report: dict[str, Any]) -> list[str]:
     if int(usef.get("subscriber_errors") or 0):
         blockers.append("USEF subscriber errors are non-zero")
     fanout = usef.get("fanout") or {}
-    if fanout.get("partial") is None or fanout.get("failed") is None:
+    if any(fanout.get(key) is None for key in ("complete", "partial", "failed")):
         blockers.append("USEF fanout completion counters are unavailable")
     elif int(fanout.get("partial") or 0) or int(fanout.get("failed") or 0):
         blockers.append("USEF fanout was partial or failed")
@@ -189,7 +189,9 @@ def prepare_dataset(
         },
     }
     if output is not None:
-        destination = Path(output).expanduser()
+        destination = Path(output).expanduser().resolve()
+        if any(destination == session or session in destination.parents for session in sessions):
+            raise ValueError("preparation report output must not be placed inside a raw session directory")
         destination.parent.mkdir(parents=True, exist_ok=True)
         temporary = destination.with_name(destination.name + ".tmp")
         temporary.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n",
