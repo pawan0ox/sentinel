@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import socket
 import time
 from datetime import datetime, timezone
@@ -16,17 +17,27 @@ from sentinel.synthetic_ingress import SyntheticIngressServer
 from sentinel.runtime import SentinelRuntime
 
 
+def _proc_identity(pid: int) -> tuple[int, int]:
+    raw = open(f"/proc/{pid}/stat", encoding="utf-8").read()
+    fields = raw[raw.rfind(")") + 2:].split()
+    return int(fields[1]), int(fields[19])
+
+
 def _envelope(event_type: str = EventType.PROCESS_OBSERVED.value, target: str | None = None) -> dict:
+    pid = os.getpid()
+    ppid, starttime = _proc_identity(pid)
+    process_name = open("/proc/self/comm", encoding="utf-8").read().strip()
     return {
         "event": {
             "event_type": event_type,
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "pid": 1234,
-            "uid": 1000,
-            "process_name": "python3",
+            "pid": pid,
+            "ppid": ppid,
+            "uid": os.getuid(),
+            "process_name": process_name,
             "source": "untrusted-client-value",
             "target": target,
-            "metadata": {"starttime": 456, "attribution": "identity_verified"},
+            "metadata": {"starttime": starttime, "attribution": "identity_verified"},
         },
         "provenance": {
             "run_id": "run-123",
@@ -71,7 +82,7 @@ def test_ingress_validates_and_marks_event_before_usef_publish(tmp_path):
         assert event.metadata["synthetic"] is True
         assert event.metadata["synthetic_provenance"]["run_id"] == "run-123"
         assert event.metadata["synthetic_provenance"]["scenario_id"] == "low.unusual_file_churn"
-        process_key = context.process_key(1234)
+        process_key = context.process_key(os.getpid())
         assert process_key is not None
         assert any(
             edge.relation == "created" and edge.dst == "file:/tmp/synthetic-file.txt"
@@ -138,9 +149,9 @@ def test_runtime_publishes_synthetic_events_into_live_context(tmp_path):
         result = _send(socket_path, _envelope())
         assert result["accepted"] is True
         deadline = time.monotonic() + 2.0
-        while runtime.context.process_key(1234) is None and time.monotonic() < deadline:
+        while runtime.context.process_key(os.getpid()) is None and time.monotonic() < deadline:
             time.sleep(0.01)
-        assert runtime.context.process_key(1234) == "process:1234:456"
+        assert runtime.context.process_key(os.getpid()) == f"process:{os.getpid()}:{_proc_identity(os.getpid())[1]}"
         assert runtime.synthetic_ingress.diagnostics()["accepted"] == 1
     finally:
         assert runtime.stop(timeout=5.0)
