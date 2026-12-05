@@ -23,10 +23,15 @@ PROFILE_CATEGORIES = {
     "low_suspicion": "low_suspicion", "medium_suspicion": "medium_suspicion",
     "high_suspicion": "high_suspicion",
 }
-SCENARIO_PREFIXES = {
-    "validation": "acceptable.", "background": "acceptable.",
-    "low_suspicion": "low.", "medium_suspicion": "medium.",
-    "high_suspicion": "high.",
+SCENARIO_IDS = {
+    "validation": {"acceptable.file_lifecycle", "acceptable.process_lifecycle", "acceptable.loopback_check"},
+    "background": {"acceptable.routine_file_update", "acceptable.short_process",
+                   "acceptable.loopback_health_check"},
+    "low_suspicion": {"low.unusual_file_churn", "low.repeated_lab_file_reads", "low.short_process_burst"},
+    "medium_suspicion": {"medium.rapid_workspace_sweep", "medium.nested_process_sequence",
+                         "medium.loopback_connection_burst"},
+    "high_suspicion": {"high.inert_persistence_artifact", "high.sensitive_decoy_access_burst",
+                       "high.process_fanout"},
 }
 
 
@@ -93,8 +98,8 @@ class SyntheticIngressServer:
                         profile = provenance["profile"]
                         if profile not in PROFILE_CATEGORIES or provenance["risk_category"] != PROFILE_CATEGORIES[profile]:
                             raise ValueError("synthetic profile and risk_category do not match")
-                        if not provenance["scenario_id"].startswith(SCENARIO_PREFIXES[profile]):
-                            raise ValueError("scenario_id does not belong to the declared profile")
+                        if provenance["scenario_id"] not in SCENARIO_IDS[profile]:
+                            raise ValueError("scenario_id is not declared for the selected profile")
                         metadata = dict(event_data.get("metadata") or {})
                         metadata["synthetic"] = True
                         metadata["synthetic_provenance"] = {
