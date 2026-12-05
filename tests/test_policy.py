@@ -135,3 +135,43 @@ def test_enforce_on_unattributed_incident_refuses():
                                pid=4242, name="ghost"))  # no context node -> no identity
     d = pol.decisions[-1]
     assert d.action == "BLOCK" and not d.executed and "refused" in d.outcome
+
+
+
+def test_synthetic_incident_is_audit_only_even_with_enforce_responder():
+    cfg = PolicyConfig(enforcement=EnforcementConfig(mode="enforce"))
+    inc, pol = make(cfg)
+    synthetic = proc(4242, 1, "python3").model_copy(update={
+        "event_id": "synthetic-event-1",
+        "metadata": {
+            "starttime": 123456,
+            "identity": "exact",
+            "identity_attribution": "exact",
+            "synthetic": True,
+            "synthetic_provenance": {
+                "run_id": "run-test",
+                "profile": "high_suspicion",
+                "risk_category": "high_suspicion",
+                "scenario_id": "high.process_fanout",
+            },
+        },
+        "source": "synthetic_ingress",
+    })
+    inc.ctx.handle(synthetic)
+    inc.on_detection(detection(
+        ["privilege_change", "suspicious_process", "sensitive_file_access", "suspicious_network"],
+        pid=4242, name="python3", events=[synthetic.event_id],
+    ))
+
+    decision = pol.decisions[-1]
+    assert decision.action == "BLOCK"
+    assert decision.mode == "audit"
+    assert decision.executed is False
+    assert "synthetic evidence" in decision.outcome
+    assert decision.provenance == {
+        "kind": "synthetic_integration",
+        "runs": [{
+            "run_id": "run-test", "profile": "high_suspicion",
+            "risk_category": "high_suspicion", "scenario_ids": ["high.process_fanout"],
+        }],
+    }
