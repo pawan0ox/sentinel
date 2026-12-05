@@ -102,3 +102,14 @@ def test_label_manifest_keeps_suspicious_data_out_of_benign_training(tmp_path):
     assert label["training_eligible"] is False
     assert label["review_status"] == "unreviewed"
     assert label["scenario_ids"] == list(SCENARIOS["high_suspicion"])
+
+
+@pytest.mark.parametrize("profile", ["background", "low_suspicion", "medium_suspicion", "high_suspicion"])
+def test_every_declared_scenario_has_a_specific_operation(tmp_path, profile):
+    generator = BenignActivityGenerator(
+        workspace=tmp_path / "lab", log_dir=tmp_path / "logs",
+        profile=profile, seed=123,
+    )
+    for scenario_id in SCENARIOS[profile]:
+        operation = generator._scenario_operation(scenario_id)
+        assert callable(operation)
