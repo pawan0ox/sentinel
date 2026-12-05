@@ -104,9 +104,19 @@ Implemented components:
   only as evidence mappings and are not model features. Unknown relationships
   fail closed rather than silently changing the training schema.
 
-Feature extraction, normalization, and graph model-input construction are
-preprocessing stages, not an anomaly model. GraphSAGE encoder/decoder training
-and inference, anomaly scoring,
-window-quality/degradation scoring, and dashboard integration remain future
-work.
+Feature extraction, normalization, graph model-input construction, and the
+edge-aware GraphSAGE encoder are preprocessing/model-foundation stages, not a
+trained anomaly detector. The two-layer encoder performs directed incoming
+message aggregation using source-node and edge features. Its output is a
+per-node latent embedding; framework-neutral graph inputs are converted to
+PyTorch tensors through an explicit adapter. PyTorch is an optional `tpad`
+extra and is not required by the base Sentinel runtime.
+
+GraphSAGE encoder unit tests cover output shapes, isolated and empty graphs,
+edge-feature influence, directionality, backpropagation, and invalid inputs.
+Training, decoder design, anomaly scoring, temporal-safe historical context
+projection, window-quality/degradation scoring, and dashboard integration
+remain future work. Historical graph snapshots must not be used for training
+until future-information leakage from mutable ContextGraph node state and
+post-window edges is addressed.
 
