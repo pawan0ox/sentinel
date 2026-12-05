@@ -65,3 +65,25 @@ def test_stop_rejects_future_events(tmp_path):
     recorder.start(EventFabric())
     assert recorder.stop()
     assert not recorder.submit(event())
+
+
+
+def test_manifest_includes_process_telemetry_snapshots(tmp_path):
+    recorder = TpadDatasetRecorder(tmp_path / "capture")
+    recorder.start(EventFabric())
+    start = {"process_events": {"events_received": 10}, "procfs": {"dedup_suppressed": 2},
+             "registry": {"claimed": 8, "suppressed": 2}}
+    end = {"process_events": {"events_received": 20}, "procfs": {"dedup_suppressed": 4},
+           "registry": {"claimed": 16, "suppressed": 4}}
+    recorder.set_process_diagnostics(phase="start", snapshot=start)
+    recorder.set_process_diagnostics(phase="end", snapshot=end)
+
+    assert recorder.stop()
+    manifest = json.loads((tmp_path / "capture" / "manifest.json").read_text())
+    assert manifest["process_telemetry"] == {"start": start, "end": end}
+
+
+def test_process_telemetry_rejects_invalid_phase(tmp_path):
+    recorder = TpadDatasetRecorder(tmp_path / "capture")
+    with pytest.raises(ValueError, match="phase"):
+        recorder.set_process_diagnostics(phase="middle", snapshot={})
