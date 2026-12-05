@@ -1,8 +1,8 @@
-"""Standalone, labelled Linux activity generator for TPAD collection.
+"""Standalone labelled Linux workload generator for TPAD collection.
 
-All simulated activity is harmless and confined to a dedicated lab workspace.
-The generator runs independently of Sentinel; Sentinel observes it through
-its existing collectors and USEF recorder.
+OS activity remains independently observable through Sentinel collectors.
+Optional synthetic integration events are sent over the local ingress socket
+and processed through the live USEF pipeline.
 """
 from __future__ import annotations
 
