@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 import pytest
 
+from sentinel.collectors import ProcessCollector, ProcessEventCollector, ProcessIdentityRegistry
 from sentinel.config import SentinelConfig
 from sentinel.runtime import SentinelRuntime
 from sentinel.schema import EventType, SecurityEvent
@@ -66,6 +67,21 @@ def test_collector_session_records_events_and_drains_on_shutdown(tmp_path):
     assert manifest["process_telemetry"]["end"] == {
         "process_events": None, "procfs": None, "registry": None
     }
+
+
+def test_process_collector_diagnostics_expose_shared_registry(tmp_path):
+    registry = ProcessIdentityRegistry()
+    process_events = ProcessEventCollector(proc_root=tmp_path, registry=registry)
+    procfs = ProcessCollector(proc_root=tmp_path, registry=registry)
+    runtime = SentinelRuntime(SentinelConfig(), collectors=[process_events, procfs],
+                              storage=Storage(":memory:"))
+    registry.claim("create", 321, 654, source="test")
+
+    diagnostics = runtime._process_collector_diagnostics()
+    assert diagnostics["process_events"]["duplicates_suppressed"] == 0
+    assert diagnostics["procfs"]["dedup_suppressed"] == 0
+    assert diagnostics["registry"]["claimed"] == 1
+    assert diagnostics["registry"]["entries"] == 1
 
 
 def test_replay_ingest_is_not_recorded_without_collector_session(tmp_path):
