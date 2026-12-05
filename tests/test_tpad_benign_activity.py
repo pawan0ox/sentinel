@@ -1,5 +1,6 @@
 """Tests for the standalone labelled TPAD activity generator."""
 import json
+import socket
 
 import pytest
 
@@ -9,6 +10,8 @@ from sentinel.tpad.dataset.benign_activity import (
     PROFILE_LABELS,
     SCENARIOS,
 )
+from sentinel.schema import EventType
+from sentinel.synthetic_ingress import SyntheticIngressServer
 
 
 def test_file_lifecycle_is_scoped_to_generator_workspace(tmp_path):
@@ -113,3 +116,32 @@ def test_every_declared_scenario_has_a_specific_operation(tmp_path, profile):
     for scenario_id in SCENARIOS[profile]:
         operation = generator._scenario_operation(scenario_id)
         assert callable(operation)
+
+
+
+def test_generator_sends_synthetic_events_through_live_ingress(tmp_path):
+    socket_path = tmp_path / "sentinel.sock"
+    received = []
+    server = SyntheticIngressServer(socket_path, lambda event: received.append(event) is None)
+    server.start()
+    generator = BenignActivityGenerator(
+        workspace=tmp_path / "workspace", log_dir=tmp_path / "logs",
+        profile="low_suspicion", seed=7, synthetic_socket=socket_path,
+    )
+    generator._current_scenario = "low.unusual_file_churn"
+    try:
+        generator._emit_synthetic_action("file_created", {"path": str(generator.workspace / "lab.txt")})
+    finally:
+        server.stop()
+
+    assert [event.event_type for event in received] == [
+        EventType.PROCESS_OBSERVED, EventType.FILE_CREATED,
+    ]
+    assert all(event.source == "synthetic_ingress" for event in received)
+    assert all(event.metadata["synthetic"] is True for event in received)
+    assert all(
+        event.metadata["synthetic_provenance"]["scenario_id"] == "low.unusual_file_churn"
+        for event in received
+    )
+    assert generator.synthetic_events_sent == 2
+    assert generator.synthetic_events_failed == 0
