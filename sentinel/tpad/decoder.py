@@ -58,3 +58,81 @@ class NodeFeatureDecoder(nn.Module):
             raise ValueError("embeddings must be finite")
 
         return self.network(embeddings)
+
+
+class EdgeRelationDecoder(nn.Module):
+    """Predict directed relationship classes for candidate node pairs.
+
+    Candidate pairs are supplied explicitly so training can combine observed
+    positive edges with a controlled set of sampled non-edges. This module
+    predicts relationship classes only; edge confidence and time-offset
+    reconstruction are handled by the edge-attribute decoder.
+    """
+
+    def __init__(
+        self,
+        latent_dim: int,
+        num_relations: int,
+        hidden_dim: int = 64,
+        dropout: float = 0.1,
+    ) -> None:
+        super().__init__()
+        if min(latent_dim, num_relations, hidden_dim) <= 0:
+            raise ValueError("All dimensions must be positive")
+        if not 0.0 <= dropout < 1.0:
+            raise ValueError("dropout must be in [0, 1)")
+
+        self.latent_dim = latent_dim
+        self.num_relations = num_relations
+        self.network = nn.Sequential(
+            nn.Linear(latent_dim * 2, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, num_relations),
+        )
+
+    def forward(
+        self,
+        embeddings: torch.Tensor,
+        edge_index: torch.Tensor,
+    ) -> torch.Tensor:
+        """Return relation logits with shape [E, num_relations].
+
+        edge_index is directed: row 0 contains source indices and row 1
+        contains destination indices. Reversing a pair changes its input
+        representation and therefore its predicted relation distribution.
+        """
+        if embeddings.ndim != 2:
+            raise ValueError("embeddings must have shape [N, latent_dim]")
+        if embeddings.size(1) != self.latent_dim:
+            raise ValueError("unexpected latent feature dimension")
+        if edge_index.ndim != 2 or edge_index.size(0) != 2:
+            raise ValueError("edge_index must have shape [2, E]")
+        if edge_index.dtype != torch.long:
+            raise ValueError("edge_index must use torch.long")
+        if not torch.is_floating_point(embeddings):
+            raise ValueError("embeddings must be floating point")
+
+        parameter = next(self.parameters())
+        if embeddings.device != parameter.device or edge_index.device != parameter.device:
+            raise ValueError("embeddings, edge_index, and decoder must be on the same device")
+        if embeddings.dtype != parameter.dtype:
+            raise ValueError("embeddings and decoder must have the same dtype")
+        if not torch.isfinite(embeddings).all():
+            raise ValueError("embeddings must be finite")
+
+        node_count = embeddings.size(0)
+        if edge_index.numel():
+            if edge_index.min() < 0 or edge_index.max() >= node_count:
+                raise ValueError("edge_index references an unknown node")
+
+        if edge_index.size(1) == 0:
+            return embeddings.new_empty((0, self.num_relations))
+
+        source, destination = edge_index
+        pair_features = torch.cat(
+            (embeddings[source], embeddings[destination]),
+            dim=1,
+        )
+        return self.network(pair_features)
+
