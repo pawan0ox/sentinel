@@ -10,6 +10,26 @@ WORKSPACE="$HOME/sentinel-tpad-lab/benign-generator"
 SYNTHETIC_SOCKET="$HOME/.local/share/sentinel/synthetic-ingress.sock"
 SENTINEL_PID=""
 
+# Override these values for shorter validation runs; defaults preserve the 12-hour pilot.
+ACCEPTABLE_SECONDS="${TPAD_ACCEPTABLE_SECONDS:-21600}"
+LOW_SECONDS="${TPAD_LOW_SECONDS:-7200}"
+MEDIUM_SECONDS="${TPAD_MEDIUM_SECONDS:-7200}"
+HIGH_SECONDS="${TPAD_HIGH_SECONDS:-7200}"
+
+validate_duration() {
+  local name="$1" value="$2"
+  if [[ ! "$value" =~ ^[1-9][0-9]*$ ]]; then
+    echo "$name must be a positive whole number of seconds (received: $value)" >&2
+    exit 2
+  fi
+}
+
+validate_duration TPAD_ACCEPTABLE_SECONDS "$ACCEPTABLE_SECONDS"
+validate_duration TPAD_LOW_SECONDS "$LOW_SECONDS"
+validate_duration TPAD_MEDIUM_SECONDS "$MEDIUM_SECONDS"
+validate_duration TPAD_HIGH_SECONDS "$HIGH_SECONDS"
+TOTAL_GENERATOR_SECONDS=$((ACCEPTABLE_SECONDS + LOW_SECONDS + MEDIUM_SECONDS + HIGH_SECONDS))
+
 if [[ "$CONFIG" != /* ]]; then
   CONFIG="$REPO_ROOT/$CONFIG"
 fi
@@ -173,11 +193,12 @@ PY
   cat "$generator_summary"
 }
 
-run_segment "acceptable" "background" 21600 20261205
-run_segment "low_suspicion" "low_suspicion" 7200 20261206
-run_segment "medium_suspicion" "medium_suspicion" 7200 20261207
-run_segment "high_suspicion" "high_suspicion" 7200 20261208
+echo "Configured generator time: $TOTAL_GENERATOR_SECONDS seconds; Sentinel adds a 60-second finalization window per phase."
+run_segment "acceptable" "background" "$ACCEPTABLE_SECONDS" 20261205
+run_segment "low_suspicion" "low_suspicion" "$LOW_SECONDS" 20261206
+run_segment "medium_suspicion" "medium_suspicion" "$MEDIUM_SECONDS" 20261207
+run_segment "high_suspicion" "high_suspicion" "$HIGH_SECONDS" 20261208
 
 echo
-echo "12-hour labelled generator pilot completed."
+echo "Labelled generator pilot completed."
 echo "Review all four Sentinel manifests before any training or model calibration."
