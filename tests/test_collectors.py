@@ -32,6 +32,10 @@ def make_proc(root: Path, pid: int, ppid: int, comm: str, uid=1000, euid=None, s
     (d / "stat").write_text(f"{pid} ({comm}) " + " ".join(fields))
     (d / "status").write_text(f"Name:\t{comm}\nUid:\t{uid}\t{euid}\t{euid}\t{euid}\nGid:\t{uid}\t{uid}\t{uid}\t{uid}\n")
     (d / "cmdline").write_bytes(comm.encode() + b"\x00--flag\x00")
+    if exe is not None:
+        exe_link = d / "exe"
+        exe_link.unlink(missing_ok=True)
+        exe_link.symlink_to(exe)
     return d
 
 
@@ -91,12 +95,32 @@ def test_privilege_observations(fake_proc):
     assert [o.kind for o in c.poll()] == ["proc.exec", "priv.setuid_exec"]
 
 
-def test_exec_transition_detected(fake_proc):
+def test_process_name_change_alone_is_not_exec_transition(fake_proc):
+    make_proc(fake_proc, 100, 1, "bash", start=100, exe="/usr/bin/bash")
     c = ProcessCollector(fake_proc)
     c.start(); c.poll()
-    make_proc(fake_proc, 100, 1, "curl", start=100)  # same (pid,start), new comm => execve
+
+    # Linux tasks, particularly kernel workers, can change comm without execve().
+    # The synthetic exe symlink remains unchanged.
+    make_proc(fake_proc, 100, 1, "kworker/0:0-events", start=100)
     obs = c.poll()
-    assert obs[0].kind == "proc.exec" and obs[0].data["exec_transition"] and obs[0].data["previous_name"] == "bash"
+
+    assert not any(o.kind == "proc.exec" and o.data.get("exec_transition") for o in obs)
+
+
+def test_exec_transition_detected_by_executable_path_change(fake_proc):
+    make_proc(fake_proc, 100, 1, "bash", start=100, exe="/usr/bin/bash")
+    c = ProcessCollector(fake_proc)
+    c.start(); c.poll()
+
+    make_proc(fake_proc, 100, 1, "curl", start=100, exe="/usr/bin/curl")
+    obs = c.poll()
+
+    transitions = [o for o in obs if o.kind == "proc.exec" and o.data.get("exec_transition")]
+    assert len(transitions) == 1
+    assert transitions[0].data["previous_name"] == "bash"
+    assert transitions[0].data["name"] == "curl"
+    assert transitions[0].data["exe"] == "/usr/bin/curl"
 
 
 # ---------- network parsing ----------------------------------------------------
