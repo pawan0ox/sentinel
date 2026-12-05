@@ -1,127 +1,137 @@
-# TPAD benign activity collection
+# TPAD labelled behavioural collection
 
 ## Purpose
 
-`sentinel.tpad.dataset.benign_activity` is a standalone Linux workload generator.
-It runs separately from Sentinel and does not import, start, or publish directly
-to Sentinel or USEF. Sentinel observes its ordinary host activity through the
-existing process, inotify, and procfs network collectors and records normalized
-events through the existing opt-in USEF dataset recorder.
+`sentinel.tpad.dataset.benign_activity` is a standalone Linux workload
+generator. It runs separately from Sentinel and does not import, start, or
+publish directly to Sentinel or USEF. Sentinel observes its activity through
+the existing process, inotify, and procfs network collectors.
 
-The generator is for telemetry coverage and repeatable collection experiments.
-Generated activity is **synthetic benign workload**, not a substitute for
-naturally occurring endpoint behaviour. Keep generator sessions identifiable
-and review them separately before considering them for model training.
+The generator supports four **scenario labels**: acceptable, low suspicion,
+medium suspicion, and high suspicion. These labels describe the designed
+scenario, not a ground-truth verdict that an operation is malicious.
+
+## Training and evaluation separation
+
+- `acceptable` is assigned to the `benign_candidate_pending_review` partition.
+  It is a candidate for benign baseline training only after human review.
+- `low_suspicion`, `medium_suspicion`, and `high_suspicion` are assigned to
+  `evaluation_only`. They must not be included in TPAD's benign training set.
+- Every label manifest starts with `review_status: unreviewed` and
+  `training_eligible: false`. The generator never approves data for training.
+- TPAD learns normal behaviour from reviewed acceptable data. Suspicious
+  labelled sessions evaluate anomaly detection and can later support a
+  separately trained risk classifier. Do not treat TPAD anomaly scores as
+  calibrated four-class probabilities.
+
+The recorder copies `collection-label.json` into the final Sentinel
+`manifest.json` as the `collection` object. Raw `events.jsonl` rows remain
+unchanged. The generator also writes a JSONL action log and its own manifest
+under `~/sentinel-data/tpad-generator-logs`.
 
 ## Safety and scope
 
 - Uses only Python's standard library; no root privileges are required.
-- Writes only uniquely named files in a dedicated workspace.
-- Deletes only files created by its own run.
-- Starts short-lived Python child processes that sleep and exit normally.
-- Creates short-lived TCP connections on `127.0.0.1`.
-- Optional external activity sends low-rate HTTPS `HEAD /` requests to
-  `https://example.com/`; it is disabled unless `--external-https` is supplied.
-- Does not touch SSH keys, system files, browser profiles, or user documents.
-- Logs generator actions outside the watched workspace and outside Sentinel's
-  dataset session directory.
+- All generated filesystem writes, reads, renames, and deletes are limited to
+  uniquely named files owned by the generator in
+  `~/sentinel-tpad-lab/benign-generator`.
+- The generator never reads real SSH keys, credentials, browser profiles, or
+  user documents. "Sensitive file access" scenarios use synthetic decoy files
+  created inside the lab workspace.
+- The persistence scenario creates an inert, clearly marked text artifact in
+  the workspace. It does not install a service, create a startup entry, or
+  modify system configuration.
+- Process scenarios launch only Python children that sleep and exit normally.
+- Network scenarios use loopback TCP on `127.0.0.1`; no scanning or external
+  targets are used by suspicious profiles.
+- Optional HTTPS `HEAD /` to `example.com` is available only for acceptable
+  profiles and is disabled by default.
+- The generator logs each scenario start, completion/failure, category, seed,
+  scenario ID, and individual action. Ctrl+C/SIGTERM requests a controlled
+  stop; owned files are cleaned up in a `finally` block.
 
 File events currently have no PID attribution because the collector uses
 inotify. Network attribution is based on socket inode ownership and can remain
 unresolved. The generator does not fabricate missing attribution.
 
-## Prepare the watched workspace
+## Prepare the workspace
 
-The capture profile in the user's local `tpad-capture.yaml` watches
-`~/sentinel-tpad-lab` recursively. Create the generator workspace **before
-starting Sentinel**, so inotify has the directory in its initial watch tree:
+Create the watched workspace **before starting Sentinel** so the recursive
+inotify collector includes it:
 
 ```bash
 mkdir -p ~/sentinel-tpad-lab/benign-generator
+mkdir -p ~/sentinel-data/tpad-generator-logs
 ```
 
-Do not put the generator log directory inside `~/sentinel-tpad-lab`.
+Keep generator logs outside the watched tree and outside the Sentinel dataset
+directory. Ensure `tpad-capture.yaml` has dataset recording enabled and watches
+`~/sentinel-tpad-lab`.
 
-## Short validation run (10–15 minutes)
+## Run the 12-hour sequential pilot
 
-Terminal 1 — start Sentinel for 15 minutes:
+The pilot script starts one Sentinel session for each category and runs the
+matching generator profile. It gives Sentinel an additional 60 seconds after
+the generator finishes so the final label sidecar is embedded in the Sentinel
+manifest. Run it from the repository root:
 
 ```bash
 cd ~/sentinel
 source .venv/bin/activate
-python3 -m sentinel --config tpad-capture.yaml run --duration 900 --no-api
+bash scripts/run_tpad_labelled_pilot.sh
 ```
 
-Wait until the collectors report that they have started.
+The four phases run sequentially:
 
-Terminal 2 — run the higher-cadence validation profile for 12 minutes:
+| Order | Sentinel/generator phase | Duration | Training partition |
+|---|---|---:|---|
+| 1 | Acceptable (`background` profile) | 6 hours | benign candidate, pending review |
+| 2 | Low suspicion | 2 hours | evaluation only |
+| 3 | Medium suspicion | 2 hours | evaluation only |
+| 4 | High suspicion | 2 hours | evaluation only |
+
+The generated activity duration totals 12 hours. Sentinel runs for 60 seconds
+longer in each phase to finalize the dataset manifest after the generator
+writes its final label metadata. This makes total wall-clock time approximately
+12 hours and 4 minutes, excluding startup overhead.
+
+The script accepts an optional config path and data root:
 
 ```bash
-cd ~/sentinel
-source .venv/bin/activate
-python3 -m sentinel.tpad.dataset.benign_activity \
-  --duration-seconds 720 \
-  --profile validation
+bash scripts/run_tpad_labelled_pilot.sh tpad-capture.yaml
+TPAD_DATA_ROOT="$HOME/sentinel-data/tpad" bash scripts/run_tpad_labelled_pilot.sh
 ```
 
-The validation profile performs one bounded coverage sweep for file create,
-modify, rename, and delete; one short process lifecycle; and one loopback TCP
-session. It then continues with randomized benign activities every 8–16
-seconds. This profile is deliberately busy and **must not be treated as a
-representative natural baseline**.
+Do not run another Sentinel instance against the same dataset directory at the
+same time. Keep the VM powered on and prevent host sleep/suspend.
 
-Optional public HTTPS activity can be enabled for this validation run:
+## Reproducibility and labels
 
-```bash
-python3 -m sentinel.tpad.dataset.benign_activity \
-  --duration-seconds 720 \
-  --profile validation \
-  --external-https
-```
+The default seeds are deterministic and distinct for each phase. Each event in
+the generator JSONL log contains `run_id`, `profile`, `risk_category`, and
+`scenario_id`. The collection label manifest records the seed, planned and
+actual times, scenario catalog, scenario outcomes, and training partition.
+The generator run ID and UTC interval can be used to correlate generator
+actions with the captured event stream.
 
-This sends one small HEAD request to example.com during the validation sweep.
+A seeded scenario sequence is reproducible, but kernel scheduling, PID values,
+timestamps, background OS activity, and socket ports are naturally variable.
 
-## Longer mixed collection
+## Review checklist
 
-For a longer session, use the lower-cadence background profile. It selects
-file, process, and loopback-network actions at randomized 60–180 second
-intervals. Optional HTTPS requests are scheduled at randomized 5–15 minute
-intervals.
-
-Terminal 1 — 24-hour Sentinel capture:
-
-```bash
-python3 -m sentinel --config tpad-capture.yaml run --duration 86400 --no-api
-```
-
-Terminal 2 — 24-hour background workload:
-
-```bash
-python3 -m sentinel.tpad.dataset.benign_activity \
-  --duration-seconds 86400 \
-  --profile background \
-  --external-https
-```
-
-The generator can be stopped with Ctrl+C. Sentinel can continue collecting
-natural system activity if the generator finishes first. The generator writes
-a JSONL activity log under `~/sentinel-data/tpad-generator-logs`; retain that
-log with the collection notes so generated and natural activity can be
-distinguished during review.
-
-## Interpretation and training safeguards
-
-1. Keep the Sentinel capture's `review_status` as `unreviewed`.
-2. Check recorder and USEF loss counters in the Sentinel manifest.
-3. Compare generator action logs with observed file, process, and network
-   events; attempted actions are not proof that collectors observed them.
+1. Confirm each Sentinel manifest contains the expected `collection` label
+   and correct UTC interval.
+2. Confirm recorder quality, USEF delivery, and collector-loss counters.
+3. Compare scenario action logs with process, file, and network observations.
+   An attempted action is not proof that a collector observed it.
 4. Record missing events, collector warnings, and unresolved attribution.
-5. Keep validation-profile captures separate from background-profile captures.
-6. Do not automatically label all generated events as benign or use this data
-   to calibrate a production anomaly threshold.
-7. Review natural-only and generated-workload sessions separately before
-   selecting data for chronological training/validation splits.
+5. Keep each category in its own session directory.
+6. Keep every manifest `review_status` as `unreviewed` until human review.
+7. Train TPAD only on reviewed acceptable data. Keep all suspicious categories
+   out of benign training and use them for evaluation or a separate supervised
+   risk-classification experiment.
 
-The generator improves activity coverage on a mostly idle VM, but it cannot
-create real-world behavioural diversity by itself. It also cannot add process
-attribution to inotify file events or guarantee attribution for every socket.
+The four labels are experimental scenario labels. They are not probabilities
+or guaranteed threat severities. A later classifier must be trained and
+validated against reviewed labels, with false-positive and false-negative
+analysis. Do not automatically turn future captured data into training data.
