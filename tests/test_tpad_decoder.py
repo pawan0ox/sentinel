@@ -1,7 +1,7 @@
 import pytest
 import torch
 
-from sentinel.tpad.decoder import EdgeRelationDecoder, NodeFeatureDecoder
+from sentinel.tpad.decoder import EdgeAttributeDecoder, EdgeRelationDecoder, NodeFeatureDecoder
 
 
 @pytest.fixture
@@ -161,3 +161,97 @@ def test_edge_relation_decoder_validates_configuration():
     with pytest.raises(ValueError, match="dropout"):
         EdgeRelationDecoder(5, 12, dropout=1.0)
 
+
+
+
+@pytest.fixture
+def attribute_decoder():
+    return EdgeAttributeDecoder(
+        latent_dim=5,
+        num_confidences=3,
+        hidden_dim=8,
+        dropout=0.0,
+    )
+
+
+def test_edge_attribute_decoder_returns_confidence_and_time_predictions(attribute_decoder):
+    embeddings = torch.randn(4, 5)
+    edge_index = torch.tensor([[0, 1, 2], [1, 2, 3]], dtype=torch.long)
+
+    confidence_logits, time_offsets = attribute_decoder(embeddings, edge_index)
+
+    assert confidence_logits.shape == (3, 3)
+    assert time_offsets.shape == (3, 1)
+    assert torch.isfinite(confidence_logits).all()
+    assert torch.isfinite(time_offsets).all()
+
+
+def test_edge_attribute_decoder_supports_empty_edges(attribute_decoder):
+    embeddings = torch.randn(3, 5)
+    edge_index = torch.empty((2, 0), dtype=torch.long)
+
+    confidence_logits, time_offsets = attribute_decoder(embeddings, edge_index)
+
+    assert confidence_logits.shape == (0, 3)
+    assert time_offsets.shape == (0, 1)
+
+
+def test_edge_attribute_decoder_supports_backpropagation(attribute_decoder):
+    embeddings = torch.randn(4, 5, requires_grad=True)
+    edge_index = torch.tensor([[0, 1], [1, 2]], dtype=torch.long)
+
+    confidence_logits, time_offsets = attribute_decoder(embeddings, edge_index)
+    (confidence_logits.square().mean() + time_offsets.square().mean()).backward()
+
+    assert embeddings.grad is not None
+    assert torch.isfinite(embeddings.grad).all()
+    assert all(parameter.grad is not None for parameter in attribute_decoder.parameters())
+
+
+def test_edge_attribute_decoder_preserves_edge_direction(attribute_decoder):
+    attribute_decoder.eval()
+    embeddings = torch.randn(3, 5)
+    edge_index = torch.tensor([[0], [1]], dtype=torch.long)
+
+    forward_confidence, forward_time = attribute_decoder(embeddings, edge_index)
+    reverse_confidence, reverse_time = attribute_decoder(embeddings, edge_index.flip(0))
+
+    assert not torch.allclose(forward_confidence, reverse_confidence)
+    assert not torch.allclose(forward_time, reverse_time)
+
+
+def test_edge_attribute_decoder_rejects_invalid_edge_index(attribute_decoder):
+    embeddings = torch.randn(3, 5)
+    edge_index = torch.tensor([[0], [3]], dtype=torch.long)
+
+    with pytest.raises(ValueError, match="unknown node"):
+        attribute_decoder(embeddings, edge_index)
+
+
+def test_edge_attribute_decoder_rejects_wrong_edge_index_shape(attribute_decoder):
+    with pytest.raises(ValueError, match=r"\[2, E\]"):
+        attribute_decoder(torch.randn(3, 5), torch.tensor([0, 1]))
+
+
+def test_edge_attribute_decoder_rejects_non_long_indices(attribute_decoder):
+    edge_index = torch.tensor([[0], [1]], dtype=torch.int32)
+
+    with pytest.raises(ValueError, match="torch.long"):
+        attribute_decoder(torch.randn(3, 5), edge_index)
+
+
+def test_edge_attribute_decoder_rejects_nonfinite_embeddings(attribute_decoder):
+    embeddings = torch.randn(3, 5)
+    embeddings[0, 0] = float("nan")
+    edge_index = torch.tensor([[0], [1]], dtype=torch.long)
+
+    with pytest.raises(ValueError, match="must be finite"):
+        attribute_decoder(embeddings, edge_index)
+
+
+def test_edge_attribute_decoder_validates_configuration():
+    with pytest.raises(ValueError, match="dimensions must be positive"):
+        EdgeAttributeDecoder(5, num_confidences=0)
+
+    with pytest.raises(ValueError, match="dropout"):
+        EdgeAttributeDecoder(5, dropout=1.0)
