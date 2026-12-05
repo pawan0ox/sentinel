@@ -1,9 +1,8 @@
-"""Standalone benign activity generator for TPAD collection.
+"""Standalone, labelled Linux activity generator for TPAD collection.
 
-This utility runs independently of Sentinel. It creates bounded, ordinary
-file/process/loopback-network activity so the existing Sentinel collectors
-can observe it through the normal USEF pipeline. It does not import or start
-the Sentinel runtime and does not write into a Sentinel dataset directory.
+All simulated activity is harmless and confined to a dedicated lab workspace.
+The generator runs independently of Sentinel; Sentinel observes it through
+its existing collectors and USEF recorder.
 """
 from __future__ import annotations
 
@@ -19,19 +18,42 @@ import sys
 import threading
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 
 DEFAULT_WORKSPACE = "~/sentinel-tpad-lab/benign-generator"
 DEFAULT_LOG_DIR = "~/sentinel-data/tpad-generator-logs"
 MAX_OWNED_FILES = 20
 PROFILE_INTERVALS = {
-    # Higher cadence is for a short visibility check, not representative training.
     "validation": (8.0, 16.0),
-    # Lower cadence is intended for longer mixed natural/generated collection.
     "background": (60.0, 180.0),
+    "low_suspicion": (60.0, 120.0),
+    "medium_suspicion": (90.0, 150.0),
+    "high_suspicion": (120.0, 180.0),
+}
+PROFILE_LABELS = {
+    "validation": ("acceptable", "benign_candidate_pending_review"),
+    "background": ("acceptable", "benign_candidate_pending_review"),
+    "low_suspicion": ("low_suspicion", "evaluation_only"),
+    "medium_suspicion": ("medium_suspicion", "evaluation_only"),
+    "high_suspicion": ("high_suspicion", "evaluation_only"),
+}
+SCENARIOS: dict[str, tuple[str, ...]] = {
+    "validation": ("acceptable.file_lifecycle", "acceptable.process_lifecycle", "acceptable.loopback_check"),
+    "background": (
+        "acceptable.routine_file_update", "acceptable.short_process", "acceptable.loopback_health_check",
+    ),
+    "low_suspicion": (
+        "low.unusual_file_churn", "low.repeated_lab_file_reads", "low.short_process_burst",
+    ),
+    "medium_suspicion": (
+        "medium.rapid_workspace_sweep", "medium.nested_process_sequence", "medium.loopback_connection_burst",
+    ),
+    "high_suspicion": (
+        "high.inert_persistence_artifact", "high.sensitive_decoy_access_burst", "high.process_fanout",
+    ),
 }
 
 
@@ -48,7 +70,7 @@ def _safe_workspace(path: str | Path) -> Path:
 
 
 class BenignActivityGenerator:
-    """Generate harmless, bounded host activity in a dedicated workspace."""
+    """Generate reproducible, harmless activity in a dedicated workspace."""
 
     def __init__(
         self,
@@ -57,64 +79,96 @@ class BenignActivityGenerator:
         *,
         profile: str = "validation",
         external_https: bool = False,
-        seed: int | None = None,
+        seed: int = 20261205,
+        sentinel_dataset_dir: str | Path | None = None,
     ) -> None:
         if profile not in PROFILE_INTERVALS:
             raise ValueError(f"profile must be one of: {', '.join(PROFILE_INTERVALS)}")
         self.workspace = _safe_workspace(workspace)
         self.log_dir = Path(log_dir).expanduser().resolve()
-        if (self.log_dir == self.workspace
-                or self.log_dir.is_relative_to(self.workspace)
+        if (self.log_dir == self.workspace or self.log_dir.is_relative_to(self.workspace)
                 or self.workspace.is_relative_to(self.log_dir)):
             raise ValueError("log_dir and workspace must be separate directories")
+        self.sentinel_dataset_dir = (
+            Path(sentinel_dataset_dir).expanduser().resolve()
+            if sentinel_dataset_dir is not None else None
+        )
+        if self.sentinel_dataset_dir is not None:
+            if (self.sentinel_dataset_dir == self.workspace
+                    or self.sentinel_dataset_dir.is_relative_to(self.workspace)
+                    or self.workspace.is_relative_to(self.sentinel_dataset_dir)):
+                raise ValueError("Sentinel dataset directory and workspace must be separate")
         self.profile = profile
-        self.external_https = external_https
+        self.risk_category, self.training_partition = PROFILE_LABELS[profile]
+        self.external_https = bool(external_https and self.risk_category == "acceptable")
+        self.seed = seed
         self.rng = random.Random(seed)
         self.run_id = uuid.uuid4().hex[:10]
-        self.prefix = f"tpad-benign-{self.run_id}"
+        self.prefix = f"tpad-lab-{self.run_id}"
         self._owned_files: set[Path] = set()
         self._stop = threading.Event()
-        self._log_path = self.log_dir / f"{_utc_now().replace(':', '').replace('-', '')}-{self.run_id}.jsonl"
+        stamp = _utc_now().replace(":", "").replace("-", "")
+        self._log_path = self.log_dir / f"{stamp}-{self.run_id}.jsonl"
+        self._manifest_path = self.log_dir / f"{stamp}-{self.run_id}.manifest.json"
         self._log_handle = None
+        self._current_scenario: str | None = None
         self.counts: dict[str, int] = {}
+        self._scenario_runs: list[dict[str, Any]] = []
 
     def _log(self, action: str, **details: Any) -> None:
         self.counts[action] = self.counts.get(action, 0) + 1
         if self._log_handle is not None:
-            record = {"timestamp": _utc_now(), "run_id": self.run_id, "action": action, **details}
+            record = {
+                "timestamp": _utc_now(), "run_id": self.run_id,
+                "risk_category": self.risk_category, "profile": self.profile,
+                "scenario_id": self._current_scenario, "action": action, **details,
+            }
             self._log_handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
             self._log_handle.flush()
 
-    def _file_create(self) -> None:
-        # Tests and callers may invoke an individual operation without run().
+    def _owned_path(self, suffix: str = ".txt") -> Path:
+        if len(self._owned_files) >= MAX_OWNED_FILES:
+            raise RuntimeError("generator-owned file limit reached")
+        path = self.workspace / f"{self.prefix}-{uuid.uuid4().hex[:8]}{suffix}"
+        if path.parent != self.workspace:
+            raise RuntimeError("generated path escaped the dedicated workspace")
+        return path
+
+    def _file_create(self, *, content: str | None = None, suffix: str = ".txt") -> Path:
         self.workspace.mkdir(parents=True, exist_ok=True)
         if len(self._owned_files) >= MAX_OWNED_FILES:
-            self._file_modify()
-            return
-        path = self.workspace / f"{self.prefix}-{uuid.uuid4().hex[:8]}.txt"
-        payload = f"Benign TPAD lab document created at {_utc_now()}\n"
+            return self._file_modify()
+        path = self._owned_path(suffix)
         with path.open("x", encoding="utf-8") as handle:
-            handle.write(payload)
+            handle.write(content or f"Routine TPAD lab document created at {_utc_now()}\n")
         self._owned_files.add(path)
         self._log("file_created", path=str(path))
+        return path
 
-    def _file_modify(self) -> None:
+    def _file_modify(self) -> Path:
         if not self._owned_files:
-            self._file_create()
-            return
+            return self._file_create()
         path = self.rng.choice(sorted(self._owned_files))
         with path.open("a", encoding="utf-8") as handle:
             handle.write(f"Routine update at {_utc_now()}\n")
         self._log("file_modified", path=str(path))
+        return path
+
+    def _file_read(self, path: Path) -> None:
+        if path not in self._owned_files or path.parent != self.workspace:
+            raise ValueError("reads are restricted to files owned by this generator")
+        with path.open("r", encoding="utf-8") as handle:
+            handle.read()
+        self._log("file_read", path=str(path))
 
     def _file_rename(self) -> None:
         if not self._owned_files:
             self._file_create()
             return
         old_path = self.rng.choice(sorted(self._owned_files))
-        new_path = old_path.with_name(old_path.stem + "-renamed.txt")
+        new_path = old_path.with_name(old_path.stem + "-renamed" + old_path.suffix)
         if new_path.exists():
-            new_path = old_path.with_name(old_path.stem + "-" + uuid.uuid4().hex[:4] + ".txt")
+            new_path = old_path.with_name(old_path.stem + "-" + uuid.uuid4().hex[:4] + old_path.suffix)
         old_path.rename(new_path)
         self._owned_files.remove(old_path)
         self._owned_files.add(new_path)
@@ -129,23 +183,56 @@ class BenignActivityGenerator:
         self._owned_files.discard(path)
         self._log("file_deleted", path=str(path))
 
-    def _process_lifecycle(self) -> None:
-        # Keep the child alive long enough for Sentinel's procfs poller to see it.
+    def _process_lifecycle(self, *, sleep_seconds: float = 2.0) -> int:
         child = subprocess.Popen(
-            [sys.executable, "-c", "import time; time.sleep(2.0)"],
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            [sys.executable, "-c", f"import time; time.sleep({sleep_seconds!r})"],
+            cwd=str(self.workspace), stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         try:
-            child.wait(timeout=5.0)
+            child.wait(timeout=max(5.0, sleep_seconds + 2.0))
         except subprocess.TimeoutExpired:
             child.terminate()
             child.wait(timeout=2.0)
         self._log("process_lifecycle", child_pid=child.pid, returncode=child.returncode)
+        return child.pid
 
-    def _loopback_network(self) -> None:
-        # Keep listening and established sockets open across multiple 0.5s polls.
+    def _process_fanout(self, count: int = 4) -> None:
+        children = [
+            subprocess.Popen(
+                [sys.executable, "-c", "import time; time.sleep(2.0)"],
+                cwd=str(self.workspace), stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            for _ in range(count)
+        ]
+        pids = [child.pid for child in children]
+        for child in children:
+            try:
+                child.wait(timeout=5.0)
+            except subprocess.TimeoutExpired:
+                child.terminate()
+                child.wait(timeout=2.0)
+        self._log("process_fanout", child_pids=pids, count=count)
+
+    def _process_chain(self) -> None:
+        code = (
+            "import subprocess,sys,time; "
+            "p=subprocess.Popen([sys.executable,'-c','import time; time.sleep(1.5)']); "
+            "time.sleep(2.0); p.wait()"
+        )
+        child = subprocess.Popen(
+            [sys.executable, "-c", code], cwd=str(self.workspace),
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        try:
+            child.wait(timeout=6.0)
+        except subprocess.TimeoutExpired:
+            child.terminate()
+            child.wait(timeout=2.0)
+        self._log("nested_process_sequence", parent_pid=child.pid, returncode=child.returncode)
+
+    def _loopback_network(self, *, hold_seconds: float = 2.0) -> None:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
             server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             server.bind(("127.0.0.1", 0))
@@ -155,87 +242,197 @@ class BenignActivityGenerator:
             with socket.create_connection(("127.0.0.1", port), timeout=4.0) as client:
                 connection, _ = server.accept()
                 with connection:
-                    client.sendall(b"sentinel benign loopback health check\n")
+                    client.sendall(b"sentinel isolated lab health check\n")
                     connection.recv(128)
-                    time.sleep(2.0)
+                    time.sleep(hold_seconds)
         self._log("loopback_network", host="127.0.0.1", port=port)
 
+    def _loopback_burst(self, count: int = 4) -> None:
+        ports = []
+        for _ in range(count):
+            self._loopback_network(hold_seconds=0.7)
+            # _loopback_network logs the selected port; retain the action count.
+        self._log("loopback_burst_complete", count=count)
+
     def _external_https_request(self) -> None:
-        # Opt-in only: one small HEAD request to the reserved example.com domain.
         connection = http.client.HTTPSConnection(
             "example.com", timeout=8.0, context=ssl.create_default_context()
         )
         try:
-            connection.request("HEAD", "/", headers={"User-Agent": "Sentinel-TPAD-Benign-Generator/1.0"})
+            connection.request("HEAD", "/", headers={"User-Agent": "Sentinel-TPAD-Lab-Generator/1.0"})
             response = connection.getresponse()
             response.read(256)
-            time.sleep(1.5)
             self._log("external_https", host="example.com", status=response.status)
         finally:
             connection.close()
 
-    def _validation_warmup(self) -> None:
-        # One bounded sweep ensures the short validation capture exercises each
-        # supported category. It is deliberately not used by the background profile.
-        for operation in (self._file_create, self._file_modify, self._file_rename, self._file_delete):
+    def _run_scenario(self, scenario_id: str, operation: Callable[[], None]) -> None:
+        self._current_scenario = scenario_id
+        started = _utc_now()
+        self._log("scenario_started", scenario_id=scenario_id)
+        status = "completed"
+        error = None
+        try:
             operation()
-            time.sleep(0.7)
-        self._process_lifecycle()
-        self._loopback_network()
-        if self.external_https:
-            try:
-                self._external_https_request()
-            except (OSError, http.client.HTTPException, ssl.SSLError) as exc:
-                self._log("external_https_failed", error=f"{type(exc).__name__}: {exc}")
+        except (OSError, subprocess.SubprocessError, socket.timeout, RuntimeError) as exc:
+            status = "failed"
+            error = f"{type(exc).__name__}: {exc}"
+            self._log("scenario_failed", scenario_id=scenario_id, error=error)
+        ended = _utc_now()
+        self._scenario_runs.append({
+            "scenario_id": scenario_id, "status": status,
+            "started_at": started, "ended_at": ended, "error": error,
+        })
+        self._log("scenario_finished", scenario_id=scenario_id, status=status)
+        self._current_scenario = None
 
-    def _one_background_activity(self) -> None:
-        operation = self.rng.choices(
-            ("create", "modify", "rename", "delete", "process", "network"),
-            weights=(18, 20, 14, 12, 18, 18),
-            k=1,
-        )[0]
-        actions = {
-            "create": self._file_create,
-            "modify": self._file_modify,
-            "rename": self._file_rename,
-            "delete": self._file_delete,
-            "process": self._process_lifecycle,
-            "network": self._loopback_network,
+    def _acceptable_scenario(self) -> None:
+        choice = self.rng.choice(("create_modify", "process", "network", "rename_delete"))
+        if choice == "create_modify":
+            self._file_create()
+            self._file_modify()
+        elif choice == "process":
+            self._process_lifecycle()
+        elif choice == "network":
+            self._loopback_network()
+        else:
+            self._file_create()
+            self._file_rename()
+            self._file_delete()
+
+    def _low_suspicion_scenario(self) -> None:
+        choice = self.rng.choice(("churn", "repeated_reads", "process_burst"))
+        if choice == "churn":
+            for _ in range(4):
+                self._file_create()
+                self._file_modify()
+        elif choice == "repeated_reads":
+            path = self._file_create(content="Synthetic decoy document; no credentials.\n")
+            for _ in range(8):
+                self._file_read(path)
+                time.sleep(0.15)
+        else:
+            for _ in range(3):
+                self._process_lifecycle(sleep_seconds=1.2)
+
+    def _medium_suspicion_scenario(self) -> None:
+        choice = self.rng.choice(("workspace_sweep", "process_chain", "network_burst"))
+        if choice == "workspace_sweep":
+            for _ in range(6):
+                self._file_create(content="Synthetic lab decoy only.\n")
+            for path in sorted(self._owned_files):
+                self._file_read(path)
+        elif choice == "process_chain":
+            self._process_chain()
+        else:
+            self._loopback_burst(count=4)
+
+    def _high_suspicion_scenario(self) -> None:
+        choice = self.rng.choice(("inert_persistence", "decoy_access_burst", "process_fanout"))
+        if choice == "inert_persistence":
+            # An inert artifact with a service-like name, stored only in the lab.
+            self._file_create(
+                suffix=".service.txt",
+                content=(
+                    "# SIMULATION ONLY - not an installable service\n"
+                    "[Unit]\nDescription=Inert TPAD persistence simulation\n"
+                    "# Deliberately contains no ExecStart or installation instructions\n"
+                ),
+            )
+        elif choice == "decoy_access_burst":
+            path = self._file_create(
+                suffix=".decoy.txt",
+                content="SYNTHETIC DECOY DATA - no secrets or credentials.\n",
+            )
+            for _ in range(20):
+                self._file_read(path)
+                time.sleep(0.05)
+        else:
+            self._process_fanout(count=5)
+
+    def _scenario_operation(self, scenario_id: str) -> Callable[[], None]:
+        if scenario_id.startswith("acceptable."):
+            return self._acceptable_scenario
+        if scenario_id.startswith("low."):
+            return self._low_suspicion_scenario
+        if scenario_id.startswith("medium."):
+            return self._medium_suspicion_scenario
+        return self._high_suspicion_scenario
+
+    def _write_json_atomic(self, path: Path, payload: dict[str, Any]) -> None:
+        temp = path.with_suffix(path.suffix + ".tmp")
+        with temp.open("x", encoding="utf-8") as handle:
+            json.dump(payload, handle, indent=2, ensure_ascii=False, allow_nan=False)
+            handle.write("\n")
+            handle.flush()
+        temp.replace(path)
+
+    def _label_manifest(self, started_at: str, planned_ended_at: str, ended_at: str | None = None) -> dict[str, Any]:
+        return {
+            "schema_version": 1,
+            "label_source": "synthetic_scenario_design",
+            "run_id": self.run_id,
+            "profile": self.profile,
+            "risk_category": self.risk_category,
+            "training_partition": self.training_partition,
+            "training_eligible": False,
+            "review_status": "unreviewed",
+            "seed": self.seed,
+            "scenario_ids": list(SCENARIOS[self.profile]),
+            "scenario_runs": list(self._scenario_runs),
+            "started_at": started_at,
+            "planned_ended_at": planned_ended_at,
+            "ended_at": ended_at,
+            "generator_log": str(self._log_path),
+            "workspace": str(self.workspace),
+            "scope": "All generated filesystem artifacts and file reads are restricted to generator-owned files in the dedicated workspace; all generated TCP activity is loopback-only.",
         }
-        actions[operation]()
 
     def run(self, duration_seconds: float) -> dict[str, Any]:
         if duration_seconds <= 0:
             raise ValueError("duration_seconds must be greater than zero")
         self.workspace.mkdir(parents=True, exist_ok=True)
         self.log_dir.mkdir(parents=True, exist_ok=True)
+        if self.sentinel_dataset_dir is not None:
+            if not self.sentinel_dataset_dir.is_dir() or not (self.sentinel_dataset_dir / "events.jsonl").is_file():
+                raise ValueError("sentinel_dataset_dir must be an active Sentinel dataset session containing events.jsonl")
+            if self.sentinel_dataset_dir == self.workspace or self.sentinel_dataset_dir.is_relative_to(self.workspace):
+                raise ValueError("Sentinel dataset directory must be outside the generator workspace")
+
+        started_at = _utc_now()
+        planned_end = datetime.now(timezone.utc) + timedelta(seconds=duration_seconds)
+        planned_ended_at = planned_end.isoformat()
         with self._log_path.open("x", encoding="utf-8") as log_handle:
             self._log_handle = log_handle
-            started = _utc_now()
-            self._log(
-                "session_started",
-                profile=self.profile,
-                duration_seconds=duration_seconds,
-                workspace=str(self.workspace),
-                external_https=self.external_https,
-            )
+            self._log("session_started", profile=self.profile, duration_seconds=duration_seconds, seed=self.seed)
+            label = self._label_manifest(started_at, planned_ended_at)
+            self._write_json_atomic(self._manifest_path, label)
+            if self.sentinel_dataset_dir is not None:
+                self._write_json_atomic(self.sentinel_dataset_dir / "collection-label.json", label)
+
             deadline = time.monotonic() + duration_seconds
             next_external_at = (
                 time.monotonic() + self.rng.uniform(300.0, 900.0)
-                if self.external_https and self.profile == "background" else None
+                if self.external_https and self.profile in ("validation", "background") else None
             )
+            scenario_ids = SCENARIOS[self.profile]
             try:
                 if self.profile == "validation":
-                    self._validation_warmup()
+                    warmup = (
+                        ("acceptable.file_lifecycle", lambda: (
+                            self._file_create(), self._file_modify(), self._file_rename(), self._file_delete()
+                        )),
+                        ("acceptable.process_lifecycle", self._process_lifecycle),
+                        ("acceptable.loopback_check", self._loopback_network),
+                    )
+                    for scenario_id, operation in warmup:
+                        if self._stop.is_set():
+                            break
+                        self._run_scenario(scenario_id, operation)
                 low, high = PROFILE_INTERVALS[self.profile]
-                while not self._stop.is_set():
-                    remaining = deadline - time.monotonic()
-                    if remaining <= 0:
-                        break
-                    try:
-                        self._one_background_activity()
-                    except (OSError, subprocess.SubprocessError, socket.timeout) as exc:
-                        self._log("activity_failed", error=f"{type(exc).__name__}: {exc}")
+                while not self._stop.is_set() and time.monotonic() < deadline:
+                    scenario_id = self.rng.choice(scenario_ids)
+                    self._run_scenario(scenario_id, self._scenario_operation(scenario_id))
                     if next_external_at is not None and time.monotonic() >= next_external_at:
                         try:
                             self._external_https_request()
@@ -245,52 +442,54 @@ class BenignActivityGenerator:
                     remaining = deadline - time.monotonic()
                     if remaining > 0:
                         self._stop.wait(min(self.rng.uniform(low, high), remaining))
-                ended = _utc_now()
-                summary = {
-                    "run_id": self.run_id,
-                    "profile": self.profile,
-                    "started_at": started,
-                    "ended_at": ended,
-                    "duration_seconds": duration_seconds,
-                    "workspace": str(self.workspace),
-                    "log_path": str(self._log_path),
-                    "counts": dict(self.counts),
-                }
-                self._log("session_finished", counts=dict(self.counts))
-                return summary
             finally:
-                # Remove only files created by this run; never touch pre-existing files.
                 for owned_path in list(self._owned_files):
                     try:
                         owned_path.unlink(missing_ok=True)
                         self._log("file_cleanup", path=str(owned_path))
                     except OSError as exc:
                         self._log("file_cleanup_failed", path=str(owned_path), error=str(exc))
+                ended_at = _utc_now()
+                final_label = self._label_manifest(started_at, planned_ended_at, ended_at)
+                self._write_json_atomic(self._manifest_path.with_name(self._manifest_path.stem + ".final.json"), final_label)
+                if self.sentinel_dataset_dir is not None:
+                    sidecar = self.sentinel_dataset_dir / "collection-label.json"
+                    sidecar.unlink(missing_ok=True)
+                    self._write_json_atomic(sidecar, final_label)
+                self._log("session_finished", counts=dict(self.counts), ended_at=ended_at)
                 self._log_handle = None
+
+        return {
+            "run_id": self.run_id, "profile": self.profile,
+            "risk_category": self.risk_category,
+            "training_partition": self.training_partition,
+            "seed": self.seed, "started_at": started_at, "ended_at": _utc_now(),
+            "duration_seconds": duration_seconds, "workspace": str(self.workspace),
+            "log_path": str(self._log_path), "manifest_path": str(self._manifest_path),
+            "scenario_runs": list(self._scenario_runs), "counts": dict(self.counts),
+        }
 
     def stop(self) -> None:
         self._stop.set()
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Generate harmless Linux activity independently of Sentinel."
-    )
+    parser = argparse.ArgumentParser(description="Generate harmless, labelled Linux TPAD lab activity.")
     parser.add_argument("--duration-seconds", type=float, default=900.0)
     parser.add_argument("--profile", choices=tuple(PROFILE_INTERVALS), default="validation")
     parser.add_argument("--workspace", default=DEFAULT_WORKSPACE)
     parser.add_argument("--log-dir", default=DEFAULT_LOG_DIR)
+    parser.add_argument("--sentinel-dataset-dir", default=None,
+                        help="active Sentinel session directory; receives collection-label.json")
     parser.add_argument("--external-https", action="store_true",
-                        help="also make low-rate HTTPS HEAD requests to https://example.com/")
-    parser.add_argument("--seed", type=int, default=None, help="optional random seed for repeatable action selection")
+                        help="for acceptable profiles only: low-rate HTTPS HEAD to example.com")
+    parser.add_argument("--seed", type=int, default=20261205)
     args = parser.parse_args(argv)
 
     generator = BenignActivityGenerator(
-        workspace=args.workspace,
-        log_dir=args.log_dir,
-        profile=args.profile,
-        external_https=args.external_https,
-        seed=args.seed,
+        workspace=args.workspace, log_dir=args.log_dir, profile=args.profile,
+        external_https=args.external_https, seed=args.seed,
+        sentinel_dataset_dir=args.sentinel_dataset_dir,
     )
     signal.signal(signal.SIGINT, lambda *_: generator.stop())
     signal.signal(signal.SIGTERM, lambda *_: generator.stop())
