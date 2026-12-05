@@ -261,6 +261,7 @@ def analyze_session(
         },
         "recorder": stats,
         "usef": usef,
+        "collector_telemetry": manifest.get("process_telemetry"),
         "warnings": warnings,
     }
 
