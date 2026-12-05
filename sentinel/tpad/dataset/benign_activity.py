@@ -62,6 +62,10 @@ class BenignActivityGenerator:
             raise ValueError(f"profile must be one of: {', '.join(PROFILE_INTERVALS)}")
         self.workspace = _safe_workspace(workspace)
         self.log_dir = Path(log_dir).expanduser().resolve()
+        if (self.log_dir == self.workspace
+                or self.log_dir.is_relative_to(self.workspace)
+                or self.workspace.is_relative_to(self.log_dir)):
+            raise ValueError("log_dir and workspace must be separate directories")
         self.profile = profile
         self.external_https = external_https
         self.rng = random.Random(seed)
@@ -81,6 +85,9 @@ class BenignActivityGenerator:
             self._log_handle.flush()
 
     def _file_create(self) -> None:
+        if len(self._owned_files) >= MAX_OWNED_FILES:
+            self._file_modify()
+            return
         path = self.workspace / f"{self.prefix}-{uuid.uuid4().hex[:8]}.txt"
         payload = f"Benign TPAD lab document created at {_utc_now()}\n"
         with path.open("x", encoding="utf-8") as handle:
