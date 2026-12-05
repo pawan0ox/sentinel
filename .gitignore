@@ -19,3 +19,7 @@ dashboard/dist/
 
 # ad-hoc benchmark runs (named reference runs under benchmark-results/ are kept visible)
 benchmark-results/run-*/
+
+# TPAD local training telemetry and model artifacts
+data/tpad/
+*.jsonl.manifest.json
