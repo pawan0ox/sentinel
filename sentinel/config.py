@@ -206,6 +206,15 @@ class StorageConfig(_Strict):
     store_baseline_events: bool = False
 
 
+class TpadDatasetConfig(_Strict):
+    """Opt-in collection of normalized events for offline TPAD training."""
+    enabled: bool = False
+    directory: str = "~/.local/share/sentinel/tpad/datasets"
+    queue_capacity: int = Field(10_000, ge=1)
+    startup_timeout_seconds: float = Field(5.0, gt=0, le=60)
+    shutdown_timeout_seconds: float = Field(30.0, gt=0, le=300)
+
+
 class ApiConfig(_Strict):
     host: str = "127.0.0.1"
     port: int = Field(8765, ge=1, le=65535)
@@ -221,6 +230,7 @@ class SentinelConfig(_Strict):
     policy: PolicyConfig = PolicyConfig()
     storage: StorageConfig = StorageConfig()
     api: ApiConfig = ApiConfig()
+    tpad_dataset: TpadDatasetConfig = Field(default_factory=TpadDatasetConfig)
 
     @model_validator(mode="after")
     def _behaviour_audit_only(self) -> "SentinelConfig":
