@@ -7,6 +7,7 @@ CONFIG="${1:-tpad-capture.yaml}"
 DATA_ROOT="${TPAD_DATA_ROOT:-$HOME/sentinel-data/tpad}"
 LOG_ROOT="$HOME/sentinel-data/tpad-generator-logs"
 WORKSPACE="$HOME/sentinel-tpad-lab/benign-generator"
+SYNTHETIC_SOCKET="$HOME/.local/share/sentinel/synthetic-ingress.sock"
 SENTINEL_PID=""
 
 if [[ "$CONFIG" != /* ]]; then
@@ -64,6 +65,12 @@ run_segment() {
 
   if [[ -z "$session_dir" ]]; then
     echo "Timed out waiting for a new Sentinel dataset session. Log: $sentinel_log" >&2
+    return 1
+  fi
+
+  if [[ ! -S "$SYNTHETIC_SOCKET" ]]; then
+    echo "Synthetic ingress socket is unavailable: $SYNTHETIC_SOCKET" >&2
+    echo "Enable synthetic_ingress in the config and keep policy.enforcement.mode set to audit." >&2
     return 1
   fi
 
