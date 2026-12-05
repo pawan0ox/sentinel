@@ -1,7 +1,7 @@
-"""Bounded, opt-in USEF recorder for reviewed-benign TPAD datasets.
+"""Bounded, opt-in USEF recorder for TPAD datasets.
 
-Records the unmodified normalized SecurityEvent stream, including baseline
-observations. Recording does not declare data benign; human review is required.
+Records the unmodified normalized SecurityEvent stream. Recording or attaching
+a scenario label never declares data benign; human review is always required.
 """
 from __future__ import annotations
 
@@ -16,7 +16,6 @@ from typing import Any
 from ...fabric import EventFabric, STAGE_TPAD
 from ...schema import SecurityEvent
 
-# Keep dataset capture after the TPAD worker (15) and before detection (20).
 STAGE_TPAD_RECORDER = STAGE_TPAD + 1
 
 
@@ -25,12 +24,7 @@ def _now() -> str:
 
 
 class TpadDatasetRecorder:
-    """Non-blocking USEF admission with a single JSONL writer thread.
-
-    Each recorder instance is single-use. A fresh, exclusive directory is
-    created for each session. A timed-out stop can be called again to finish
-    joining the writer and persist the final manifest.
-    """
+    """Non-blocking USEF admission with a single JSONL writer thread."""
 
     def __init__(
         self,
@@ -47,7 +41,7 @@ class TpadDatasetRecorder:
         self.directory = Path(directory).expanduser()
         self.path = self.directory / "events.jsonl"
         self.manifest_path = self.directory / "manifest.json"
-
+        self.label_path = self.directory / "collection-label.json"
         self._queue: queue.Queue[SecurityEvent] = queue.Queue(maxsize=queue_capacity)
         self._lock = threading.Lock()
         self._accepting = False
@@ -66,21 +60,15 @@ class TpadDatasetRecorder:
         self._upstream_end: dict[str, Any] | None = None
         self._process_diagnostics: dict[str, Any] = {"start": None, "end": None}
         self._stats: dict[str, int] = dict(
-            enqueued=0,
-            written=0,
-            queue_dropped=0,
-            invalid_events=0,
-            write_errors=0,
-            shutdown_discarded=0,
+            enqueued=0, written=0, queue_dropped=0, invalid_events=0,
+            write_errors=0, shutdown_discarded=0,
         )
         self._last_error: str | None = None
 
     def start(self, fabric: EventFabric) -> None:
-        """Create a fresh session and wait until the JSONL file is open."""
         with self._lock:
             if self._thread is not None or self._started is not None:
                 raise RuntimeError("recorder instances are single-use")
-
             self.directory.mkdir(parents=True, exist_ok=False)
             self._started = _now()
             self._fabric = fabric
@@ -90,15 +78,11 @@ class TpadDatasetRecorder:
             try:
                 self._upstream_start = fabric.snapshot()
                 self._subscription = fabric.subscribe(
-                    "tpad-dataset-recorder",
-                    self.submit,
-                    stage=STAGE_TPAD_RECORDER,
-                    causal=True,
+                    "tpad-dataset-recorder", self.submit,
+                    stage=STAGE_TPAD_RECORDER, causal=True,
                 )
                 self._thread = threading.Thread(
-                    target=self._run,
-                    name="tpad-dataset-writer",
-                    daemon=True,
+                    target=self._run, name="tpad-dataset-writer", daemon=True,
                 )
                 self._thread.start()
             except Exception as exc:
@@ -119,8 +103,6 @@ class TpadDatasetRecorder:
         if startup_exception is not None:
             self._write_manifest()
             raise startup_exception
-
-        # Do not hold _lock while waiting for the writer's startup signal.
         if not self._ready.wait(self._startup_timeout):
             self._fail_startup("TimeoutError: dataset writer did not become ready")
         elif self._startup_error is not None:
@@ -129,7 +111,6 @@ class TpadDatasetRecorder:
             with self._lock:
                 if not self._writer_failed:
                     self._accepting = True
-
         with self._lock:
             startup_error = self._startup_error
         if startup_error is not None:
@@ -150,12 +131,10 @@ class TpadDatasetRecorder:
         self._stop.set()
 
     def submit(self, event: SecurityEvent) -> bool:
-        """USEF callback: perform only bounded, non-blocking queue admission."""
         if not isinstance(event, SecurityEvent):
             with self._lock:
                 self._stats["invalid_events"] += 1
             return False
-
         with self._lock:
             if not self._accepting or self._writer_failed:
                 return False
@@ -179,12 +158,11 @@ class TpadDatasetRecorder:
                     self._stats["shutdown_discarded"] += 1
 
     def _record_writer_failure(self, exc: BaseException) -> None:
-        message = f"{type(exc).__name__}: {exc}"
         with self._lock:
             self._writer_failed = True
             self._accepting = False
             self._stats["write_errors"] += 1
-            self._last_error = message
+            self._last_error = f"{type(exc).__name__}: {exc}"
         self._discard_queued()
 
     def _run(self) -> None:
@@ -198,11 +176,10 @@ class TpadDatasetRecorder:
                         if self._stop.is_set():
                             break
                         continue
-
                     try:
-                        record = event.model_dump(mode="json")
                         line = json.dumps(
-                            record, ensure_ascii=False, allow_nan=False
+                            event.model_dump(mode="json"),
+                            ensure_ascii=False, allow_nan=False,
                         ) + "\n"
                         out.write(line)
                         with self._lock:
@@ -213,7 +190,6 @@ class TpadDatasetRecorder:
                         break
                     else:
                         self._queue.task_done()
-
                 out.flush()
                 os.fsync(out.fileno())
         except Exception as exc:
@@ -230,7 +206,6 @@ class TpadDatasetRecorder:
             else:
                 self._record_writer_failure(exc)
         finally:
-            # If the writer exited unexpectedly, no more events can be saved.
             with self._lock:
                 self._accepting = False
                 failed = self._writer_failed
@@ -238,14 +213,8 @@ class TpadDatasetRecorder:
                 self._discard_queued()
 
     def stop(self, *, timeout: float = 30.0, drain: bool = True) -> bool:
-        """Detach, drain (or explicitly discard), and persist the final manifest.
-
-        Returns False if the writer remains alive after timeout. Calling stop
-        again after that timeout completes the join and writes the manifest.
-        """
         if timeout < 0:
             raise ValueError("timeout must be >= 0")
-
         with self._lock:
             self._accepting = False
             fabric, subscription = self._fabric, self._subscription
@@ -254,13 +223,10 @@ class TpadDatasetRecorder:
             self._fabric = None
             self._subscription = None
             thread = self._thread
-
         if fabric is not None and subscription is not None:
             fabric.unsubscribe(subscription)
-
         if not drain:
             self._discard_queued()
-
         self._stop.set()
         if thread is None:
             with self._lock:
@@ -268,11 +234,9 @@ class TpadDatasetRecorder:
                     self._ended = _now()
             self._write_manifest()
             return True
-
         thread.join(timeout)
         if thread.is_alive():
             return False
-
         with self._lock:
             self._thread = None
             if self._ended is None:
@@ -281,7 +245,6 @@ class TpadDatasetRecorder:
         return True
 
     def set_process_diagnostics(self, *, phase: str, snapshot: dict[str, Any]) -> None:
-        """Attach a detached, read-only process telemetry snapshot to this session."""
         if phase not in ("start", "end"):
             raise ValueError("phase must be 'start' or 'end'")
         if not isinstance(snapshot, dict):
@@ -300,22 +263,30 @@ class TpadDatasetRecorder:
         result["queue_capacity"] = self._queue.maxsize
         return result
 
+    def _collection_label(self) -> dict[str, Any] | None:
+        """Load the generator's sidecar label without changing raw event rows."""
+        if not self.label_path.is_file():
+            return None
+        try:
+            label = json.loads(self.label_path.read_text(encoding="utf-8"))
+            required = {"schema_version", "run_id", "risk_category", "training_partition",
+                        "scenario_ids", "started_at", "planned_ended_at"}
+            if not isinstance(label, dict) or not required.issubset(label):
+                raise ValueError("collection label is missing required fields")
+            return label
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            return {"label_status": "invalid", "error": f"{type(exc).__name__}: {exc}"}
+
     def _write_manifest(self) -> None:
         with self._lock:
             if self._manifest_written:
                 return
-            started = self._started
-            ended = self._ended
-            upstream_start = self._upstream_start
-            upstream_end = self._upstream_end
-
+            started, ended = self._started, self._ended
+            upstream_start, upstream_end = self._upstream_start, self._upstream_end
         stats = self.diagnostics()
         degraded = bool(
-            stats["queue_dropped"]
-            or stats["invalid_events"]
-            or stats["write_errors"]
-            or stats["shutdown_discarded"]
-            or stats["writer_failed"]
+            stats["queue_dropped"] or stats["invalid_events"] or stats["write_errors"]
+            or stats["shutdown_discarded"] or stats["writer_failed"]
         )
         manifest = {
             "schema_version": 1,
@@ -325,23 +296,21 @@ class TpadDatasetRecorder:
             "ended_at": ended,
             "stats": stats,
             "quality": "degraded" if degraded else "complete",
+            "collection": self._collection_label(),
             "process_telemetry": self._process_diagnostics,
             "upstream_usef": {
                 "start": upstream_start,
                 "end": upstream_end,
                 "note": (
-                    "Review published, dropped, pending, subscriber-delivery, "
-                    "and collector-loss counters. Recorder counters do not "
-                    "prove that upstream telemetry was complete."
+                    "Review published, dropped, pending, subscriber-delivery, and collector-loss "
+                    "counters. Recorder counters do not prove that upstream telemetry was complete."
                 ),
             },
             "note": (
-                "Complete means no recorder-reported loss; upstream "
-                "USEF/collector loss must be reviewed separately."
+                "Complete means no recorder-reported loss; upstream USEF/collector loss must be reviewed separately. "
+                "A scenario collection label is metadata, not a human benign/suspicious verdict."
             ),
         }
-
-        # Write to a temporary file then atomically replace the final manifest.
         temp = self.directory / "manifest.json.tmp"
         with temp.open("x", encoding="utf-8") as out:
             json.dump(manifest, out, indent=2, ensure_ascii=False, allow_nan=False)
