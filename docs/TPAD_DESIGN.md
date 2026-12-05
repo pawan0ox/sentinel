@@ -156,3 +156,25 @@ sum. Missing optional edge branches and empty candidate-edge batches contribute
 zero rather than NaN. This objective does not fit normalization statistics,
 choose candidate non-edges, or define temporal prediction loss; those belong
 to later training/data-pipeline stages.
+
+
+### Decoder integration validation (Stage 4.3.5)
+
+`tests/test_tpad_model_integration.py` exercises the complete implemented
+reconstruction path using a real non-empty temporal graph assembled from
+Sentinel ContextEngine and TemporalEventBuffer inputs:
+
+1. GraphInputBuilder creates framework-neutral node and edge features.
+2. The tensor adapter converts them for PyTorch.
+3. Edge-aware GraphSAGE produces node embeddings.
+4. Node, edge-relation, and edge-attribute decoders produce reconstruction
+   outputs.
+5. GraphReconstructionLoss compares those outputs with the graph input targets.
+6. Backpropagation is checked across the encoder and all decoder branches.
+
+A second integration test covers an empty temporal graph and verifies finite,
+zero reconstruction loss outputs. Unit-scale numeric node scales are used only
+as a deterministic integration-test fixture; production training must pass
+per-feature scales fitted on reviewed-benign training data. These tests validate
+the reconstruction path, not model training quality, anomaly detection
+performance, or temporal next-window prediction.
