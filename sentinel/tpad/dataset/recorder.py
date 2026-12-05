@@ -1,7 +1,7 @@
-"""Opt-in, bounded USEF recorder for offline TPAD training datasets.
+"""Bounded, opt-in USEF recorder for reviewed-benign TPAD datasets.
 
-This component never trains a model and does not modify Sentinel's operational
-event storage. The dataset may contain sensitive endpoint telemetry.
+Records the unmodified normalized SecurityEvent stream, including baseline
+observations. Recording does not declare data benign; human review is required.
 """
 from __future__ import annotations
 
@@ -11,196 +11,330 @@ import queue
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from ...fabric import EventFabric, STAGE_TPAD
 from ...schema import SecurityEvent
 
+# Keep dataset capture after the TPAD worker (15) and before detection (20).
+STAGE_TPAD_RECORDER = STAGE_TPAD + 1
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
 
 class TpadDatasetRecorder:
-    """Persist normalized events as ordered JSONL with explicit loss accounting.
+    """Non-blocking USEF admission with a single JSONL writer thread.
 
-    A USEF callback only attempts queue admission; the writer owns all file IO.
-    A stopped recorder is not restartable: create a new instance for each session.
+    Each recorder instance is single-use. A fresh, exclusive directory is
+    created for each session. A timed-out stop can be called again to finish
+    joining the writer and persist the final manifest.
     """
 
-    def __init__(self, output_path: str | Path, *, queue_capacity: int = 10_000) -> None:
+    def __init__(
+        self,
+        directory: str | Path,
+        *,
+        queue_capacity: int = 10_000,
+        startup_timeout: float = 5.0,
+    ) -> None:
         if queue_capacity < 1:
             raise ValueError("queue_capacity must be >= 1")
-        self.path = Path(output_path).expanduser()
-        self.manifest_path = self.path.with_suffix(self.path.suffix + ".manifest.json")
+        if startup_timeout < 0:
+            raise ValueError("startup_timeout must be >= 0")
+
+        self.directory = Path(directory).expanduser()
+        self.path = self.directory / "events.jsonl"
+        self.manifest_path = self.directory / "manifest.json"
+
         self._queue: queue.Queue[SecurityEvent] = queue.Queue(maxsize=queue_capacity)
         self._lock = threading.Lock()
         self._accepting = False
-        self._started = False
-        self._stop_requested = threading.Event()
+        self._stop = threading.Event()
+        self._ready = threading.Event()
         self._thread: threading.Thread | None = None
         self._fabric: EventFabric | None = None
-        self._subscription_id: int | None = None
-        self._started_at: str | None = None
-        self._ended_at: str | None = None
-        self._error: str | None = None
-        self._counts = {
-            "enqueued": 0,
-            "written": 0,
-            "queue_dropped": 0,
-            "shutdown_discarded": 0,
-            "write_errors": 0,
-        }
+        self._subscription: int | None = None
+        self._started: str | None = None
+        self._ended: str | None = None
+        self._startup_timeout = startup_timeout
+        self._startup_error: str | None = None
+        self._writer_failed = False
+        self._manifest_written = False
+        self._upstream_start: dict[str, Any] | None = None
+        self._upstream_end: dict[str, Any] | None = None
+        self._stats: dict[str, int] = dict(
+            enqueued=0,
+            written=0,
+            queue_dropped=0,
+            invalid_events=0,
+            write_errors=0,
+            shutdown_discarded=0,
+        )
+        self._last_error: str | None = None
 
     def start(self, fabric: EventFabric) -> None:
-        """Open a new dataset and subscribe only after the writer is ready."""
+        """Create a fresh session and wait until the JSONL file is open."""
         with self._lock:
-            if self._started:
-                raise RuntimeError("dataset recorder instances cannot be restarted")
-            if self.path.exists() or self.manifest_path.exists():
-                raise FileExistsError("dataset or manifest already exists")
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            # Exclusive create prevents silently overwriting an existing dataset.
-            fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            self._started = True
-            self._started_at = datetime.now(timezone.utc).isoformat()
-            self._accepting = True
+            if self._thread is not None or self._started is not None:
+                raise RuntimeError("recorder instances are single-use")
+
+            self.directory.mkdir(parents=True, exist_ok=False)
+            self._started = _now()
             self._fabric = fabric
+            self._stop.clear()
+            self._ready.clear()
+            self._accepting = False
             try:
+                self._upstream_start = fabric.snapshot()
+                self._subscription = fabric.subscribe(
+                    "tpad-dataset-recorder",
+                    self.submit,
+                    stage=STAGE_TPAD_RECORDER,
+                    causal=True,
+                )
                 self._thread = threading.Thread(
-                    target=self._write_loop, args=(fd,), name="tpad-dataset-writer",
+                    target=self._run,
+                    name="tpad-dataset-writer",
                     daemon=True,
                 )
                 self._thread.start()
-                self._subscription_id = fabric.subscribe(
-                    "tpad-dataset-recorder", self.submit, stage=STAGE_TPAD,
-                    causal=True,
-                )
-            except Exception:
+            except Exception as exc:
                 self._accepting = False
-                self._stop_requested.set()
-                if self._thread is None or not self._thread.is_alive():
-                    try:
-                        os.close(fd)
-                    except OSError:
-                        pass
-                raise
+                if self._subscription is not None:
+                    fabric.unsubscribe(self._subscription)
+                self._subscription = None
+                self._fabric = None
+                self._startup_error = f"{type(exc).__name__}: {exc}"
+                self._writer_failed = True
+                self._last_error = self._startup_error
+                self._stats["write_errors"] += 1
+                self._ended = _now()
+                startup_exception = exc
+            else:
+                startup_exception = None
+
+        if startup_exception is not None:
+            self._write_manifest()
+            raise startup_exception
+
+        # Do not hold _lock while waiting for the writer's startup signal.
+        if not self._ready.wait(self._startup_timeout):
+            self._fail_startup("TimeoutError: dataset writer did not become ready")
+        elif self._startup_error is not None:
+            self._fail_startup(self._startup_error)
+        else:
+            with self._lock:
+                if not self._writer_failed:
+                    self._accepting = True
+
+        with self._lock:
+            startup_error = self._startup_error
+        if startup_error is not None:
+            thread = self._thread
+            if thread is not None:
+                thread.join(timeout=self._startup_timeout)
+            self._ended = _now()
+            self._write_manifest()
+            raise RuntimeError(f"dataset recorder failed to start: {startup_error}")
+
+    def _fail_startup(self, message: str) -> None:
+        with self._lock:
+            self._startup_error = message
+            self._writer_failed = True
+            self._accepting = False
+            if self._last_error is None:
+                self._last_error = message
+        self._stop.set()
 
     def submit(self, event: SecurityEvent) -> bool:
-        """Attempt admission without waiting for queue capacity or disk IO."""
+        """USEF callback: perform only bounded, non-blocking queue admission."""
         if not isinstance(event, SecurityEvent):
-            raise TypeError("dataset recorder accepts SecurityEvent only")
+            with self._lock:
+                self._stats["invalid_events"] += 1
+            return False
+
         with self._lock:
-            if not self._accepting:
+            if not self._accepting or self._writer_failed:
                 return False
             try:
                 self._queue.put_nowait(event)
             except queue.Full:
-                self._counts["queue_dropped"] += 1
+                self._stats["queue_dropped"] += 1
                 return False
-            self._counts["enqueued"] += 1
+            self._stats["enqueued"] += 1
             return True
 
-    def _write_loop(self, fd: int) -> None:
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as output:
-                while True:
-                    try:
-                        event = self._queue.get(timeout=0.1)
-                    except queue.Empty:
-                        if self._stop_requested.is_set():
-                            break
-                        continue
-                    try:
-                        record = {"schema_version": 1, "event": event.model_dump(mode="json")}
-                        output.write(json.dumps(record, separators=(",", ":"), allow_nan=False) + "\n")
-                        with self._lock:
-                            self._counts["written"] += 1
-                    except Exception as exc:
-                        with self._lock:
-                            self._counts["write_errors"] += 1
-                            self._error = f"{type(exc).__name__}: {exc}"
-                            self._accepting = False
-                        self._stop_requested.set()
-                        break
-                    finally:
-                        self._queue.task_done()
-                output.flush()
-                os.fsync(output.fileno())
-        except Exception as exc:
-            with self._lock:
-                self._counts["write_errors"] += 1
-                self._error = f"{type(exc).__name__}: {exc}"
-                self._accepting = False
-            self._stop_requested.set()
-
-    def stop(self, *, timeout: float = 10.0, drain: bool = True) -> bool:
-        """Detach from USEF, stop writer and write manifest if fully stopped."""
-        if timeout < 0:
-            raise ValueError("timeout must be >= 0")
-        with self._lock:
-            self._accepting = False
-            fabric, sub_id = self._fabric, self._subscription_id
-            self._fabric = None
-            self._subscription_id = None
-            thread = self._thread
-        if fabric is not None and sub_id is not None:
-            fabric.unsubscribe(sub_id)
-        if not drain:
-            self._discard_pending()
-        self._stop_requested.set()
-        if thread is not None:
-            thread.join(timeout)
-            if thread.is_alive():
-                return False
-        # A failed writer may leave unconsumed records; report them explicitly.
-        self._discard_pending()
-        with self._lock:
-            if self._ended_at is None and self._started:
-                self._ended_at = datetime.now(timezone.utc).isoformat()
-                manifest = self._manifest_unlocked()
-            else:
-                return True
-        # Write manifest atomically so partial JSON is never presented as valid.
-        temporary = self.manifest_path.with_suffix(self.manifest_path.suffix + ".tmp")
-        try:
-            with temporary.open("x", encoding="utf-8") as output:
-                json.dump(manifest, output, indent=2)
-                output.write("\n")
-                output.flush()
-                os.fsync(output.fileno())
-            os.replace(temporary, self.manifest_path)
-        except Exception:
-            temporary.unlink(missing_ok=True)
-            raise
-        return True
-
-    def _discard_pending(self) -> None:
+    def _discard_queued(self) -> None:
         while True:
             try:
                 self._queue.get_nowait()
             except queue.Empty:
-                break
+                return
             else:
                 self._queue.task_done()
                 with self._lock:
-                    self._counts["shutdown_discarded"] += 1
+                    self._stats["shutdown_discarded"] += 1
 
-    def _manifest_unlocked(self) -> dict[str, object]:
-        counts = dict(self._counts)
-        return {
-            "schema_version": 1,
-            "format": "sentinel-security-event-jsonl",
-            "started_at": self._started_at,
-            "ended_at": self._ended_at,
-            "counts": counts,
-            "complete": self._ended_at is not None and self._error is None
-            and counts["queue_dropped"] == 0
-            and counts["shutdown_discarded"] == 0
-            and counts["write_errors"] == 0,
-            "writer_error": self._error,
-            "note": "USEF upstream loss is not included; verify fabric and collector diagnostics separately.",
-        }
-
-    def diagnostics(self) -> dict[str, object]:
+    def _record_writer_failure(self, exc: BaseException) -> None:
+        message = f"{type(exc).__name__}: {exc}"
         with self._lock:
-            result: dict[str, object] = self._manifest_unlocked()
-            result["accepting"] = self._accepting
+            self._writer_failed = True
+            self._accepting = False
+            self._stats["write_errors"] += 1
+            self._last_error = message
+        self._discard_queued()
+
+    def _run(self) -> None:
+        try:
+            with self.path.open("x", encoding="utf-8") as out:
+                self._ready.set()
+                while True:
+                    try:
+                        event = self._queue.get(timeout=0.1)
+                    except queue.Empty:
+                        if self._stop.is_set():
+                            break
+                        continue
+
+                    try:
+                        record = event.model_dump(mode="json")
+                        line = json.dumps(
+                            record, ensure_ascii=False, allow_nan=False
+                        ) + "\n"
+                        out.write(line)
+                        with self._lock:
+                            self._stats["written"] += 1
+                    except Exception as exc:
+                        self._record_writer_failure(exc)
+                        self._queue.task_done()
+                        break
+                    else:
+                        self._queue.task_done()
+
+                out.flush()
+                os.fsync(out.fileno())
+        except Exception as exc:
+            with self._lock:
+                startup_phase = not self._ready.is_set()
+            if startup_phase:
+                with self._lock:
+                    self._startup_error = f"{type(exc).__name__}: {exc}"
+                    self._writer_failed = True
+                    self._accepting = False
+                    self._last_error = self._startup_error
+                    self._stats["write_errors"] += 1
+                self._ready.set()
+            else:
+                self._record_writer_failure(exc)
+        finally:
+            # If the writer exited unexpectedly, no more events can be saved.
+            with self._lock:
+                self._accepting = False
+                failed = self._writer_failed
+            if failed:
+                self._discard_queued()
+
+    def stop(self, *, timeout: float = 30.0, drain: bool = True) -> bool:
+        """Detach, drain (or explicitly discard), and persist the final manifest.
+
+        Returns False if the writer remains alive after timeout. Calling stop
+        again after that timeout completes the join and writes the manifest.
+        """
+        if timeout < 0:
+            raise ValueError("timeout must be >= 0")
+
+        with self._lock:
+            self._accepting = False
+            fabric, subscription = self._fabric, self._subscription
+            if fabric is not None:
+                self._upstream_end = fabric.snapshot()
+            self._fabric = None
+            self._subscription = None
+            thread = self._thread
+
+        if fabric is not None and subscription is not None:
+            fabric.unsubscribe(subscription)
+
+        if not drain:
+            self._discard_queued()
+
+        self._stop.set()
+        if thread is None:
+            with self._lock:
+                if self._ended is None:
+                    self._ended = _now()
+            self._write_manifest()
+            return True
+
+        thread.join(timeout)
+        if thread.is_alive():
+            return False
+
+        with self._lock:
+            self._thread = None
+            if self._ended is None:
+                self._ended = _now()
+        self._write_manifest()
+        return True
+
+    def diagnostics(self) -> dict[str, Any]:
+        with self._lock:
+            result: dict[str, Any] = dict(self._stats)
+            result["last_error"] = self._last_error
+            result["writer_failed"] = self._writer_failed
         result["queue_depth"] = self._queue.qsize()
         result["queue_capacity"] = self._queue.maxsize
         return result
+
+    def _write_manifest(self) -> None:
+        with self._lock:
+            if self._manifest_written:
+                return
+            started = self._started
+            ended = self._ended
+            upstream_start = self._upstream_start
+            upstream_end = self._upstream_end
+
+        stats = self.diagnostics()
+        degraded = bool(
+            stats["queue_dropped"]
+            or stats["invalid_events"]
+            or stats["write_errors"]
+            or stats["shutdown_discarded"]
+            or stats["writer_failed"]
+        )
+        manifest = {
+            "schema_version": 1,
+            "format": "sentinel-security-event-jsonl-v1",
+            "review_status": "unreviewed",
+            "started_at": started,
+            "ended_at": ended,
+            "stats": stats,
+            "quality": "degraded" if degraded else "complete",
+            "upstream_usef": {
+                "start": upstream_start,
+                "end": upstream_end,
+                "note": (
+                    "Review published, dropped, pending, subscriber-delivery, "
+                    "and collector-loss counters. Recorder counters do not "
+                    "prove that upstream telemetry was complete."
+                ),
+            },
+            "note": (
+                "Complete means no recorder-reported loss; upstream "
+                "USEF/collector loss must be reviewed separately."
+            ),
+        }
+
+        # Write to a temporary file then atomically replace the final manifest.
+        temp = self.directory / "manifest.json.tmp"
+        with temp.open("x", encoding="utf-8") as out:
+            json.dump(manifest, out, indent=2, ensure_ascii=False, allow_nan=False)
+            out.write("\n")
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(temp, self.manifest_path)
+        with self._lock:
+            self._manifest_written = True
