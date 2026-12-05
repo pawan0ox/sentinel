@@ -60,6 +60,12 @@ def test_collector_session_records_events_and_drains_on_shutdown(tmp_path):
     manifest = json.loads((session_dir / "manifest.json").read_text())
     assert manifest["stats"]["written"] == 1
     assert manifest["quality"] == "complete"
+    assert manifest["process_telemetry"]["start"] == {
+        "process_events": None, "procfs": None, "registry": None
+    }
+    assert manifest["process_telemetry"]["end"] == {
+        "process_events": None, "procfs": None, "registry": None
+    }
 
 
 def test_replay_ingest_is_not_recorded_without_collector_session(tmp_path):
