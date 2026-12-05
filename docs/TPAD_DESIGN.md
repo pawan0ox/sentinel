@@ -115,7 +115,7 @@ extra and is not required by the base Sentinel runtime.
 
 GraphSAGE encoder unit tests cover output shapes, isolated and empty graphs,
 edge-feature influence, directionality, backpropagation, and invalid inputs.
-The first decoder component is implemented: a node-feature reconstruction MLP maps each GraphSAGE latent embedding back to the input node-feature width. Its output layer is linear so the training objective can compare reconstructed numeric features without silently clipping predictions. The decoder supports empty graphs and validates shape, dtype, device, and finite inputs. A directed edge-relation decoder is also implemented. It accepts explicit candidate source/destination node pairs and returns one logit vector over the fixed relationship vocabulary per pair. Candidate pairs are supplied by the caller so a later training objective can combine observed edges with controlled non-edge samples; this decoder does not silently enumerate all possible node pairs. An edge-attribute decoder is now implemented alongside the relation decoder. It predicts confidence-class logits and a raw event-time-offset regression value for each explicitly supplied directed edge pair. Confidence uses categorical logits; time offset remains an unconstrained regression output in seconds relative to the window start, with scaling and loss selection deferred to the training objective. Both outputs support empty edge sets and validate input shape, dtype, device, index bounds, and finite embeddings. Reconstruction-loss design, training, anomaly scoring, window-quality/degradation scoring, and dashboard integration remain future work. The temporal graph projection now
+The first decoder component is implemented: a node-feature reconstruction MLP maps each GraphSAGE latent embedding back to the input node-feature width. Its output layer is linear so the training objective can compare reconstructed numeric features without silently clipping predictions. The decoder supports empty graphs and validates shape, dtype, device, and finite inputs. A directed edge-relation decoder is also implemented. It accepts explicit candidate source/destination node pairs and returns one logit vector over the fixed relationship vocabulary per pair. Candidate pairs are supplied by the caller so a later training objective can combine observed edges with controlled non-edge samples; this decoder does not silently enumerate all possible node pairs. An edge-attribute decoder is now implemented alongside the relation decoder. It predicts confidence-class logits and a raw event-time-offset regression value for each explicitly supplied directed edge pair. Confidence uses categorical logits; time offset remains an unconstrained regression output in seconds relative to the window start, with scaling and loss selection deferred to the training objective. Both outputs support empty edge sets and validate input shape, dtype, device, index bounds, and finite embeddings. A multi-branch reconstruction objective is now implemented. It combines node-feature reconstruction, directed edge-relation classification, edge-confidence classification, and edge-time-offset regression with explicit configurable branch weights. Node indicator columns use binary cross entropy with logits; numeric node columns use Smooth L1 on residuals scaled by per-feature values supplied by the training pipeline. Edge class branches use cross entropy, and event-time offsets use Smooth L1 after scaling by a configured time range. Empty node/edge batches contribute zero for their corresponding branch. Scales are supplied externally and must be fitted only on reviewed-benign training data. Model training, anomaly scoring, window-quality/degradation scoring, and dashboard integration remain future work. The temporal graph projection now
 excludes nodes first observed at or after the window end, excludes edges at or
 after the window end, and derives node recency and privilege/file operation
 counts only from window-valid observations. It does not use mutable cumulative
@@ -133,3 +133,26 @@ that output width aligned with `CONFIDENCES` in
 relative to the temporal window start; it does not apply clipping or a
 non-negativity constraint. The eventual training objective must define target
 scaling, masking, and regression loss explicitly.
+
+
+### Reconstruction objective (Stage 4.3.4)
+
+`sentinel/tpad/losses.py` provides `GraphReconstructionLoss`, which returns
+the weighted total and each unweighted component:
+
+- Node indicators: binary cross entropy with logits. The caller supplies a
+  boolean feature mask derived from the node feature schema.
+- Numeric node features: Smooth L1 on prediction residuals divided by a
+  per-feature scale. The caller supplies scales fitted on reviewed-benign
+  training data only; validation and live data must reuse those fixed scales.
+- Edge relation and confidence: cross entropy over the corresponding class
+  labels.
+- Edge time offset: Smooth L1 on residuals divided by the configured time
+  scale (60 seconds by default, matching the current window duration).
+
+The four component weights are explicit constructor parameters. Component
+losses are returned separately for observability; the total is their weighted
+sum. Missing optional edge branches and empty candidate-edge batches contribute
+zero rather than NaN. This objective does not fit normalization statistics,
+choose candidate non-edges, or define temporal prediction loss; those belong
+to later training/data-pipeline stages.
