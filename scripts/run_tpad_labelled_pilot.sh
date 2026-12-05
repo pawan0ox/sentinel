@@ -83,6 +83,18 @@ run_segment() {
     --log-dir "$LOG_ROOT" \
     --sentinel-dataset-dir "$session_dir" \
     --seed "$seed" >"$generator_summary"
+  python3 - "$generator_summary" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+summary = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+sent = summary.get("synthetic_events_sent", 0)
+failed = summary.get("synthetic_events_failed", 0)
+print("Synthetic USEF delivery:", {"sent": sent, "failed": failed})
+if sent <= 0 or failed:
+    raise SystemExit("Synthetic USEF delivery was incomplete; do not accept this pilot phase.")
+PY
 
   echo "Generator finished. Waiting for Sentinel to finalize the labelled manifest..."
   wait "$SENTINEL_PID"
