@@ -224,7 +224,14 @@ class SentinelRuntime:
         registry = None
         for collector in self.collectors:
             if isinstance(collector, ProcessEventCollector):
-                result["process_events"] = collector.diagnostics()
+                event_stats = collector.diagnostics()
+                result["process_events"] = {
+                    key: event_stats.get(key) for key in (
+                        "events_received", "fork", "exec", "exit", "threads_ignored",
+                        "duplicates_suppressed", "duplicate_kernel_events", "loss_events",
+                        "queue_dropped", "reconnects", "listener_errors", "tracked",
+                    )
+                }
                 registry = collector.registry or registry
             elif isinstance(collector, ProcessCollector):
                 result["procfs"] = {
