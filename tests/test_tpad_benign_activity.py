@@ -36,7 +36,7 @@ def test_file_lifecycle_is_scoped_to_generator_workspace(tmp_path):
     }
 
 
-def test_generator_logs_jsonl_outside_workspace(tmp_path):
+def test_log_directory_is_separate_from_workspace(tmp_path):
     workspace = tmp_path / "benign-generator"
     log_dir = tmp_path / "logs"
     generator = BenignActivityGenerator(workspace=workspace, log_dir=log_dir)
