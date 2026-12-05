@@ -210,7 +210,33 @@ class SentinelRuntime:
                 c.health.errors += 1
                 log.exception("collector %s failed to start", c.name)
             log.info("collector %-8s %s - %s", c.name, c.health.status.value, c.health.detail)
+        if self.tpad_dataset_recorder is not None:
+            try:
+                self.tpad_dataset_recorder.set_process_diagnostics(
+                    phase="start", snapshot=self._process_collector_diagnostics())
+            except Exception:
+                log.exception("could not capture TPAD process diagnostics at session start")
         self.started_at = utcnow()
+
+    def _process_collector_diagnostics(self) -> dict[str, Any]:
+        """Return detached diagnostics from the existing process collectors and shared registry."""
+        result: dict[str, Any] = {"process_events": None, "procfs": None, "registry": None}
+        registry = None
+        for collector in self.collectors:
+            if isinstance(collector, ProcessEventCollector):
+                result["process_events"] = collector.diagnostics()
+                registry = collector.registry or registry
+            elif isinstance(collector, ProcessCollector):
+                result["procfs"] = {
+                    "dedup_suppressed": collector.dedup_suppressed,
+                    "read_failures": dict(collector.read_failures),
+                    "last_unreadable": dict(collector.last_unreadable),
+                    "known_processes": len(collector._prev) if collector._prev is not None else None,
+                }
+                registry = collector.registry or registry
+        if registry is not None:
+            result["registry"] = registry.snapshot()
+        return result
 
     def ingest(self, events: Iterable[SecurityEvent]) -> int:
         """Publish already-normalized events (replay / tests) and process them."""
@@ -347,6 +373,12 @@ class SentinelRuntime:
 
         if self.tpad_dataset_recorder is not None:
             try:
+                self.tpad_dataset_recorder.set_process_diagnostics(
+                    phase="end", snapshot=self._process_collector_diagnostics())
+            except Exception:
+                failures.append("TPAD process diagnostics snapshot failed")
+                log.exception("could not capture TPAD process diagnostics at session end")
+            try:
                 if not self.tpad_dataset_recorder.stop(
                     drain=True,
                     timeout=self.cfg.tpad_dataset.shutdown_timeout_seconds,
@@ -409,6 +441,7 @@ class SentinelRuntime:
             "delivery": dict(self.delivery), "shutdown": {**self.shutdown_status, "wait_timeouts": self.shutdown_wait_timeouts},
             "fabric": self.fabric.snapshot(),
             "tpad": self.tpad.diagnostics(),
+            "process_telemetry": self._process_collector_diagnostics(),
             "tpad_dataset": {
                 "enabled": self.cfg.tpad_dataset.enabled,
                 "directory": (
