@@ -12,6 +12,7 @@ from sentinel.schema import EventType, SecurityEvent
 from sentinel.context import ContextEngine
 from sentinel.fabric import EventFabric, STAGE_CONTEXT
 from sentinel.synthetic_ingress import SyntheticIngressServer
+from sentinel.runtime import SentinelRuntime
 
 
 def _envelope(event_type: str = EventType.PROCESS_OBSERVED.value, target: str | None = None) -> dict:
@@ -120,3 +121,25 @@ def test_synthetic_ingress_requires_audit_policy():
 
 def test_synthetic_ingress_defaults_disabled():
     assert SentinelConfig().synthetic_ingress.enabled is False
+
+
+
+def test_runtime_publishes_synthetic_events_into_live_context(tmp_path):
+    socket_path = tmp_path / "runtime.sock"
+    cfg = SentinelConfig.model_validate({
+        "synthetic_ingress": {"enabled": True, "socket_path": str(socket_path)},
+        "storage": {"path": str(tmp_path / "sentinel.db")},
+        "collectors": {"poll_interval_seconds": 0.01},
+    })
+    runtime = SentinelRuntime(cfg, collectors=[])
+    runtime.start()
+    try:
+        result = _send(socket_path, _envelope())
+        assert result["accepted"] is True
+        deadline = __import__("time").monotonic() + 2.0
+        while runtime.context.process_key(1234) is None and __import__("time").monotonic() < deadline:
+            __import__("time").sleep(0.01)
+        assert runtime.context.process_key(1234) == "process:1234:456"
+        assert runtime.synthetic_ingress.diagnostics()["accepted"] == 1
+    finally:
+        assert runtime.stop(timeout=5.0)
