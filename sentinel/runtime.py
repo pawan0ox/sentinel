@@ -32,6 +32,7 @@ from .response_workflow import ResponseWorkflow
 from .schema import SecurityEvent, utcnow
 from .scoring import ThreatScorer
 from .storage import Storage
+from .synthetic_ingress import SyntheticIngressServer
 from .tpad.dataset import TpadDatasetRecorder
 from .tpad.worker import TpadWorker
 
@@ -70,6 +71,12 @@ class SentinelRuntime:
         self.fabric = EventFabric(self.cfg.fabric.max_buffer, self.cfg.fabric.quarantine_after)
         self.tpad = TpadWorker()
         self.tpad_dataset_recorder: TpadDatasetRecorder | None = None
+        self.synthetic_ingress: SyntheticIngressServer | None = None
+        if self.cfg.synthetic_ingress.enabled:
+            self.synthetic_ingress = SyntheticIngressServer(
+                self.cfg.synthetic_ingress.socket_path, self._publish_synthetic_event,
+                max_event_bytes=self.cfg.synthetic_ingress.max_event_bytes,
+            )
         self.normalizer = Normalizer()
         self.context = ContextEngine(self.cfg.context.window_seconds, exited_retention_seconds=self.cfg.context.exited_retention_seconds,
                                      max_process_nodes=self.cfg.context.max_process_nodes,
@@ -113,6 +120,12 @@ class SentinelRuntime:
         self.incidents.add_listener(self._persist_incident)  # persist before policy so decisions reference stored incidents
         self.incidents.add_listener(self.policy.on_incident)
         self.policy.add_listener(self._persist_decision)
+
+    def _publish_synthetic_event(self, event: SecurityEvent) -> bool:
+        """Admit a validated, explicitly synthetic event to the normal USEF path."""
+        if not self.cfg.synthetic_ingress.enabled or self._stop.is_set():
+            return False
+        return self.fabric.publish(event)
 
     def _persist_incident(self, inc: Incident, change: str) -> None:
         self.storage.save_incident(inc.to_dict())
@@ -177,6 +190,8 @@ class SentinelRuntime:
         self.recover()
         if not self.tpad.diagnostics()["worker_running"]:
             self.tpad.start(self.fabric)
+        if self.synthetic_ingress is not None:
+            self.synthetic_ingress.start()
 
         # A recorder is single-use; create a fresh instance for every runtime session.
         self.tpad_dataset_recorder = None
@@ -353,6 +368,12 @@ class SentinelRuntime:
     def _finish_shutdown_locked(self) -> None:
         failures = []
         unfinished = 0
+        if self.synthetic_ingress is not None:
+            try:
+                self.synthetic_ingress.stop()
+            except Exception:
+                failures.append("synthetic ingress shutdown failed")
+                log.exception("synthetic ingress shutdown failed")
         for collector in self.collectors:
             try:
                 collector.stop()
@@ -448,6 +469,10 @@ class SentinelRuntime:
             "delivery": dict(self.delivery), "shutdown": {**self.shutdown_status, "wait_timeouts": self.shutdown_wait_timeouts},
             "fabric": self.fabric.snapshot(),
             "tpad": self.tpad.diagnostics(),
+            "synthetic_ingress": (
+                self.synthetic_ingress.diagnostics() if self.synthetic_ingress is not None
+                else {"enabled": False}
+            ),
             "process_telemetry": self._process_collector_diagnostics(),
             "tpad_dataset": {
                 "enabled": self.cfg.tpad_dataset.enabled,
