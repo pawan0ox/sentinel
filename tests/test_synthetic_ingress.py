@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import socket
+import time
 from datetime import datetime, timezone
 
 import pytest
@@ -136,9 +137,9 @@ def test_runtime_publishes_synthetic_events_into_live_context(tmp_path):
     try:
         result = _send(socket_path, _envelope())
         assert result["accepted"] is True
-        deadline = __import__("time").monotonic() + 2.0
-        while runtime.context.process_key(1234) is None and __import__("time").monotonic() < deadline:
-            __import__("time").sleep(0.01)
+        deadline = time.monotonic() + 2.0
+        while runtime.context.process_key(1234) is None and time.monotonic() < deadline:
+            time.sleep(0.01)
         assert runtime.context.process_key(1234) == "process:1234:456"
         assert runtime.synthetic_ingress.diagnostics()["accepted"] == 1
     finally:
