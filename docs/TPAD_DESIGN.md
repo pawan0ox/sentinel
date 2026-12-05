@@ -115,8 +115,7 @@ extra and is not required by the base Sentinel runtime.
 
 GraphSAGE encoder unit tests cover output shapes, isolated and empty graphs,
 edge-feature influence, directionality, backpropagation, and invalid inputs.
-Training, decoder design, anomaly scoring, window-quality/degradation scoring,
-and dashboard integration remain future work. The temporal graph projection now
+The first decoder component is implemented: a node-feature reconstruction MLP maps each GraphSAGE latent embedding back to the input node-feature width. Its output layer is linear so the training objective can compare reconstructed numeric features without silently clipping predictions. The decoder supports empty graphs and validates shape, dtype, device, and finite inputs. Edge-relation reconstruction, edge-attribute reconstruction, reconstruction-loss design, training, anomaly scoring, window-quality/degradation scoring, and dashboard integration remain future work. The temporal graph projection now
 excludes nodes first observed at or after the window end, excludes edges at or
 after the window end, and derives node recency and privilege/file operation
 counts only from window-valid observations. It does not use mutable cumulative
