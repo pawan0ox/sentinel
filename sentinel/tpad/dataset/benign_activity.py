@@ -137,7 +137,8 @@ class BenignActivityGenerator:
     def _file_create(self, *, content: str | None = None, suffix: str = ".txt") -> Path:
         self.workspace.mkdir(parents=True, exist_ok=True)
         if len(self._owned_files) >= MAX_OWNED_FILES:
-            return self._file_modify()
+            # Recycle only one file owned by this run to keep the workspace bounded.
+            self._file_delete()
         path = self._owned_path(suffix)
         with path.open("x", encoding="utf-8") as handle:
             handle.write(content or f"Routine TPAD lab document created at {_utc_now()}\n")
