@@ -127,9 +127,12 @@ class TemporalGraphBuilder:
         if end - start != self.window:
             raise ValueError("explicit window duration must equal configured window_seconds")
 
-        node_by_key = {node.key: node for node in context.nodes}
+        # A current snapshot may contain entities created after this historical
+        # window. Keep only nodes that existed strictly before its end boundary.
+        eligible_nodes = tuple(node for node in context.nodes if node.first_seen < end)
+        node_by_key = {node.key: node for node in eligible_nodes}
         pid_index: dict[int, list[ContextNodeSnapshot]] = {}
-        for node in context.nodes:
+        for node in eligible_nodes:
             if node.kind == NodeKind.PROCESS.value:
                 pid = node.attrs.get("pid")
                 if type(pid) is int:
@@ -144,9 +147,14 @@ class TemporalGraphBuilder:
 
         # Include direct neighbours of active processes, but never expand through
         # user nodes: a shared UID must not connect otherwise unrelated processes.
+        # Edges are immutable observations with their own event time. Exclude
+        # future edges and any edge whose endpoint did not yet exist at window end.
         relevant_edges = tuple(
             edge for edge in context.edges
-            if edge.src in actor_keys or edge.dst in actor_keys
+            if edge.timestamp < end
+            and edge.src in node_by_key
+            and edge.dst in node_by_key
+            and (edge.src in actor_keys or edge.dst in actor_keys)
         )
         relevant_keys = set(actor_keys)
         for edge in relevant_edges:
