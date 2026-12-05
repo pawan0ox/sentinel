@@ -108,7 +108,7 @@ summary = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 sent = summary.get("synthetic_events_sent", 0)
 failed = summary.get("synthetic_events_failed", 0)
 run_id = summary.get("run_id")
-print("Synthetic USEF delivery:", {"run_id": run_id, "sent": sent, "failed": failed})
+print("Synthetic USEF delivery:", {"run_id": run_id, "sent": sent, "failed": failed}, file=sys.stderr)
 if not isinstance(run_id, str) or len(run_id) != 10:
     raise SystemExit("Generator summary has no valid run_id.")
 if sent <= 0 or failed:
