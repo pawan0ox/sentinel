@@ -32,7 +32,7 @@ def _envelope(event_type: str = EventType.PROCESS_OBSERVED.value, target: str | 
             "run_id": "run-123",
             "profile": "low_suspicion",
             "risk_category": "low_suspicion",
-            "scenario_id": "low.process",
+            "scenario_id": "low.unusual_file_churn",
         },
     }
 
@@ -70,7 +70,7 @@ def test_ingress_validates_and_marks_event_before_usef_publish(tmp_path):
         assert event.source == "synthetic_ingress"
         assert event.metadata["synthetic"] is True
         assert event.metadata["synthetic_provenance"]["run_id"] == "run-123"
-        assert event.metadata["synthetic_provenance"]["scenario_id"] == "low.process"
+        assert event.metadata["synthetic_provenance"]["scenario_id"] == "low.unusual_file_churn"
         process_key = context.process_key(1234)
         assert process_key is not None
         assert any(
