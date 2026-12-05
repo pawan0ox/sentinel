@@ -221,3 +221,19 @@ def test_explicit_cleanup_rejects_invalid_run_id(tmp_path):
     workspace.mkdir()
     with pytest.raises(ValueError, match="10-character hexadecimal"):
         cleanup_run_artifacts(workspace, "../")
+
+def test_generator_rejects_finalized_sentinel_session_directory(tmp_path):
+    session = tmp_path / "sentinel-session"
+    session.mkdir()
+    (session / "events.jsonl").write_text("", encoding="utf-8")
+    (session / "manifest.json").write_text("{}", encoding="utf-8")
+
+    generator = BenignActivityGenerator(
+        workspace=tmp_path / "workspace",
+        log_dir=tmp_path / "logs",
+        profile="low_suspicion",
+        sentinel_dataset_dir=session,
+    )
+
+    with pytest.raises(ValueError, match="already finalized"):
+        generator.run(1)
