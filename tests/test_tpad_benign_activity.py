@@ -55,5 +55,11 @@ def test_workspace_must_not_be_home_or_filesystem_root():
         BenignActivityGenerator(workspace="/")
 
 
+def test_log_directory_must_be_separate_from_watched_workspace(tmp_path):
+    workspace = tmp_path / "benign-generator"
+    with pytest.raises(ValueError, match="separate directories"):
+        BenignActivityGenerator(workspace=workspace, log_dir=workspace / "logs")
+
+
 def test_profiles_have_distinct_cadences():
     assert PROFILE_INTERVALS["validation"][1] < PROFILE_INTERVALS["background"][0]
