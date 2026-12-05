@@ -155,9 +155,12 @@ def test_non_validation_profile_runs_every_scenario_before_random_repeats(tmp_pa
     )
     executed = []
     monkeypatch.setattr(generator, "_scenario_operation", lambda scenario_id: lambda: None)
-    monkeypatch.setattr(
-        generator, "_run_scenario",
-        lambda scenario_id, operation: (executed.append(scenario_id), operation()),
-    )
-    generator.run(0.01)
+    def record_scenario(scenario_id, operation):
+        executed.append(scenario_id)
+        operation()
+        if len(executed) == len(SCENARIOS["low_suspicion"]):
+            generator.stop()
+
+    monkeypatch.setattr(generator, "_run_scenario", record_scenario)
+    generator.run(10)
     assert executed[:len(SCENARIOS["low_suspicion"])] == list(SCENARIOS["low_suspicion"])
