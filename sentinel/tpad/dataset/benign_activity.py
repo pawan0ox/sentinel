@@ -86,6 +86,8 @@ class BenignActivityGenerator:
             self._log_handle.flush()
 
     def _file_create(self) -> None:
+        # Tests and callers may invoke an individual operation without run().
+        self.workspace.mkdir(parents=True, exist_ok=True)
         if len(self._owned_files) >= MAX_OWNED_FILES:
             self._file_modify()
             return
