@@ -199,6 +199,7 @@ class SentinelRuntime:
                 recorder.start(self.fabric)
                 log.info("TPAD dataset recording started: %s", session_dir)
             except Exception:
+                self.tpad_dataset_recorder = None
                 log.exception("TPAD dataset recorder failed to start; Sentinel continues")
 
         for c in self.collectors:
