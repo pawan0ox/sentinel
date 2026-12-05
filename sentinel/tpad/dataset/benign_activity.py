@@ -484,6 +484,11 @@ class BenignActivityGenerator:
             "seed": self.seed,
             "scenario_ids": list(SCENARIOS[self.profile]),
             "scenario_runs": list(self._scenario_runs),
+            "synthetic_ingress": {
+                "enabled": self.synthetic_socket is not None,
+                "events_sent": self.synthetic_events_sent,
+                "events_failed": self.synthetic_events_failed,
+            },
             "started_at": started_at,
             "planned_ended_at": planned_ended_at,
             "ended_at": ended_at,
