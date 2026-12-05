@@ -3,9 +3,15 @@
 ## Purpose
 
 `sentinel.tpad.dataset.benign_activity` is a standalone Linux workload
-generator. It runs separately from Sentinel and does not import, start, or
-publish directly to Sentinel or USEF. Sentinel observes its activity through
-the existing process, inotify, and procfs network collectors.
+generator. Real OS activity is still observed by Sentinel's process, inotify,
+and procfs network collectors. When `--synthetic-socket` is supplied, the
+generator also sends explicitly marked `SecurityEvent` envelopes over a
+same-user Unix-domain socket. Sentinel validates these against the canonical
+event schema, overwrites the source as `synthetic_ingress`, stamps synthetic
+provenance, and publishes them through the live USEF. Context, Detection,
+Incidents, Policy, TPAD, and the dataset recorder then process them through
+their ordinary subscriptions. The generator never writes directly to a graph
+or policy component.
 
 The generator supports four **scenario labels**: acceptable, low suspicion,
 medium suspicion, and high suspicion. These labels describe the designed
@@ -50,9 +56,32 @@ under `~/sentinel-data/tpad-generator-logs`.
   scenario ID, and individual action. Ctrl+C/SIGTERM requests a controlled
   stop; owned files are cleaned up in a `finally` block.
 
-File events currently have no PID attribution because the collector uses
-inotify. Network attribution is based on socket inode ownership and can remain
-unresolved. The generator does not fabricate missing attribution.
+Collector-observed file events still have no PID attribution when sourced
+from inotify, and collector-observed network attribution can remain unresolved.
+The synthetic ingress path is deliberately separate: its marked events carry
+the generator process identity so graph relationships can be tested. Never
+combine synthetic attribution with claims about collector attribution.
+
+Synthetic ingress is disabled by default. Enable it only in a dedicated lab
+configuration, and keep policy enforcement in audit mode. Configuration
+validation rejects synthetic ingress when enforcement is set to `enforce`:
+
+```yaml
+synthetic_ingress:
+  enabled: true
+  socket_path: "~/.local/share/sentinel/synthetic-ingress.sock"
+  max_event_bytes: 65536
+
+policy:
+  enforcement:
+    mode: audit
+```
+
+The pilot runner uses the default socket path. It passes that socket to the
+generator and records `synthetic_ingress.events_sent` and `events_failed` in
+the collection label. A pilot phase must be checked for accepted synthetic
+events as well as collector-observed events. The socket is local-only and has
+filesystem permissions `0600`.
 
 ## Prepare the workspace
 
