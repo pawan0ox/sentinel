@@ -105,7 +105,7 @@ class GraphInputBuilder:
     def _node_names():
         names = [f"node_kind__{kind}" for kind in NODE_KINDS]
         names.extend(("in_degree", "out_degree", "last_seen_age_seconds",
-                      "is_placeholder", "privilege_changes", "file_operations"))
+                      "window_privilege_change_count", "window_file_operation_count"))
         for direction in ("in", "out"):
             names.extend(f"{direction}_edge_confidence__{value}" for value in CONFIDENCES)
         names.extend(f"event_category_count__{value}" for value in EVENT_CATEGORIES)
@@ -123,12 +123,17 @@ class GraphInputBuilder:
     @staticmethod
     def _node_row(node, window, incoming, outgoing, events):
         values = [float(node.kind == kind) for kind in NODE_KINDS]
+        observed_times = [node.first_seen]
+        observed_times.extend(edge.timestamp for edge in (*incoming, *outgoing))
+        observed_times.extend(record.last_ts for record in events)
+        latest_observed = max(observed_times)
         values.extend((
             float(len(incoming)), float(len(outgoing)),
-            max(0.0, (window.end - node.last_seen).total_seconds()),
-            float(bool(node.attrs.get("placeholder", False))),
-            float(node.attrs.get("privilege_changes", 0) or 0),
-            float(node.attrs.get("ops", 0) or 0),
+            max(0.0, (window.end - latest_observed).total_seconds()),
+            float(sum(record.count for record in events
+                      if record.event.category is EventCategory.PRIVILEGE)),
+            float(sum(record.count for record in events
+                      if record.event.category is EventCategory.FILE)),
         ))
         for related in (incoming, outgoing):
             values.extend(float(sum(edge.confidence.value == conf for edge in related))
