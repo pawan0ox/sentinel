@@ -66,3 +66,32 @@ def test_graph_input_rejects_unknown_edge_relations():
     bad_edge = replace(window.edges[0], relation="unregistered_relation")
     with pytest.raises(ValueError, match="unknown graph edge relation"):
         GraphInputBuilder().build(replace(window, edges=(bad_edge, *window.edges[1:])))
+def test_node_features_ignore_mutable_context_attributes_from_the_future():
+    context = ContextEngine()
+    context.handle(proc(100, 1, "worker", t=0, starttime=1000))
+    context.handle(ev(EventType.FILE_MODIFIED, 2, pid=100, target="/tmp/report"))
+    context.handle(ev(EventType.FILE_MODIFIED, 70, pid=100, target="/tmp/report"))
+    context.handle(ev(EventType.PRIVILEGE_CHANGE, 70, pid=100,
+                      metadata={"from_uid": 1000, "to_uid": 0}))
+
+    buffer = TemporalEventBuffer()
+    buffer.add(ev(EventType.FILE_MODIFIED, 2, pid=100, target="/tmp/report",
+                  metadata={"starttime": 1000}), 1)
+    buffer.add(ev(EventType.FILE_MODIFIED, 70, pid=100, target="/tmp/report",
+                  metadata={"starttime": 1000}), 2)
+    buffer.add(ev(EventType.PRIVILEGE_CHANGE, 70, pid=100,
+                  metadata={"starttime": 1000, "from_uid": 1000, "to_uid": 0}), 3)
+
+    window = TemporalGraphBuilder().build_window(
+        buffer.snapshot(), context.graph_snapshot(), start=at(0), end=at(60)
+    )
+    graph = GraphInputBuilder().build(window)
+    process_index = graph.process_node_indices["process:100:1000"]
+    names = graph.node_feature_names
+    row = graph.node_features[process_index]
+
+    assert row[names.index("window_file_operation_count")] == 1
+    assert row[names.index("window_privilege_change_count")] == 0
+    assert "is_placeholder" not in names
+    assert "privilege_changes" not in names
+    assert "file_operations" not in names
