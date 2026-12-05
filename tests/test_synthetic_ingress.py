@@ -9,19 +9,22 @@ from pydantic import ValidationError
 
 from sentinel.config import SentinelConfig
 from sentinel.schema import EventType, SecurityEvent
+from sentinel.context import ContextEngine
+from sentinel.fabric import EventFabric, STAGE_CONTEXT
 from sentinel.synthetic_ingress import SyntheticIngressServer
 
 
-def _envelope() -> dict:
+def _envelope(event_type: str = EventType.PROCESS_OBSERVED.value, target: str | None = None) -> dict:
     return {
         "event": {
-            "event_type": EventType.PROCESS_OBSERVED.value,
+            "event_type": event_type,
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "pid": 1234,
             "uid": 1000,
             "process_name": "python3",
             "source": "untrusted-client-value",
-            "metadata": {"starttime": 456},
+            "target": target,
+            "metadata": {"starttime": 456, "attribution": "identity_verified"},
         },
         "provenance": {
             "run_id": "run-123",
@@ -43,18 +46,36 @@ def _send(path, envelope):
 def test_ingress_validates_and_marks_event_before_usef_publish(tmp_path):
     path = tmp_path / "sentinel.sock"
     published: list[SecurityEvent] = []
-    server = SyntheticIngressServer(path, lambda event: published.append(event) is None)
+    fabric = EventFabric()
+    context = ContextEngine()
+    fabric.subscribe("context-engine", context.handle, stage=STAGE_CONTEXT, causal=True)
+
+    def publish(event):
+        published.append(event)
+        return fabric.publish(event)
+
+    server = SyntheticIngressServer(path, publish)
     server.start()
     try:
         result = _send(path, _envelope())
         assert result["accepted"] is True
-        assert len(published) == 1
+        fabric.dispatch()
+        file_result = _send(path, _envelope(EventType.FILE_CREATED.value, "/tmp/synthetic-file.txt"))
+        assert file_result["accepted"] is True
+        fabric.dispatch()
+        assert len(published) == 2
         event = published[0]
         assert event.source == "synthetic_ingress"
         assert event.metadata["synthetic"] is True
         assert event.metadata["synthetic_provenance"]["run_id"] == "run-123"
         assert event.metadata["synthetic_provenance"]["scenario_id"] == "low.process"
-        assert server.diagnostics()["accepted"] == 1
+        process_key = context.process_key(1234)
+        assert process_key is not None
+        assert any(
+            edge.relation == "created" and edge.dst == "file:/tmp/synthetic-file.txt"
+            for edge in context.graph.out_edges(process_key)
+        )
+        assert server.diagnostics()["accepted"] == 2
         assert path.stat().st_mode & 0o777 == 0o600
     finally:
         server.stop()
