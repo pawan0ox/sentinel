@@ -538,6 +538,12 @@ class BenignActivityGenerator:
                         if self._stop.is_set():
                             break
                         self._run_scenario(scenario_id, operation)
+                else:
+                    # Guarantee coverage of every declared scenario before randomized repetition.
+                    for scenario_id in scenario_ids:
+                        if self._stop.is_set() or time.monotonic() >= deadline:
+                            break
+                        self._run_scenario(scenario_id, self._scenario_operation(scenario_id))
                 low, high = PROFILE_INTERVALS[self.profile]
                 while not self._stop.is_set() and time.monotonic() < deadline:
                     scenario_id = self.rng.choice(scenario_ids)
