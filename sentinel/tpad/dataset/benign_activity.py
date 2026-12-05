@@ -158,7 +158,7 @@ class BenignActivityGenerator:
         except OSError:
             exe = sys.executable
         try:
-            cmdline = [part for part in Path("/proc/self/cmdline").read_bytes().decode(errors="replace").split("\\0") if part]
+            cmdline = [part for part in Path("/proc/self/cmdline").read_bytes().decode(errors="replace").split("\0") if part]
         except OSError:
             cmdline = [sys.executable]
         event = {
@@ -184,7 +184,7 @@ class BenignActivityGenerator:
             with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
                 client.settimeout(2.0)
                 client.connect(str(self.synthetic_socket))
-                client.sendall(json.dumps(envelope, separators=(",", ":")).encode() + b"\\n")
+                client.sendall(json.dumps(envelope, separators=(",", ":")).encode() + b"\n")
                 response = json.loads(client.makefile("rb").readline(4096))
             if not response.get("accepted"):
                 raise RuntimeError(response.get("error", "synthetic ingress rejected event"))
@@ -203,7 +203,7 @@ class BenignActivityGenerator:
                 "scenario_id": self._current_scenario,
                 "action": "synthetic_ingress_failed", "reason": reason,
             }
-            self._log_handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\\n")
+            self._log_handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
             self._log_handle.flush()
 
     def _emit_synthetic_action(self, action: str, details: dict[str, Any]) -> None:
