@@ -120,3 +120,25 @@ def test_synthetic_rows_are_flagged_for_future_loader_exclusion(tmp_path):
     assert row["eligible"] is True
     assert row["synthetic_event_count"] == 2
     assert "Synthetic-ingress rows" in row["note"]
+
+
+def test_missing_fanout_counters_fail_closed_even_when_reviewed(tmp_path):
+    root, reviews = tmp_path / "data", tmp_path / "reviews"
+    session = _session(root, "missing-fanout", 1)
+    manifest_path = session / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["upstream_usef"]["end"]["fanout"] = {}
+    manifest_path.write_text(json.dumps(manifest))
+    _approve(reviews, session)
+    report = prepare_dataset([root], review_directory=reviews)
+    assert report["approved_benign_session_count"] == 0
+    assert "USEF fanout completion counters are unavailable" in report["sessions"][0]["exclusion_reasons"]
+
+
+def test_report_cannot_be_written_inside_raw_session(tmp_path):
+    import pytest
+
+    root, reviews = tmp_path / "data", tmp_path / "reviews"
+    session = _session(root, "session", 1)
+    with pytest.raises(ValueError, match="inside a raw session"):
+        prepare_dataset([root], review_directory=reviews, output=session / "preparation.json")
