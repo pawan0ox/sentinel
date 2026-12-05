@@ -1,7 +1,7 @@
 """Local-only, bounded ingress for synthetic SecurityEvent integration tests.
 
-Synthetic events are validated with the canonical schema, stamped with
-unforgeable-by-client provenance fields, and published through USEF.
+Synthetic events are validated with the canonical schema, marked with
+server-controlled synthetic provenance metadata, and published through USEF.
 """
 from __future__ import annotations
 
@@ -17,6 +17,17 @@ from typing import Any, Callable
 from .schema import SecurityEvent
 
 log = logging.getLogger("sentinel.synthetic_ingress")
+
+PROFILE_CATEGORIES = {
+    "validation": "acceptable", "background": "acceptable",
+    "low_suspicion": "low_suspicion", "medium_suspicion": "medium_suspicion",
+    "high_suspicion": "high_suspicion",
+}
+SCENARIO_PREFIXES = {
+    "validation": "acceptable.", "background": "acceptable.",
+    "low_suspicion": "low.", "medium_suspicion": "medium.",
+    "high_suspicion": "high.",
+}
 
 
 class SyntheticIngressServer:
@@ -77,6 +88,13 @@ class SyntheticIngressServer:
                         required = ("run_id", "profile", "risk_category", "scenario_id")
                         if any(not isinstance(provenance.get(k), str) or not provenance[k] for k in required):
                             raise ValueError("synthetic provenance is incomplete")
+                        if len(provenance["run_id"]) > 64:
+                            raise ValueError("synthetic run_id is too long")
+                        profile = provenance["profile"]
+                        if profile not in PROFILE_CATEGORIES or provenance["risk_category"] != PROFILE_CATEGORIES[profile]:
+                            raise ValueError("synthetic profile and risk_category do not match")
+                        if not provenance["scenario_id"].startswith(SCENARIO_PREFIXES[profile]):
+                            raise ValueError("scenario_id does not belong to the declared profile")
                         metadata = dict(event_data.get("metadata") or {})
                         metadata["synthetic"] = True
                         metadata["synthetic_provenance"] = {
@@ -84,6 +102,7 @@ class SyntheticIngressServer:
                         }
                         metadata["synthetic_provenance"]["label_source"] = "synthetic_scenario_design"
                         event_data = dict(event_data)
+                        event_data.pop("event_id", None)
                         event_data["source"] = "synthetic_ingress"
                         event_data["metadata"] = metadata
                         event = SecurityEvent.model_validate(event_data)
