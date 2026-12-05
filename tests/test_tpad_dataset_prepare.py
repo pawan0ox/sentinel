@@ -1,0 +1,122 @@
+"""Fast tests for TPAD dataset preparation gates and chronological splitting."""
+import json
+from datetime import datetime, timedelta, timezone
+
+from sentinel.tpad.dataset.prepare import prepare_dataset
+
+
+def _session(root, name, day, *, risk="acceptable", partition="benign_candidate_pending_review",
+             synthetic=0, quality="complete"):
+    path = root / name
+    path.mkdir(parents=True)
+    stamp = datetime(2026, 1, day, tzinfo=timezone.utc)
+    events = []
+    for index in range(8):
+        events.append({
+            "event_id": f"{name}-{index}",
+            "timestamp": (stamp + timedelta(seconds=index * 10)).isoformat(),
+            "event_type": "file.modified" if index % 2 else "process.created",
+            "pid": 100 + index, "source": "procfs", "metadata": {},
+        })
+    for index in range(synthetic):
+        events.append({
+            "event_id": f"{name}-synthetic-{index}",
+            "timestamp": (stamp + timedelta(seconds=90 + index)).isoformat(),
+            "event_type": "file.modified", "pid": 100, "source": "synthetic_ingress",
+            "metadata": {"synthetic": True},
+        })
+    (path / "events.jsonl").write_text(
+        "".join(json.dumps(event) + "\n" for event in events), encoding="utf-8"
+    )
+    manifest = {
+        "review_status": "unreviewed", "quality": quality,
+        "started_at": stamp.isoformat(), "ended_at": (stamp + timedelta(minutes=2)).isoformat(),
+        "collection": {"risk_category": risk, "training_partition": partition,
+                       "training_eligible": False},
+        "stats": {"enqueued": len(events), "written": len(events), "queue_dropped": 0,
+                  "invalid_events": 0, "write_errors": 0, "shutdown_discarded": 0},
+        "upstream_usef": {"end": {
+            "published": len(events), "dispatched": len(events), "dropped": 0,
+            "dropped_incoming": 0, "evicted": 0, "pending": 0,
+            "fanout": {"complete": len(events), "partial": 0, "failed": 0},
+            "subscribers": [{"name": "recorder", "delivered": len(events), "errors": 0}],
+        }},
+    }
+    (path / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return path
+
+
+def _approve(reviews, session):
+    reviews.mkdir(parents=True, exist_ok=True)
+    (reviews / f"{session.name}.json").write_text(json.dumps({
+        "session": session.name, "decision": "approved_benign", "reviewer": "reviewer",
+        "reviewed_at": "2026-01-05T12:00:00Z", "notes": "Reviewed as routine benign activity.",
+    }), encoding="utf-8")
+
+
+def test_unreviewed_sessions_are_never_eligible(tmp_path):
+    root, reviews = tmp_path / "data", tmp_path / "reviews"
+    session = _session(root, "s1", 1)
+    report = prepare_dataset([root], review_directory=reviews)
+    assert report["approved_benign_session_count"] == 0
+    assert report["sessions"][0]["eligible"] is False
+    assert "no external human-review record" in report["sessions"][0]["exclusion_reasons"]
+
+
+def test_only_explicitly_reviewed_acceptable_sessions_are_eligible(tmp_path):
+    root, reviews = tmp_path / "data", tmp_path / "reviews"
+    benign = _session(root, "benign", 1)
+    suspicious = _session(root, "evaluation", 2, risk="high", partition="evaluation_only")
+    _approve(reviews, benign)
+    _approve(reviews, suspicious)
+    report = prepare_dataset([root], review_directory=reviews)
+    assert report["approved_benign_session_count"] == 1
+    assert report["sessions"][0]["eligible"] is True
+    assert report["sessions"][1]["eligible"] is False
+    assert "collection risk category is not acceptable" in report["sessions"][1]["exclusion_reasons"]
+
+
+def test_three_approved_days_create_chronological_day_level_splits(tmp_path):
+    root, reviews = tmp_path / "data", tmp_path / "reviews"
+    for day in (1, 2, 3, 4, 5):
+        session = _session(root, f"day{day}", day)
+        _approve(reviews, session)
+    report = prepare_dataset([root], review_directory=reviews)
+    assert report["training_ready"] is True
+    assert report["split_day_counts"] == {"train": 3, "validation": 1, "test": 1}
+    assert {row["split"] for row in report["sessions"]} == {"train", "validation", "test"}
+
+
+def test_fewer_than_three_approved_days_does_not_assign_splits(tmp_path):
+    root, reviews = tmp_path / "data", tmp_path / "reviews"
+    for day in (1, 2):
+        session = _session(root, f"day{day}", day)
+        _approve(reviews, session)
+    report = prepare_dataset([root], review_directory=reviews)
+    assert report["chronological_split_ready"] is False
+    assert report["training_ready"] is False
+    assert all(row["split"] is None for row in report["sessions"])
+
+
+def test_lossy_sessions_are_excluded_even_when_reviewed(tmp_path):
+    root, reviews = tmp_path / "data", tmp_path / "reviews"
+    session = _session(root, "lossy", 1)
+    manifest_path = session / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["stats"]["queue_dropped"] = 1
+    manifest_path.write_text(json.dumps(manifest))
+    _approve(reviews, session)
+    report = prepare_dataset([root], review_directory=reviews)
+    assert report["approved_benign_session_count"] == 0
+    assert "recorder queue_dropped is non-zero" in report["sessions"][0]["exclusion_reasons"]
+
+
+def test_synthetic_rows_are_flagged_for_future_loader_exclusion(tmp_path):
+    root, reviews = tmp_path / "data", tmp_path / "reviews"
+    session = _session(root, "synthetic", 1, synthetic=2)
+    _approve(reviews, session)
+    report = prepare_dataset([root], review_directory=reviews)
+    row = report["sessions"][0]
+    assert row["eligible"] is True
+    assert row["synthetic_event_count"] == 2
+    assert "Synthetic-ingress rows" in row["note"]
