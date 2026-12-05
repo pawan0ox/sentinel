@@ -6,7 +6,7 @@ from sentinel.tpad.dataset.analyze import analyze_paths, analyze_session, discov
 
 
 def _write_session(root, events, *, quality="complete", collection=None, usef=None):
-    root.mkdir()
+    root.mkdir(parents=True)
     (root / "events.jsonl").write_text(
         "".join(json.dumps(item) + "\n" for item in events), encoding="utf-8"
     )
