@@ -9,7 +9,9 @@ from __future__ import annotations
 import argparse
 import http.client
 import json
+import os
 import random
+import socket
 import signal
 import socket
 import ssl
@@ -81,6 +83,7 @@ class BenignActivityGenerator:
         external_https: bool = False,
         seed: int = 20261205,
         sentinel_dataset_dir: str | Path | None = None,
+        synthetic_socket: str | Path | None = None,
     ) -> None:
         if profile not in PROFILE_INTERVALS:
             raise ValueError(f"profile must be one of: {', '.join(PROFILE_INTERVALS)}")
@@ -98,6 +101,10 @@ class BenignActivityGenerator:
                     or self.sentinel_dataset_dir.is_relative_to(self.workspace)
                     or self.workspace.is_relative_to(self.sentinel_dataset_dir)):
                 raise ValueError("Sentinel dataset directory and workspace must be separate")
+        self.synthetic_socket = Path(synthetic_socket).expanduser() if synthetic_socket else None
+        self._synthetic_identity_sent = False
+        self.synthetic_events_sent = 0
+        self.synthetic_events_failed = 0
         self.profile = profile
         self.risk_category, self.training_partition = PROFILE_LABELS[profile]
         self.external_https = bool(external_https and self.risk_category == "acceptable")
@@ -117,6 +124,7 @@ class BenignActivityGenerator:
 
     def _log(self, action: str, **details: Any) -> None:
         self.counts[action] = self.counts.get(action, 0) + 1
+        self._emit_synthetic_action(action, details)
         if self._log_handle is not None:
             record = {
                 "timestamp": _utc_now(), "run_id": self.run_id,
@@ -125,6 +133,106 @@ class BenignActivityGenerator:
             }
             self._log_handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
             self._log_handle.flush()
+
+    @staticmethod
+    def _proc_identity(pid: int) -> tuple[int, int] | None:
+        try:
+            raw = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+            fields = raw[raw.rfind(")") + 2:].split()
+            return int(fields[1]), int(fields[19])  # ppid, starttime (clock ticks)
+        except (OSError, ValueError, IndexError):
+            return None
+
+    def _send_synthetic_event(self, event_type: str, target: str | None = None,
+                              **metadata: Any) -> bool:
+        if self.synthetic_socket is None or self._current_scenario is None:
+            return False
+        identity = self._proc_identity(os.getpid())
+        if identity is None:
+            self.synthetic_events_failed += 1
+            self._log_ingress_failure("process_identity_unavailable")
+            return False
+        ppid, starttime = identity
+        parent = self._proc_identity(ppid) if ppid > 0 else None
+        try:
+            exe = os.readlink("/proc/self/exe")
+        except OSError:
+            exe = sys.executable
+        try:
+            cmdline = [part for part in Path("/proc/self/cmdline").read_bytes().decode(errors="replace").split("\\0") if part]
+        except OSError:
+            cmdline = [sys.executable]
+        event = {
+            "event_type": event_type, "timestamp": _utc_now(),
+            "pid": os.getpid(), "ppid": ppid or None, "uid": os.getuid(),
+            "process_name": Path(exe).name, "source": "generator",
+            "target": target,
+            "metadata": {
+                "identity": "exact", "identity_attribution": "exact",
+                "attribution": "identity_verified", "starttime": starttime,
+                "parent_starttime": parent[1] if parent else None,
+                "exe": exe, "cmdline": cmdline, **metadata,
+            },
+        }
+        envelope = {
+            "event": event,
+            "provenance": {
+                "run_id": self.run_id, "profile": self.profile,
+                "risk_category": self.risk_category, "scenario_id": self._current_scenario,
+            },
+        }
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+                client.settimeout(2.0)
+                client.connect(str(self.synthetic_socket))
+                client.sendall(json.dumps(envelope, separators=(",", ":")).encode() + b"\\n")
+                response = json.loads(client.makefile("rb").readline(4096))
+            if not response.get("accepted"):
+                raise RuntimeError(response.get("error", "synthetic ingress rejected event"))
+        except (OSError, ValueError, RuntimeError) as exc:
+            self.synthetic_events_failed += 1
+            self._log_ingress_failure(f"{type(exc).__name__}: {exc}")
+            return False
+        self.synthetic_events_sent += 1
+        return True
+
+    def _log_ingress_failure(self, reason: str) -> None:
+        if self._log_handle is not None:
+            record = {
+                "timestamp": _utc_now(), "run_id": self.run_id,
+                "risk_category": self.risk_category, "profile": self.profile,
+                "scenario_id": self._current_scenario,
+                "action": "synthetic_ingress_failed", "reason": reason,
+            }
+            self._log_handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\\n")
+            self._log_handle.flush()
+
+    def _emit_synthetic_action(self, action: str, details: dict[str, Any]) -> None:
+        if self.synthetic_socket is None:
+            return
+        if not self._synthetic_identity_sent:
+            if self._send_synthetic_event("process.observed"):
+                self._synthetic_identity_sent = True
+        file_events = {
+            "file_created": "file.created", "file_modified": "file.modified",
+            "file_read": "file.accessed", "file_deleted": "file.deleted",
+            "file_renamed": "file.renamed",
+        }
+        if action in file_events:
+            self._send_synthetic_event(
+                file_events[action], details.get("path"),
+                old_path=details.get("old_path"),
+            )
+        elif action == "loopback_network":
+            host = details.get("host", "127.0.0.1")
+            port = details.get("port")
+            if port is not None:
+                self._send_synthetic_event(
+                    "network.connection", f"{host}:{port}", proto="tcp",
+                    direction="outbound", remote_scope="loopback",
+                    attribution="identity_verified", remote_address=host,
+                    remote_port=port, state="ESTABLISHED",
+                )
 
     def _owned_path(self, suffix: str = ".txt") -> Path:
         if len(self._owned_files) >= MAX_OWNED_FILES:
@@ -463,6 +571,8 @@ class BenignActivityGenerator:
             "duration_seconds": duration_seconds, "workspace": str(self.workspace),
             "log_path": str(self._log_path), "manifest_path": str(self._manifest_path),
             "scenario_runs": list(self._scenario_runs), "counts": dict(self.counts),
+            "synthetic_events_sent": self.synthetic_events_sent,
+            "synthetic_events_failed": self.synthetic_events_failed,
         }
 
     def stop(self) -> None:
@@ -477,6 +587,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--log-dir", default=DEFAULT_LOG_DIR)
     parser.add_argument("--sentinel-dataset-dir", default=None,
                         help="active Sentinel session directory; receives collection-label.json")
+    parser.add_argument("--synthetic-socket", default=None,
+                        help="Sentinel local synthetic-ingress Unix socket; injects marked events into live USEF")
     parser.add_argument("--external-https", action="store_true",
                         help="for acceptable profiles only: low-rate HTTPS HEAD to example.com")
     parser.add_argument("--seed", type=int, default=20261205)
@@ -486,6 +598,7 @@ def main(argv: list[str] | None = None) -> int:
         workspace=args.workspace, log_dir=args.log_dir, profile=args.profile,
         external_https=args.external_https, seed=args.seed,
         sentinel_dataset_dir=args.sentinel_dataset_dir,
+        synthetic_socket=args.synthetic_socket,
     )
     signal.signal(signal.SIGINT, lambda *_: generator.stop())
     signal.signal(signal.SIGTERM, lambda *_: generator.stop())
