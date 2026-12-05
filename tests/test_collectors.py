@@ -95,17 +95,31 @@ def test_privilege_observations(fake_proc):
     assert [o.kind for o in c.poll()] == ["proc.exec", "priv.setuid_exec"]
 
 
-def test_process_name_change_alone_is_not_exec_transition(fake_proc):
-    make_proc(fake_proc, 100, 1, "bash", start=100, exe="/usr/bin/bash")
+def test_process_name_change_with_empty_cmdline_is_not_exec_transition(fake_proc):
+    make_proc(fake_proc, 100, 1, "kworker/0:0-events", start=100, exe=None)
+    (fake_proc / "100" / "cmdline").write_bytes(b"")
     c = ProcessCollector(fake_proc)
     c.start(); c.poll()
 
-    # Linux tasks, particularly kernel workers, can change comm without execve().
-    # The synthetic exe symlink remains unchanged.
-    make_proc(fake_proc, 100, 1, "kworker/0:0-events", start=100)
+    # Kernel workers can change comm while retaining an empty cmdline.
+    make_proc(fake_proc, 100, 1, "kworker/0:0-cgroup_free", start=100)
+    (fake_proc / "100" / "cmdline").write_bytes(b"")
     obs = c.poll()
 
     assert not any(o.kind == "proc.exec" and o.data.get("exec_transition") for o in obs)
+
+
+def test_process_name_change_with_changed_nonempty_cmdline_is_exec_transition(fake_proc):
+    make_proc(fake_proc, 100, 1, "bash", start=100, exe=None)
+    c = ProcessCollector(fake_proc)
+    c.start(); c.poll()
+
+    make_proc(fake_proc, 100, 1, "passwd", start=100, exe=None)
+    obs = c.poll()
+
+    transitions = [o for o in obs if o.kind == "proc.exec" and o.data.get("exec_transition")]
+    assert len(transitions) == 1
+    assert transitions[0].data["previous_name"] == "bash"
 
 
 def test_exec_transition_detected_by_executable_path_change(fake_proc):
