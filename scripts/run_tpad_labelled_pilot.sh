@@ -112,15 +112,29 @@ manifest_path = Path(sys.argv[1])
 expected = sys.argv[2]
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 collection = manifest.get("collection") or {}
+scenario_ids = set(collection.get("scenario_ids") or [])
+completed = {
+    item.get("scenario_id") for item in collection.get("scenario_runs", [])
+    if item.get("status") == "completed"
+}
+missing_scenarios = sorted(scenario_ids - completed)
+synthetic = collection.get("synthetic_ingress") or {}
 print("Manifest check:", {
     "quality": manifest.get("quality"),
     "review_status": manifest.get("review_status"),
     "risk_category": collection.get("risk_category"),
     "training_partition": collection.get("training_partition"),
     "label_matches_phase": collection.get("risk_category") == expected,
+    "missing_scenarios": missing_scenarios,
+    "synthetic_events_sent": synthetic.get("events_sent"),
+    "synthetic_events_failed": synthetic.get("events_failed"),
 })
 if collection.get("risk_category") != expected:
     raise SystemExit("Dataset label is missing or does not match this pilot phase.")
+if missing_scenarios:
+    raise SystemExit(f"Pilot phase did not execute every declared scenario: {missing_scenarios}")
+if not synthetic.get("enabled") or not synthetic.get("events_sent") or synthetic.get("events_failed"):
+    raise SystemExit("Synthetic USEF events are missing or incomplete.")
 PY
   cat "$generator_summary"
 }
