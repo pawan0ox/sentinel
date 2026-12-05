@@ -98,3 +98,23 @@ def test_builder_rejects_invalid_window_configuration():
 
     with pytest.raises(ValueError):
         TemporalGraphBuilder(window_seconds=55, stride_seconds=10)
+def test_historical_window_excludes_future_context_nodes_and_edges():
+    context = ContextEngine()
+    context.handle(proc(100, 1, "worker", t=0, starttime=1000))
+    context.handle(ev(EventType.FILE_MODIFIED, 2, pid=100, target="/tmp/shared"))
+    context.handle(ev(EventType.FILE_ACCESSED, 70, pid=100, target="/tmp/shared"))
+    context.handle(ev(EventType.FILE_MODIFIED, 70, pid=100, target="/tmp/future-only"))
+
+    buffer = TemporalEventBuffer()
+    buffer.add(ev(EventType.FILE_ACCESSED, 5, pid=100, target="/tmp/in-window",
+                  metadata={"starttime": 1000}), 1)
+    window = TemporalGraphBuilder().build_window(
+        buffer.snapshot(), context.graph_snapshot(), start=at(0), end=at(60)
+    )
+
+    keys = {node.key for node in window.nodes}
+    assert "file:/tmp/future-only" not in keys
+    assert not any(edge.relation == "accessed" and edge.dst == "file:/tmp/shared"
+                   and edge.timestamp >= at(60) for edge in window.edges)
+    assert all(node.first_seen < window.end for node in window.nodes)
+    assert all(edge.timestamp < window.end for edge in window.edges)
