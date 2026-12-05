@@ -10,6 +10,7 @@ import logging
 import os
 import socket
 import socketserver
+import struct
 import threading
 from pathlib import Path
 from typing import Any, Callable
@@ -78,6 +79,7 @@ class SyntheticIngressServer:
 
             class Handler(socketserver.StreamRequestHandler):
                 def handle(self) -> None:
+                    self.request.settimeout(2.0)
                     raw = self.rfile.readline(owner.max_event_bytes + 1)
                     if not raw or len(raw) > owner.max_event_bytes or not raw.endswith(b"\n"):
                         owner._reject(self, "invalid_or_oversized_frame")
@@ -107,6 +109,17 @@ class SyntheticIngressServer:
                         }
                         metadata["synthetic_provenance"]["label_source"] = "synthetic_scenario_design"
                         event_data = dict(event_data)
+                        # Linux SO_PEERCRED binds the claimed process identity to the local socket peer.
+                        credentials = self.request.getsockopt(
+                            socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i")
+                        )
+                        peer_pid, peer_uid, _peer_gid = struct.unpack("3i", credentials)
+                        if event_data.get("pid") != peer_pid or event_data.get("uid") != peer_uid:
+                            raise ValueError("event pid/uid must match the Unix socket peer credentials")
+                        stat = Path(f"/proc/{peer_pid}/stat").read_text(encoding="utf-8")
+                        peer_starttime = int(stat[stat.rfind(")") + 2:].split()[19])
+                        if metadata.get("starttime") != peer_starttime:
+                            raise ValueError("event starttime does not match the Unix socket peer")
                         event_data.pop("event_id", None)
                         event_data["source"] = "synthetic_ingress"
                         event_data["metadata"] = metadata
