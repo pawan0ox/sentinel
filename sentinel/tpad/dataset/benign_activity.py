@@ -286,78 +286,73 @@ class BenignActivityGenerator:
         self._log("scenario_finished", scenario_id=scenario_id, status=status)
         self._current_scenario = None
 
-    def _acceptable_scenario(self) -> None:
-        choice = self.rng.choice(("create_modify", "process", "network", "rename_delete"))
-        if choice == "create_modify":
+    def _scenario_operation(self, scenario_id: str) -> Callable[[], None]:
+        # Scenario IDs map one-to-one to operations so labels describe what ran.
+        operations: dict[str, Callable[[], None]] = {
+            "acceptable.routine_file_update": lambda: (self._file_create(), self._file_modify()),
+            "acceptable.short_process": self._process_lifecycle,
+            "acceptable.loopback_health_check": self._loopback_network,
+            "low.unusual_file_churn": self._low_file_churn,
+            "low.repeated_lab_file_reads": self._low_repeated_reads,
+            "low.short_process_burst": self._low_process_burst,
+            "medium.rapid_workspace_sweep": self._medium_workspace_sweep,
+            "medium.nested_process_sequence": self._process_chain,
+            "medium.loopback_connection_burst": lambda: self._loopback_burst(count=4),
+            "high.inert_persistence_artifact": self._high_inert_persistence,
+            "high.sensitive_decoy_access_burst": self._high_decoy_access_burst,
+            "high.process_fanout": lambda: self._process_fanout(count=5),
+        }
+        if scenario_id == "acceptable.file_lifecycle":
+            return lambda: (self._file_create(), self._file_modify(), self._file_rename(), self._file_delete())
+        if scenario_id == "acceptable.process_lifecycle":
+            return self._process_lifecycle
+        if scenario_id == "acceptable.loopback_check":
+            return self._loopback_network
+        try:
+            return operations[scenario_id]
+        except KeyError as exc:
+            raise ValueError(f"unknown scenario ID: {scenario_id}") from exc
+
+    def _low_file_churn(self) -> None:
+        for _ in range(4):
             self._file_create()
             self._file_modify()
-        elif choice == "process":
-            self._process_lifecycle()
-        elif choice == "network":
-            self._loopback_network()
-        else:
-            self._file_create()
-            self._file_rename()
-            self._file_delete()
 
-    def _low_suspicion_scenario(self) -> None:
-        choice = self.rng.choice(("churn", "repeated_reads", "process_burst"))
-        if choice == "churn":
-            for _ in range(4):
-                self._file_create()
-                self._file_modify()
-        elif choice == "repeated_reads":
-            path = self._file_create(content="Synthetic decoy document; no credentials.\n")
-            for _ in range(8):
-                self._file_read(path)
-                time.sleep(0.15)
-        else:
-            for _ in range(3):
-                self._process_lifecycle(sleep_seconds=1.2)
+    def _low_repeated_reads(self) -> None:
+        path = self._file_create(content="Synthetic decoy document; no credentials.\\n")
+        for _ in range(8):
+            self._file_read(path)
+            time.sleep(0.15)
 
-    def _medium_suspicion_scenario(self) -> None:
-        choice = self.rng.choice(("workspace_sweep", "process_chain", "network_burst"))
-        if choice == "workspace_sweep":
-            for _ in range(6):
-                self._file_create(content="Synthetic lab decoy only.\n")
-            for path in sorted(self._owned_files):
-                self._file_read(path)
-        elif choice == "process_chain":
-            self._process_chain()
-        else:
-            self._loopback_burst(count=4)
+    def _low_process_burst(self) -> None:
+        for _ in range(3):
+            self._process_lifecycle(sleep_seconds=1.2)
 
-    def _high_suspicion_scenario(self) -> None:
-        choice = self.rng.choice(("inert_persistence", "decoy_access_burst", "process_fanout"))
-        if choice == "inert_persistence":
-            # An inert artifact with a service-like name, stored only in the lab.
-            self._file_create(
-                suffix=".service.txt",
-                content=(
-                    "# SIMULATION ONLY - not an installable service\n"
-                    "[Unit]\nDescription=Inert TPAD persistence simulation\n"
-                    "# Deliberately contains no ExecStart or installation instructions\n"
-                ),
-            )
-        elif choice == "decoy_access_burst":
-            path = self._file_create(
-                suffix=".decoy.txt",
-                content="SYNTHETIC DECOY DATA - no secrets or credentials.\n",
-            )
-            for _ in range(20):
-                self._file_read(path)
-                time.sleep(0.05)
-        else:
-            self._process_fanout(count=5)
+    def _medium_workspace_sweep(self) -> None:
+        for _ in range(6):
+            self._file_create(content="Synthetic lab decoy only.\\n")
+        for path in sorted(self._owned_files):
+            self._file_read(path)
 
-    def _scenario_operation(self, scenario_id: str) -> Callable[[], None]:
-        if scenario_id.startswith("acceptable."):
-            return self._acceptable_scenario
-        if scenario_id.startswith("low."):
-            return self._low_suspicion_scenario
-        if scenario_id.startswith("medium."):
-            return self._medium_suspicion_scenario
-        return self._high_suspicion_scenario
+    def _high_inert_persistence(self) -> None:
+        # An inert artifact with a service-like name, stored only in the lab.
+        self._file_create(
+            suffix=".service.txt",
+            content=(
+                "# SIMULATION ONLY - not an installable service\\n"
+                "[Unit]\\nDescription=Inert TPAD persistence simulation\\n"
+                "# Deliberately contains no ExecStart or installation instructions\\n"
+            ),
+        )
+
+    def _high_decoy_access_burst(self) -> None:
+        path = self._file_create(
+            suffix=".decoy.txt",
+            content="SYNTHETIC DECOY DATA - no secrets or credentials.\\n",
+        )
+        for _ in range(20):
+            self._file_read(path)
+            time.sleep(0.05)
 
     def _write_json_atomic(self, path: Path, payload: dict[str, Any]) -> None:
         temp = path.with_suffix(path.suffix + ".tmp")
