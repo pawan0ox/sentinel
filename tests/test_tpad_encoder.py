@@ -141,3 +141,39 @@ def test_graph_input_converts_to_pytorch_tensors():
 def test_graph_input_tensor_conversion_rejects_wrong_type():
     with pytest.raises(TypeError, match="GraphModelInput"):
         graph_input_to_tensors("not a graph")
+
+def test_nonempty_graph_input_flows_through_encoder():
+    from sentinel.schema import EventType
+    from sentinel.tpad import TemporalEventBuffer
+    from .conftest import at, ev, proc
+
+    context = ContextEngine()
+    context.handle(proc(100, 1, "worker", starttime=1000))
+    context.handle(ev(EventType.FILE_MODIFIED, 2, pid=100, target="/tmp/report",
+                      metadata={"attribution": "fanotify"}))
+
+    buffer = TemporalEventBuffer()
+    buffer.add(ev(EventType.FILE_ACCESSED, 5, pid=100, target="/etc/shadow",
+                  metadata={"starttime": 1000}), 1)
+    buffer.add(ev(EventType.NETWORK_CONNECTION, 8, pid=100, target="203.0.113.5:443",
+                  metadata={"starttime": 1000}), 2)
+
+    window = TemporalGraphBuilder().build_window(
+        buffer.snapshot(), context.graph_snapshot(), start=at(0), end=at(60)
+    )
+    graph = GraphInputBuilder().build(window)
+    nodes, edges, edge_features = graph_input_to_tensors(graph)
+
+    encoder = EdgeAwareGraphSAGEEncoder(
+        node_input_dim=nodes.size(1),
+        edge_input_dim=edge_features.size(1),
+        hidden_dim=16,
+        output_dim=8,
+        dropout=0.0,
+    )
+    embeddings = encoder(nodes, edges, edge_features)
+
+    assert nodes.size(0) > 0
+    assert edges.size(1) > 0
+    assert embeddings.shape == (nodes.size(0), 8)
+    assert torch.isfinite(embeddings).all()
