@@ -493,7 +493,9 @@ class BenignActivityGenerator:
             "ended_at": ended_at,
             "generator_log": str(self._log_path),
             "workspace": str(self.workspace),
-            "scope": "All generated filesystem artifacts and file reads are restricted to generator-owned files in the dedicated workspace; all generated TCP activity is loopback-only.",
+            "retained_artifacts": [str(path) for path in sorted(self._owned_files) if path.exists()],
+            "cleanup_policy": "explicit_after_capture",
+            "scope": "All generated filesystem artifacts and file reads are restricted to generator-owned files in the dedicated workspace; all generated TCP activity is loopback-only. Artifacts are retained until explicit cleanup after Sentinel capture stops.",
         }
 
     def run(self, duration_seconds: float) -> dict[str, Any]:
@@ -557,12 +559,9 @@ class BenignActivityGenerator:
                     if remaining > 0:
                         self._stop.wait(min(self.rng.uniform(low, high), remaining))
             finally:
-                for owned_path in list(self._owned_files):
-                    try:
-                        owned_path.unlink(missing_ok=True)
-                        self._log("file_cleanup", path=str(owned_path))
-                    except OSError as exc:
-                        self._log("file_cleanup_failed", path=str(owned_path), error=str(exc))
+                # Do not delete generated files while Sentinel is recording. inotify
+                # reports unlink events without a PID, which can create unattributed
+                # SEN-004 incidents. Cleanup is an explicit post-capture operation.
                 ended_at = _utc_now()
                 final_label = self._label_manifest(started_at, planned_ended_at, ended_at)
                 self._write_json_atomic(self._manifest_path.with_name(self._manifest_path.stem + ".final.json"), final_label)
@@ -589,8 +588,33 @@ class BenignActivityGenerator:
         self._stop.set()
 
 
+def cleanup_run_artifacts(workspace: str | Path, run_id: str) -> dict[str, Any]:
+    """Delete only one run's files; call after the Sentinel capture has stopped."""
+    import re
+
+    if not re.fullmatch(r"[0-9a-f]{10}", run_id):
+        raise ValueError("run_id must be the 10-character hexadecimal ID printed by the generator")
+    root = _safe_workspace(workspace)
+    prefix = f"tpad-lab-{run_id}-"
+    removed: list[str] = []
+    skipped: list[str] = []
+    if not root.is_dir():
+        raise ValueError(f"workspace does not exist: {root}")
+    for path in sorted(root.iterdir()):
+        if not path.name.startswith(prefix):
+            continue
+        if path.is_file() and not path.is_symlink():
+            path.unlink()
+            removed.append(str(path))
+        else:
+            skipped.append(str(path))
+    return {"run_id": run_id, "workspace": str(root), "removed": removed, "skipped": skipped}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate harmless, labelled Linux TPAD lab activity.")
+    parser.add_argument("--cleanup-run-id", default=None,
+                        help="explicitly remove only this run's files; use after Sentinel capture has stopped")
     parser.add_argument("--duration-seconds", type=float, default=900.0)
     parser.add_argument("--profile", choices=tuple(PROFILE_INTERVALS), default="validation")
     parser.add_argument("--workspace", default=DEFAULT_WORKSPACE)
@@ -603,6 +627,10 @@ def main(argv: list[str] | None = None) -> int:
                         help="for acceptable profiles only: low-rate HTTPS HEAD to example.com")
     parser.add_argument("--seed", type=int, default=20261205)
     args = parser.parse_args(argv)
+
+    if args.cleanup_run_id is not None:
+        print(json.dumps(cleanup_run_artifacts(args.workspace, args.cleanup_run_id), indent=2))
+        return 0
 
     generator = BenignActivityGenerator(
         workspace=args.workspace, log_dir=args.log_dir, profile=args.profile,
