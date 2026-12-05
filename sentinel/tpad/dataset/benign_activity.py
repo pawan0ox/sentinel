@@ -506,6 +506,8 @@ class BenignActivityGenerator:
         if self.sentinel_dataset_dir is not None:
             if not self.sentinel_dataset_dir.is_dir() or not (self.sentinel_dataset_dir / "events.jsonl").is_file():
                 raise ValueError("sentinel_dataset_dir must be an active Sentinel dataset session containing events.jsonl")
+            if (self.sentinel_dataset_dir / "manifest.json").exists():
+                raise ValueError("sentinel_dataset_dir is already finalized; pass the current active session directory")
             if self.sentinel_dataset_dir == self.workspace or self.sentinel_dataset_dir.is_relative_to(self.workspace):
                 raise ValueError("Sentinel dataset directory must be outside the generator workspace")
 
