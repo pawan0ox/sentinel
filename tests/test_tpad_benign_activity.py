@@ -145,3 +145,19 @@ def test_generator_sends_synthetic_events_through_live_ingress(tmp_path):
     )
     assert generator.synthetic_events_sent == 2
     assert generator.synthetic_events_failed == 0
+
+
+
+def test_non_validation_profile_runs_every_scenario_before_random_repeats(tmp_path, monkeypatch):
+    generator = BenignActivityGenerator(
+        workspace=tmp_path / "workspace", log_dir=tmp_path / "logs",
+        profile="low_suspicion", seed=17,
+    )
+    executed = []
+    monkeypatch.setattr(generator, "_scenario_operation", lambda scenario_id: lambda: None)
+    monkeypatch.setattr(
+        generator, "_run_scenario",
+        lambda scenario_id, operation: (executed.append(scenario_id), operation()),
+    )
+    generator.run(0.01)
+    assert executed[:len(SCENARIOS["low_suspicion"])] == list(SCENARIOS["low_suspicion"])
