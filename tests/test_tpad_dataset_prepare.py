@@ -161,11 +161,11 @@ def test_verified_external_generator_label_can_be_associated_without_editing_ses
         "started_at": start, "ended_at": end, "synthetic_ingress": {"enabled": False},
     }
     manifest_path.write_text(json.dumps(generator), encoding="utf-8")
-    log_path.write_text("\\n".join(json.dumps(row) for row in (
+    log_path.write_text("\n".join(json.dumps(row) for row in (
         {"action": "session_started", "run_id": "0123456789", "profile": "background",
          "risk_category": "acceptable", "timestamp": start},
         {"action": "session_finished", "run_id": "0123456789", "ended_at": end},
-    )) + "\\n", encoding="utf-8")
+    )) + "\n", encoding="utf-8")
     raw_manifest_path = session / "manifest.json"
     raw_manifest = json.loads(raw_manifest_path.read_text())
     raw_manifest["started_at"] = "2026-01-01T00:00:00+00:00"
@@ -204,10 +204,10 @@ def test_external_generator_label_rejects_mismatched_log_end_time(tmp_path):
     log_path.write_text(json.dumps({
         "action": "session_started", "run_id": "0123456789", "profile": "background",
         "risk_category": "acceptable", "timestamp": start,
-    }) + "\\n" + json.dumps({
+    }) + "\n" + json.dumps({
         "action": "session_finished", "run_id": "0123456789",
         "ended_at": "2026-01-01T05:59:00+00:00",
-    }) + "\\n", encoding="utf-8")
+    }) + "\n", encoding="utf-8")
     raw_manifest_path = session / "manifest.json"
     raw_manifest = json.loads(raw_manifest_path.read_text())
     raw_manifest["started_at"] = "2026-01-01T00:00:00+00:00"
