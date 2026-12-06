@@ -30,10 +30,13 @@ scenario, not a ground-truth verdict that an operation is malicious.
   separately trained risk classifier. Do not treat TPAD anomaly scores as
   calibrated four-class probabilities.
 
-The recorder copies `collection-label.json` into the final Sentinel
-`manifest.json` as the `collection` object. Raw `events.jsonl` rows remain
-unchanged. The generator also writes a JSONL action log and its own manifest
-under `~/sentinel-data/tpad-generator-logs`.
+The generator writes `collection-label.json` into the active Sentinel session
+when `--sentinel-dataset-dir` is supplied. The recorder copies this sidecar
+into the final Sentinel `manifest.json` as the `collection` object. This
+metadata-linking option does **not** require synthetic ingress; it associates
+the scenario label with the session without injecting synthetic events. Raw
+`events.jsonl` rows remain unchanged. The generator also writes a JSONL action
+log and its own manifest under `~/sentinel-data/tpad-generator-logs`.
 
 ## Safety and scope
 
