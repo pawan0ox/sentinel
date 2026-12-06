@@ -62,6 +62,14 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _monotonic_utc(started_at: datetime, started_monotonic: float, ended_monotonic: float) -> datetime:
+    """Derive an end timestamp from monotonic elapsed time, immune to wall-clock jumps."""
+    elapsed = ended_monotonic - started_monotonic
+    if elapsed < 0:
+        raise ValueError("monotonic clock moved backwards")
+    return started_at + timedelta(seconds=elapsed)
+
+
 def _safe_workspace(path: str | Path) -> Path:
     workspace = Path(path).expanduser().resolve()
     home = Path.home().resolve()
@@ -470,7 +478,10 @@ class BenignActivityGenerator:
             handle.flush()
         temp.replace(path)
 
-    def _label_manifest(self, started_at: str, planned_ended_at: str, ended_at: str | None = None) -> dict[str, Any]:
+    def _label_manifest(
+        self, started_at: str, planned_ended_at: str,
+        ended_at: str | None = None, elapsed_seconds: float | None = None,
+    ) -> dict[str, Any]:
         return {
             "schema_version": 1,
             "label_source": "synthetic_scenario_design",
@@ -491,6 +502,8 @@ class BenignActivityGenerator:
             "started_at": started_at,
             "planned_ended_at": planned_ended_at,
             "ended_at": ended_at,
+            "elapsed_seconds": round(elapsed_seconds, 6) if elapsed_seconds is not None else None,
+            "timestamp_basis": "monotonic_elapsed_from_utc_start",
             "generator_log": str(self._log_path),
             "workspace": str(self.workspace),
             "retained_artifacts": [str(path) for path in sorted(self._owned_files) if path.exists()],
@@ -511,9 +524,13 @@ class BenignActivityGenerator:
             if self.sentinel_dataset_dir == self.workspace or self.sentinel_dataset_dir.is_relative_to(self.workspace):
                 raise ValueError("Sentinel dataset directory must be outside the generator workspace")
 
-        started_at = _utc_now()
-        planned_end = datetime.now(timezone.utc) + timedelta(seconds=duration_seconds)
+        started_datetime = datetime.now(timezone.utc)
+        started_at = started_datetime.isoformat()
+        started_monotonic = time.monotonic()
+        planned_end = started_datetime + timedelta(seconds=duration_seconds)
         planned_ended_at = planned_end.isoformat()
+        final_ended_at: str | None = None
+        elapsed_seconds: float | None = None
         with self._log_path.open("x", encoding="utf-8") as log_handle:
             self._log_handle = log_handle
             self._log("session_started", profile=self.profile, duration_seconds=duration_seconds, seed=self.seed)
@@ -522,7 +539,7 @@ class BenignActivityGenerator:
             if self.sentinel_dataset_dir is not None:
                 self._write_json_atomic(self.sentinel_dataset_dir / "collection-label.json", label)
 
-            deadline = time.monotonic() + duration_seconds
+            deadline = started_monotonic + duration_seconds
             next_external_at = (
                 time.monotonic() + self.rng.uniform(300.0, 900.0)
                 if self.external_https and self.profile in ("validation", "background") else None
@@ -564,8 +581,15 @@ class BenignActivityGenerator:
                 # Do not delete generated files while Sentinel is recording. inotify
                 # reports unlink events without a PID, which can create unattributed
                 # SEN-004 incidents. Cleanup is an explicit post-capture operation.
-                ended_at = _utc_now()
-                final_label = self._label_manifest(started_at, planned_ended_at, ended_at)
+                ended_monotonic = time.monotonic()
+                elapsed_seconds = max(0.0, ended_monotonic - started_monotonic)
+                ended_at = _monotonic_utc(
+                    started_datetime, started_monotonic, ended_monotonic,
+                ).isoformat()
+                final_ended_at = ended_at
+                final_label = self._label_manifest(
+                    started_at, planned_ended_at, ended_at, elapsed_seconds,
+                )
                 self._write_json_atomic(self._manifest_path.with_name(self._manifest_path.stem + ".final.json"), final_label)
                 if self.sentinel_dataset_dir is not None:
                     sidecar = self.sentinel_dataset_dir / "collection-label.json"
@@ -578,7 +602,8 @@ class BenignActivityGenerator:
             "run_id": self.run_id, "profile": self.profile,
             "risk_category": self.risk_category,
             "training_partition": self.training_partition,
-            "seed": self.seed, "started_at": started_at, "ended_at": _utc_now(),
+            "seed": self.seed, "started_at": started_at, "ended_at": final_ended_at,
+            "elapsed_seconds": round(elapsed_seconds, 6) if elapsed_seconds is not None else None,
             "duration_seconds": duration_seconds, "workspace": str(self.workspace),
             "log_path": str(self._log_path), "manifest_path": str(self._manifest_path),
             "scenario_runs": list(self._scenario_runs), "counts": dict(self.counts),
