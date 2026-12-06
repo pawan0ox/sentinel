@@ -263,3 +263,61 @@ def test_real_network_collector_attributes_own_socket():
         assert any(e.event_type is EventType.NETWORK_LISTEN for e in evs)
     finally:
         conn.close(); cli.close(); srv.close()
+
+
+def test_network_inode_owners_reports_permission_denied(tmp_path, monkeypatch):
+    import errno
+
+    root = tmp_path / "proc"
+    (root / "net").mkdir(parents=True)
+    (root / "123" / "fd").mkdir(parents=True)
+
+    c = NetworkCollector(root, protocols=("tcp",))
+
+    def denied(path):
+        raise PermissionError(errno.EACCES, "Permission denied")
+
+    monkeypatch.setattr("sentinel.collectors.network.os.listdir", denied)
+
+    owners = c.inode_owners()
+
+    assert owners == {}
+    assert "1 permission-restricted inspections" in c.health.detail
+    assert "attribution partial" in c.health.detail
+
+
+def test_network_inode_owners_reports_vanished_process(tmp_path, monkeypatch):
+    import errno
+
+    root = tmp_path / "proc"
+    (root / "net").mkdir(parents=True)
+    (root / "123" / "fd").mkdir(parents=True)
+
+    c = NetworkCollector(root, protocols=("tcp",))
+
+    def vanished(path):
+        raise FileNotFoundError(errno.ENOENT, "No such process")
+
+    monkeypatch.setattr("sentinel.collectors.network.os.listdir", vanished)
+
+    owners = c.inode_owners()
+
+    assert owners == {}
+    assert "1 vanished entries" in c.health.detail
+    assert "permission-restricted" not in c.health.detail
+
+
+def test_network_inode_owners_clears_stale_health_detail(tmp_path, monkeypatch):
+    root = tmp_path / "proc"
+    (root / "net").mkdir(parents=True)
+
+    c = NetworkCollector(root, protocols=("tcp",))
+    c.health.detail = "old permission warning"
+
+    monkeypatch.setattr(
+        "sentinel.collectors.network.os.listdir",
+        lambda path: [],
+    )
+
+    assert c.inode_owners() == {}
+    assert c.health.detail == "procfs sockets"

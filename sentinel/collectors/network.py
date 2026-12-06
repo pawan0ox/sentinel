@@ -115,33 +115,86 @@ class NetworkCollector(Collector):
         return entries
 
     def inode_owners(self) -> dict[int, tuple[int, str]]:
-        """Map socket inode -> (pid, comm) for processes we can inspect."""
+        """Map socket inode -> (pid, comm), tracking inspection limitations."""
         owners: dict[int, tuple[int, str]] = {}
+
         denied = 0
+        vanished = 0
+        other_errors = 0
+
         for entry in self.proc_root.iterdir():
             if not entry.name.isdigit():
                 continue
+
+            pid = int(entry.name)
             fd_dir = entry / "fd"
+
             try:
                 fds = os.listdir(fd_dir)
-            except OSError:
+            except PermissionError:
                 denied += 1
                 continue
+            except FileNotFoundError:
+                vanished += 1
+                continue
+            except OSError:
+                other_errors += 1
+                continue
+
             comm = None
+
             for fd in fds:
                 try:
                     target = os.readlink(fd_dir / fd)
-                except OSError:
+                except PermissionError:
+                    denied += 1
                     continue
-                if target.startswith("socket:["):
-                    if comm is None:
-                        try:
-                            comm = (entry / "comm").read_text().strip()
-                        except OSError:
-                            comm = "?"
-                    owners[int(target[8:-1])] = (int(entry.name), comm)
+                except FileNotFoundError:
+                    vanished += 1
+                    continue
+                except OSError:
+                    other_errors += 1
+                    continue
+
+                if not (
+                    target.startswith("socket:[")
+                    and target.endswith("]")
+                ):
+                    continue
+
+                try:
+                    inode = int(target[8:-1])
+                except ValueError:
+                    continue
+
+                if comm is None:
+                    try:
+                        comm = (entry / "comm").read_text().strip()
+                    except OSError:
+                        comm = "?"
+
+                owners[inode] = (pid, comm)
+
+        details = ["procfs sockets"]
+
         if denied:
-            self.health.detail = f"procfs sockets; {denied} processes not inspectable (attribution partial)"
+            details.append(
+                f"{denied} permission-restricted inspections"
+            )
+
+        if vanished:
+            details.append(f"{vanished} vanished entries")
+
+        if other_errors:
+            details.append(
+                f"{other_errors} other inspection errors"
+            )
+
+        if denied or vanished or other_errors:
+            details.append("attribution partial")
+
+        self.health.detail = "; ".join(details)
+
         return owners
 
     def _poll(self) -> list[RawObservation]:
