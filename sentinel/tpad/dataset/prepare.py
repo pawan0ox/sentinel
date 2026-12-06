@@ -50,6 +50,82 @@ def _review_for(session: Path, reviews: Path) -> tuple[dict[str, Any] | None, st
     return record, None
 
 
+def _external_collection_for(session: Path, labels: Path) -> tuple[dict[str, Any] | None, str | None]:
+    """Load a separately stored generator label, validating it against its log."""
+    path = labels / f"{session.name}.json"
+    if not path.is_file():
+        return None, None
+    try:
+        association = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(association, dict) or association.get("session") != session.name:
+            return None, "external collection association has an invalid session name"
+        manifest_path = Path(association["generator_manifest"]).expanduser().resolve()
+        log_path = Path(association["generator_log"]).expanduser().resolve()
+        if any(session == item or session in item.parents for item in (manifest_path, log_path)):
+            return None, "external generator evidence must be outside the raw session directory"
+        generator = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if not isinstance(generator, dict):
+            return None, "generator manifest must be a JSON object"
+        run_id = generator.get("run_id")
+        if not isinstance(run_id, str) or not run_id:
+            return None, "generator manifest has no run_id"
+        if generator.get("label_source") != "synthetic_scenario_design":
+            return None, "generator label_source is not recognized"
+        if generator.get("review_status") != "unreviewed" or generator.get("training_eligible") is not False:
+            return None, "generator manifest must remain unreviewed and not training-eligible"
+        if generator.get("synthetic_ingress", {}).get("enabled") is True:
+            return None, "synthetic-ingress generator runs cannot label this capture"
+        started = _aware_timestamp(generator.get("started_at"))
+        ended = _aware_timestamp(generator.get("ended_at"))
+        if started is None or ended is None or ended <= started:
+            return None, "generator manifest has invalid collection timestamps"
+        sentinel = json.loads((session / "manifest.json").read_text(encoding="utf-8"))
+        sentinel_start = _aware_timestamp(sentinel.get("started_at"))
+        sentinel_end = _aware_timestamp(sentinel.get("ended_at"))
+        if sentinel_start is None or sentinel_end is None or not (
+            sentinel_start <= started and ended <= sentinel_end
+        ):
+            return None, "generator activity interval is not contained in the Sentinel capture"
+        start_record = finish_record = None
+        with log_path.open("r", encoding="utf-8") as stream:
+            for line in stream:
+                try:
+                    item = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if not isinstance(item, dict) or item.get("run_id") != run_id:
+                    continue
+                if item.get("action") == "session_started":
+                    start_record = item
+                elif item.get("action") == "session_finished":
+                    finish_record = item
+        if not start_record or not finish_record:
+            return None, "generator action log lacks matching session start/finish records"
+        if start_record.get("profile") != generator.get("profile") or start_record.get("risk_category") != generator.get("risk_category"):
+            return None, "generator action log does not match manifest profile/risk"
+        if _aware_timestamp(start_record.get("timestamp")) is None or _aware_timestamp(finish_record.get("ended_at")) != ended:
+            return None, "generator action log timestamps do not match its manifest"
+        if generator.get("profile") != "background" or generator.get("risk_category") != "acceptable":
+            return None, "external benign-candidate association only supports acceptable background runs"
+        if generator.get("training_partition") != "benign_candidate_pending_review":
+            return None, "generator training partition is not a benign candidate"
+        return {
+            "run_id": run_id,
+            "risk_category": generator["risk_category"],
+            "training_partition": generator["training_partition"],
+            "training_eligible": False,
+            "profile": generator["profile"],
+            "label_source": generator["label_source"],
+            "generator_manifest": str(manifest_path),
+            "generator_log": str(log_path),
+            "started_at": generator["started_at"],
+            "ended_at": generator["ended_at"],
+            "association_source": "external_verified_generator_evidence",
+        }, None
+    except (OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
+        return None, f"invalid external collection association: {type(exc).__name__}: {exc}"
+
+
 def _quality_blockers(report: dict[str, Any]) -> list[str]:
     events = report["events"]
     recorder = report["recorder"]
@@ -86,9 +162,11 @@ def prepare_dataset(
     *,
     review_directory: str | Path,
     output: str | Path | None = None,
+    collection_label_directory: str | Path | None = None,
 ) -> dict[str, Any]:
     """Create a session-level chronological split plan; never touch raw sessions."""
     reviews = Path(review_directory).expanduser().resolve()
+    labels = Path(collection_label_directory).expanduser().resolve() if collection_label_directory else None
     sessions = discover_sessions(paths)
     rows: list[dict[str, Any]] = []
     approved: list[dict[str, Any]] = []
@@ -97,7 +175,13 @@ def prepare_dataset(
         report = analyze_session(session)
         review, review_error = _review_for(session, reviews)
         collection = report["collection"]
+        association_error = None
+        if not collection.get("risk_category") and labels is not None:
+            collection, association_error = _external_collection_for(session, labels)
+            collection = collection or report["collection"]
         blockers = _quality_blockers(report)
+        if association_error:
+            blockers.append(association_error)
         if collection.get("risk_category") != "acceptable":
             blockers.append("collection risk category is not acceptable")
         if collection.get("training_partition") != "benign_candidate_pending_review":
@@ -115,6 +199,8 @@ def prepare_dataset(
             "events_path": str(session / "events.jsonl"),
             "event_count": report["events"]["total"],
             "synthetic_event_count": report["events"]["synthetic"],
+            "collection": collection,
+            "external_collection_association": bool(collection.get("association_source") == "external_verified_generator_evidence"),
             "review": {
                 "decision": review.get("decision") if review else None,
                 "reviewer": review.get("reviewer") if review else None,
@@ -229,11 +315,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("paths", nargs="+", help="session directories or dataset root")
     parser.add_argument("--reviews", required=True,
                         help="directory containing <session-directory-name>.json review records")
+    parser.add_argument("--collection-labels", help="directory containing external <session-name>.json generator-evidence associations")
     parser.add_argument("--output", help="optional path for the preparation report JSON")
     parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     args = parser.parse_args(argv)
     try:
-        report = prepare_dataset(args.paths, review_directory=args.reviews, output=args.output)
+        report = prepare_dataset(args.paths, review_directory=args.reviews, output=args.output, collection_label_directory=args.collection_labels)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"TPAD dataset preparation failed: {exc}", file=sys.stderr)
         return 2
