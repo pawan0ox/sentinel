@@ -11,9 +11,18 @@ from sentinel.tpad.dataset.benign_activity import (
     PROFILE_LABELS,
     SCENARIOS,
     cleanup_run_artifacts,
+    _monotonic_utc,
 )
 from sentinel.schema import EventType
 from sentinel.synthetic_ingress import SyntheticIngressServer
+
+
+def test_generator_end_timestamp_uses_monotonic_elapsed_time():
+    from datetime import datetime, timezone
+
+    started = datetime(2026, 12, 6, 0, 8, 48, tzinfo=timezone.utc)
+    ended = _monotonic_utc(started, 100.0, 6 * 60 * 60 + 100.0)
+    assert ended.isoformat() == "2026-12-06T06:08:48+00:00"
 
 
 def test_file_lifecycle_is_scoped_to_generator_workspace(tmp_path):
