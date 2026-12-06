@@ -142,3 +142,83 @@ def test_report_cannot_be_written_inside_raw_session(tmp_path):
     session = _session(root, "session", 1)
     with pytest.raises(ValueError, match="inside a raw session"):
         prepare_dataset([root], review_directory=reviews, output=session / "preparation.json")
+
+
+
+def test_verified_external_generator_label_can_be_associated_without_editing_session(tmp_path):
+    root, reviews, labels, logs = (tmp_path / name for name in ("data", "reviews", "labels", "logs"))
+    session = _session(root, "external-session", 1)
+    manifest_path = tmp_path / "generator.manifest.json"
+    log_path = logs / "generator.jsonl"
+    labels.mkdir()
+    logs.mkdir()
+    start = "2026-01-01T00:00:10+00:00"
+    end = "2026-01-01T06:00:10+00:00"
+    generator = {
+        "run_id": "0123456789", "profile": "background", "risk_category": "acceptable",
+        "training_partition": "benign_candidate_pending_review", "training_eligible": False,
+        "review_status": "unreviewed", "label_source": "synthetic_scenario_design",
+        "started_at": start, "ended_at": end, "synthetic_ingress": {"enabled": False},
+    }
+    manifest_path.write_text(json.dumps(generator), encoding="utf-8")
+    log_path.write_text("\\n".join(json.dumps(row) for row in (
+        {"action": "session_started", "run_id": "0123456789", "profile": "background",
+         "risk_category": "acceptable", "timestamp": start},
+        {"action": "session_finished", "run_id": "0123456789", "ended_at": end},
+    )) + "\\n", encoding="utf-8")
+    raw_manifest_path = session / "manifest.json"
+    raw_manifest = json.loads(raw_manifest_path.read_text())
+    raw_manifest["started_at"] = "2026-01-01T00:00:00+00:00"
+    raw_manifest["ended_at"] = "2026-01-01T06:01:00+00:00"
+    raw_manifest["collection"] = None
+    raw_manifest_path.write_text(json.dumps(raw_manifest), encoding="utf-8")
+    (labels / f"{session.name}.json").write_text(json.dumps({
+        "session": session.name, "generator_manifest": str(manifest_path),
+        "generator_log": str(log_path),
+    }), encoding="utf-8")
+    _approve(reviews, session)
+    before = raw_manifest_path.read_bytes()
+    report = prepare_dataset([root], review_directory=reviews, collection_label_directory=labels)
+    row = report["sessions"][0]
+    assert row["eligible"] is True
+    assert row["external_collection_association"] is True
+    assert row["collection"]["run_id"] == "0123456789"
+    assert raw_manifest_path.read_bytes() == before
+
+
+def test_external_generator_label_rejects_mismatched_log_end_time(tmp_path):
+    root, reviews, labels, logs = (tmp_path / name for name in ("data", "reviews", "labels", "logs"))
+    session = _session(root, "bad-external-session", 1)
+    labels.mkdir()
+    logs.mkdir()
+    manifest_path = tmp_path / "generator.manifest.json"
+    log_path = logs / "generator.jsonl"
+    start = "2026-01-01T00:00:10+00:00"
+    end = "2026-01-01T06:00:10+00:00"
+    manifest_path.write_text(json.dumps({
+        "run_id": "0123456789", "profile": "background", "risk_category": "acceptable",
+        "training_partition": "benign_candidate_pending_review", "training_eligible": False,
+        "review_status": "unreviewed", "label_source": "synthetic_scenario_design",
+        "started_at": start, "ended_at": end, "synthetic_ingress": {"enabled": False},
+    }), encoding="utf-8")
+    log_path.write_text(json.dumps({
+        "action": "session_started", "run_id": "0123456789", "profile": "background",
+        "risk_category": "acceptable", "timestamp": start,
+    }) + "\\n" + json.dumps({
+        "action": "session_finished", "run_id": "0123456789",
+        "ended_at": "2026-01-01T05:59:00+00:00",
+    }) + "\\n", encoding="utf-8")
+    raw_manifest_path = session / "manifest.json"
+    raw_manifest = json.loads(raw_manifest_path.read_text())
+    raw_manifest["started_at"] = "2026-01-01T00:00:00+00:00"
+    raw_manifest["ended_at"] = "2026-01-01T06:01:00+00:00"
+    raw_manifest["collection"] = None
+    raw_manifest_path.write_text(json.dumps(raw_manifest), encoding="utf-8")
+    (labels / f"{session.name}.json").write_text(json.dumps({
+        "session": session.name, "generator_manifest": str(manifest_path),
+        "generator_log": str(log_path),
+    }), encoding="utf-8")
+    report = prepare_dataset([root], review_directory=reviews, collection_label_directory=labels)
+    assert report["sessions"][0]["eligible"] is False
+    assert any("action log timestamps do not match" in reason
+               for reason in report["sessions"][0]["exclusion_reasons"])
