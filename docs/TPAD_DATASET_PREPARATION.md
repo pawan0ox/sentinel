@@ -28,6 +28,40 @@ Do not approve low-, medium-, or high-suspicion evaluation sessions. A
 generator label is not a human verdict. The session name must exactly match
 its directory name. Reviews are kept outside the raw dataset tree.
 
+## Recovering a missing Sentinel collection label
+
+If a Sentinel session has `collection: null` but its separate labelled
+generator manifest and JSONL action log were retained, you can associate that
+evidence without editing the raw session. Create a separate directory and a
+file named `<session-directory-name>.json`:
+
+```json
+{
+  "session": "20261206T000832Z-cd620eb2",
+  "generator_manifest": "/home/USER/sentinel-data/tpad-generator-logs/RUN.manifest.final.json",
+  "generator_log": "/home/USER/sentinel-data/tpad-generator-logs/RUN.jsonl"
+}
+```
+
+Use the actual absolute paths on your machine. Then pass the directory with
+`--collection-labels`:
+
+```bash
+python3 -m sentinel.tpad.dataset.prepare \
+  ~/sentinel-data/tpad \
+  --reviews ~/sentinel-data/tpad-reviews \
+  --collection-labels ~/sentinel-data/tpad-label-associations \
+  --output ~/sentinel-data/tpad-preparation.json
+```
+
+The planner verifies the generator run ID, acceptable background profile,
+benign-candidate partition, unreviewed status, disabled synthetic ingress,
+matching start/finish records in the action log, and that the generator
+interval is contained in the Sentinel capture interval. Invalid or mismatched
+associations fail closed. This only supplies collection metadata; it does not
+create a human review or approve the session. Keep the association, generator
+manifest, and action log outside the raw session directory.
+
 ## Run the preparation report
 
 From the repository root with the project environment active:
