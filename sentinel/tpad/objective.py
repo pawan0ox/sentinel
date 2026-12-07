@@ -166,9 +166,11 @@ class CombinedTPADObjective(nn.Module):
         temporal_prediction = self.temporal_predictor(
             embeddings, graph.process_node_indices
         )
+        if tuple(sample.current_features.system.names) != tuple(sample.target_features.system.names):
+            raise ValueError("current and target system feature schemas must match")
         system_target = _feature_target(
             sample.target_features.system,
-            tuple(sample.target_features.system.names),
+            tuple(sample.current_features.system.names),
             reference=temporal_prediction.system_features,
             label="target system",
         )
@@ -183,8 +185,13 @@ class CombinedTPADObjective(nn.Module):
             target_vector = sample.target_features.processes.get(process_key)
             if target_vector is None:
                 continue
+            current_vector = sample.current_features.processes.get(process_key)
+            if current_vector is None:
+                raise ValueError(f"current process features are missing for {process_key}")
+            if tuple(current_vector.names) != tuple(target_vector.names):
+                raise ValueError(f"current and target feature schemas differ for {process_key}")
             target = _feature_target(
-                target_vector, tuple(target_vector.names),
+                target_vector, tuple(current_vector.names),
                 reference=prediction, label=f"target process {process_key}",
             )
             if target.numel() != self.temporal_predictor.process_feature_dim:
