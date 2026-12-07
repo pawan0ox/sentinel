@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from types import MappingProxyType
+from typing import Mapping
 
 from ..features import FeatureVector
 from ..normalization import FeatureNormalizer
