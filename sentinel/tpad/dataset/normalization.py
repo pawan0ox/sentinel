@@ -6,8 +6,8 @@ and edge matrices retain their existing schemas and are not mutated.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from types import MappingProxyType
-from typing import Mapping
 
 from ..features import FeatureVector
 from ..normalization import FeatureNormalizer
@@ -16,8 +16,8 @@ from .sequence import TemporalSequenceSample
 
 @dataclass(frozen=True, slots=True)
 class NormalizedWindowFeatures:
-    start: object
-    end: object
+    start: datetime
+    end: datetime
     system: FeatureVector
     processes: Mapping[str, FeatureVector]
 
@@ -30,10 +30,10 @@ class NormalizedSequenceSample:
     target_features: NormalizedWindowFeatures
     current_input: object
     target_input: object
-    current_start: object
-    current_end: object
-    target_start: object
-    target_end: object
+    current_start: datetime
+    current_end: datetime
+    target_start: datetime
+    target_end: datetime
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,11 +87,6 @@ def _transform_window(window, system: FeatureNormalizer,
             for key, vector in window.processes.items()
         }),
     )
-
-
-def _transform_split(split) -> NormalizedSplitDataset:
-    # Normalizers are injected by normalize_training_dataset via closure.
-    raise RuntimeError("internal split transformer must be bound to fitted normalizers")
 
 
 def normalize_training_dataset(bundle, *, clip: float = 8.0) -> NormalizedDatasetBundle:
