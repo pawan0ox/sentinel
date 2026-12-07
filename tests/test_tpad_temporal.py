@@ -1,5 +1,11 @@
+from datetime import datetime, timezone
+from types import MappingProxyType
+
 import pytest
 import torch
+
+from sentinel.tpad.encoder import EdgeAwareGraphSAGEEncoder
+from sentinel.tpad.model_input import GraphModelInput
 
 from sentinel.tpad.temporal import TemporalFeaturePredictor
 
@@ -58,3 +64,31 @@ def test_temporal_predictor_rejects_nonfinite_embeddings(predictor):
     embeddings[0, 0] = float("nan")
     with pytest.raises(ValueError, match="finite"):
         predictor(embeddings, {})
+
+
+def test_current_graph_flows_through_encoder_into_next_window_predictor():
+    start = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    graph = GraphModelInput(
+        start=start,
+        end=start.replace(second=0) if False else start.replace(minute=1),
+        node_keys=("process:10:100", "file:/tmp/a"),
+        node_feature_names=("kind_process", "kind_file"),
+        node_features=((1.0, 0.0), (0.0, 1.0)),
+        edge_index=((0, 1),),
+        edge_feature_names=("relation", "confidence"),
+        edge_features=((1.0, 1.0),),
+        process_node_indices=MappingProxyType({"process:10:100": 0}),
+    )
+    encoder = EdgeAwareGraphSAGEEncoder(
+        node_input_dim=2, edge_input_dim=2, hidden_dim=8, output_dim=6, dropout=0.0
+    )
+    temporal = TemporalFeaturePredictor(
+        latent_dim=6, system_feature_dim=3, process_feature_dim=2,
+        hidden_dim=8, dropout=0.0,
+    )
+
+    from sentinel.tpad.temporal import encode_and_predict_next
+    prediction = encode_and_predict_next(encoder, temporal, graph)
+
+    assert prediction.system_features.shape == (3,)
+    assert prediction.process_features["process:10:100"].shape == (2,)
