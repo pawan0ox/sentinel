@@ -13,6 +13,9 @@ from typing import Mapping
 import torch
 from torch import nn
 
+from .encoder import EdgeAwareGraphSAGEEncoder, graph_input_to_tensors
+from .model_input import GraphModelInput
+
 
 @dataclass(frozen=True, slots=True)
 class TemporalPrediction:
@@ -100,3 +103,22 @@ class TemporalFeaturePredictor(nn.Module):
             system_features=system_prediction,
             process_features=process_predictions,
         )
+
+
+def encode_and_predict_next(
+    encoder: EdgeAwareGraphSAGEEncoder,
+    predictor: TemporalFeaturePredictor,
+    current_graph: GraphModelInput,
+    *,
+    device=None,
+) -> TemporalPrediction:
+    """Encode one current graph and forecast its next-window features.
+
+    The target graph/features are intentionally not accepted by this API,
+    making it impossible to leak future-window inputs into the prediction.
+    """
+    if not isinstance(current_graph, GraphModelInput):
+        raise TypeError("current_graph must be a GraphModelInput")
+    nodes, edge_index, edge_features = graph_input_to_tensors(current_graph, device=device)
+    embeddings = encoder(nodes, edge_index, edge_features)
+    return predictor(embeddings, current_graph.process_node_indices)
