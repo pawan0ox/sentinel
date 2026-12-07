@@ -35,7 +35,7 @@ def write_session(tmp_path, events, *, duration=130, quality="complete"):
     (session / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     with (session / "events.jsonl").open("w", encoding="utf-8") as stream:
         for event in events:
-            stream.write(json.dumps(event.model_dump(mode="json")) + "\\n")
+            stream.write(json.dumps(event.model_dump(mode="json")) + "\n")
     return session
 
 
