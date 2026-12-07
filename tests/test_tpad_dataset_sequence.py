@@ -80,3 +80,12 @@ def test_sequence_builder_rejects_unknown_split(tmp_path):
     loaded = load_session(write_session(tmp_path, sample_events(), duration=130))
     with pytest.raises(ValueError, match="split"):
         build_sequence_samples(loaded, split="evaluation")
+
+
+def test_sequence_builder_rejects_session_spanning_utc_dates(tmp_path):
+    loaded = load_session(write_session(tmp_path, sample_events(), duration=130))
+    cross_day = replace(loaded, ended_at=loaded.ended_at + timedelta(days=1))
+
+    with pytest.raises(ValueError, match="spans UTC dates"):
+        build_sequence_samples(cross_day)
+
