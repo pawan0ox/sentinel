@@ -10,9 +10,10 @@ def fv(a, b):
     return FeatureVector(("activity", "count"), (float(a), float(b)))
 
 
-def window(system, process):
+def window(system, process, *, start=0):
     return SimpleNamespace(
-        start=0, end=60, system=fv(*system), processes={"proc:1:10": fv(*process)}
+        start=start, end=start + 60, system=fv(*system),
+        processes={"proc:1:10": fv(*process)}
     )
 
 
@@ -32,12 +33,12 @@ def split(name, samples):
 
 def bundle():
     return SimpleNamespace(
-        train=split("train", [sample("train", window((1, 2), (2, 4)),
-                                     window((3, 4), (4, 6)))]),
-        validation=split("validation", [sample("validation", window((100, 200), (200, 400)),
-                                               window((120, 220), (220, 420)))]),
-        test=split("test", [sample("test", window((1000, 2000), (2000, 4000)),
-                                   window((1200, 2200), (2200, 4200)))]),
+        train=split("train", [sample("train", window((1, 2), (2, 4), start=0),
+                                     window((3, 4), (4, 6), start=10))]),
+        validation=split("validation", [sample("validation", window((100, 200), (200, 400), start=0),
+                                               window((120, 220), (220, 420), start=10))]),
+        test=split("test", [sample("test", window((1000, 2000), (2000, 4000), start=0),
+                                   window((1200, 2200), (2200, 4200), start=10))]),
     )
 
 
