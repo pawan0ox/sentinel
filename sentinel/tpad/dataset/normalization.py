@@ -66,14 +66,19 @@ class NormalizedDatasetBundle:
 
 
 def _fit_vectors(samples: tuple[TemporalSequenceSample, ...], attribute: str) -> list[FeatureVector]:
-    vectors: list[FeatureVector] = []
+    """Collect each distinct training window once despite overlapping pairs."""
+    windows = {}
     for sample in samples:
-        for window_name in ("current_features", "target_features"):
-            window = getattr(sample, window_name)
-            if attribute == "system":
-                vectors.append(window.system)
-            else:
-                vectors.extend(window.processes.values())
+        for window in (sample.current_features, sample.target_features):
+            windows[(sample.session_name, window.start, window.end)] = window
+
+    vectors: list[FeatureVector] = []
+    for key in sorted(windows):
+        window = windows[key]
+        if attribute == "system":
+            vectors.append(window.system)
+        else:
+            vectors.extend(window.processes.values())
     return vectors
 
 
