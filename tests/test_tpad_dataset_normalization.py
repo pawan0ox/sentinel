@@ -101,3 +101,16 @@ def test_normalization_rejects_mismatched_sample_split():
 
     with pytest.raises(ValueError, match="does not match"):
         normalize_training_dataset(source)
+
+
+
+def test_overlapping_sequence_pairs_do_not_double_weight_shared_windows():
+    source = bundle()
+    one = source.train.samples[0]
+    source.train.samples = (one, one)
+
+    result = normalize_training_dataset(source)
+
+    # The duplicated pair refers to the same two temporal windows. They are
+    # counted once when fitting, so the fitted mean remains unchanged.
+    assert result.system_normalizer.to_dict()["means"] == [2.0, 3.0]
