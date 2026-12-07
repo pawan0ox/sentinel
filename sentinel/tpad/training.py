@@ -1,20 +1,18 @@
-"""Reproducible TPAD training and validation loops.
-
-Training consumes only normalized train samples. Validation is evaluation-only
-and is used for reporting; this module does not inspect the test split, perform
-early stopping, or save checkpoints.
-"""
+"""Reproducible TPAD training with validation-based early stopping."""
 from __future__ import annotations
 
+import os
 import random
-from dataclasses import dataclass
+import tempfile
+from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Mapping
 
 import torch
 
 try:
     import numpy as np
-except ImportError:  # NumPy is optional for the TPAD training module.
+except ImportError:
     np = None
 
 from .dataset.normalization import NormalizedDatasetBundle
@@ -23,7 +21,7 @@ from .objective import CombinedTPADObjective
 
 @dataclass(frozen=True, slots=True)
 class TrainingConfig:
-    """Reproducible optimization settings for the TPAD objective."""
+    """Reproducible optimization and validation-based selection settings."""
 
     seed: int = 42
     device: str = "auto"
@@ -33,6 +31,9 @@ class TrainingConfig:
     weight_decay: float = 1e-5
     shuffle: bool = True
     deterministic: bool = True
+    patience: int = 5
+    min_delta: float = 0.0
+    checkpoint_path: str | Path | None = "artifacts/tpad/best_model.pt"
 
     def __post_init__(self) -> None:
         if type(self.seed) is not int or self.seed < 0:
@@ -49,6 +50,12 @@ class TrainingConfig:
             raise ValueError("weight_decay must be finite and non-negative")
         if type(self.shuffle) is not bool or type(self.deterministic) is not bool:
             raise ValueError("shuffle and deterministic must be booleans")
+        if type(self.patience) is not int or self.patience < 1:
+            raise ValueError("patience must be a positive integer")
+        if self.min_delta < 0 or not torch.isfinite(torch.tensor(self.min_delta)):
+            raise ValueError("min_delta must be finite and non-negative")
+        if self.checkpoint_path is not None and not str(self.checkpoint_path).strip():
+            raise ValueError("checkpoint_path must be a non-empty path or None")
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,11 +69,15 @@ class EpochMetrics:
 
 @dataclass(frozen=True, slots=True)
 class TrainingHistory:
-    """Training configuration, selected device, and epoch metrics."""
+    """Training configuration, selected device, and best-model metadata."""
 
     config: TrainingConfig
     device: str
     epochs: tuple[EpochMetrics, ...]
+    best_epoch: int
+    best_validation_loss: float
+    stopped_early: bool
+    checkpoint_path: str | None
 
 
 def resolve_device(requested: str) -> torch.device:
@@ -111,6 +122,8 @@ def _loss_values(losses: Mapping[str, torch.Tensor]) -> dict[str, float]:
         if value.numel() != 1 or not torch.isfinite(value).all():
             raise FloatingPointError(f"objective component {name!r} is not a finite scalar")
         values[name] = float(value.detach().cpu().item())
+    if "total" not in values:
+        raise ValueError("objective must return a 'total' loss")
     return values
 
 
@@ -173,17 +186,55 @@ def _run_validation_epoch(
     return _mean_metrics(totals, len(samples))
 
 
+def _save_best_checkpoint(
+    path: str | Path,
+    objective: CombinedTPADObjective,
+    *,
+    epoch: int,
+    validation_loss: float,
+    config: TrainingConfig,
+) -> None:
+    """Atomically write a self-contained best-model inference checkpoint."""
+    destination = Path(path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    state = {
+        name: tensor.detach().cpu().clone()
+        for name, tensor in objective.state_dict().items()
+    }
+    payload = {
+        "format_version": 1,
+        "epoch": epoch,
+        "best_validation_loss": validation_loss,
+        "model_state_dict": state,
+        "training_config": {
+            key: str(value) if isinstance(value, Path) else value
+            for key, value in asdict(config).items()
+        },
+    }
+    file_descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{destination.name}.", suffix=".tmp", dir=destination.parent
+    )
+    os.close(file_descriptor)
+    try:
+        torch.save(payload, temporary_name)
+        os.replace(temporary_name, destination)
+    finally:
+        if os.path.exists(temporary_name):
+            os.unlink(temporary_name)
+
+
 def train_tpad(
     objective: CombinedTPADObjective,
     dataset: NormalizedDatasetBundle,
     config: TrainingConfig | None = None,
 ) -> TrainingHistory:
-    """Train on train samples and report validation metrics each epoch.
+    """Train, select by validation total loss, early-stop, and restore best weights.
 
-    The test split is deliberately never read. Each graph is evaluated
-    independently because TPAD graphs have variable node/edge counts. The
-    configured batch size controls gradient-accumulation groups, with one
-    optimizer step per group and a correctly normalized mean loss.
+    The test split is deliberately never read. Graphs are evaluated
+    independently because TPAD graphs have variable node/edge counts. Batch
+    size controls gradient-accumulation groups and one optimizer step per
+    group. Improvement requires a validation-loss reduction greater than
+    min_delta. Training stops after patience consecutive non-improving epochs.
     """
     if not isinstance(objective, CombinedTPADObjective):
         raise TypeError("objective must be a CombinedTPADObjective")
@@ -203,6 +254,12 @@ def train_tpad(
     )
 
     history = []
+    best_loss = float("inf")
+    best_epoch = 0
+    best_state = None
+    epochs_without_improvement = 0
+    stopped_early = False
+
     for epoch in range(1, config.epochs + 1):
         train_metrics = _run_training_epoch(
             objective, optimizer, train_samples,
@@ -211,17 +268,49 @@ def train_tpad(
             seed=config.seed,
             shuffle=config.shuffle,
         )
-        validation_metrics = _run_validation_epoch(
-            objective, validation_samples
-        )
+        validation_metrics = _run_validation_epoch(objective, validation_samples)
+        validation_loss = validation_metrics["total"]
         history.append(EpochMetrics(
             epoch=epoch,
             train=train_metrics,
             validation=validation_metrics,
         ))
 
+        if validation_loss < best_loss - config.min_delta:
+            best_loss = validation_loss
+            best_epoch = epoch
+            best_state = {
+                name: tensor.detach().cpu().clone()
+                for name, tensor in objective.state_dict().items()
+            }
+            epochs_without_improvement = 0
+            if config.checkpoint_path is not None:
+                _save_best_checkpoint(
+                    config.checkpoint_path,
+                    objective,
+                    epoch=epoch,
+                    validation_loss=validation_loss,
+                    config=config,
+                )
+        else:
+            epochs_without_improvement += 1
+            if epochs_without_improvement >= config.patience:
+                stopped_early = epoch < config.epochs
+                break
+
+    if best_state is None:
+        raise RuntimeError("training did not produce a valid best model")
+    objective.load_state_dict(best_state)
+    objective.eval()
+
     return TrainingHistory(
         config=config,
         device=str(device),
         epochs=tuple(history),
+        best_epoch=best_epoch,
+        best_validation_loss=best_loss,
+        stopped_early=stopped_early,
+        checkpoint_path=(
+            str(config.checkpoint_path) if config.checkpoint_path is not None else None
+        ),
     )
