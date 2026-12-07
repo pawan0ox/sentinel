@@ -119,6 +119,10 @@ def encode_and_predict_next(
     """
     if not isinstance(current_graph, GraphModelInput):
         raise TypeError("current_graph must be a GraphModelInput")
+    if device is None:
+        device = next(encoder.parameters()).device
+    if next(predictor.parameters()).device != device:
+        raise ValueError("encoder and temporal predictor must be on the same device")
     nodes, edge_index, edge_features = graph_input_to_tensors(current_graph, device=device)
     embeddings = encoder(nodes, edge_index, edge_features)
     return predictor(embeddings, current_graph.process_node_indices)
