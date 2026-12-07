@@ -1,12 +1,63 @@
+import json
 from dataclasses import replace
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from sentinel.schema import EventType, SecurityEvent
 from sentinel.tpad.dataset.loader import load_session
 from sentinel.tpad.dataset.sequence import build_sequence_samples
 
-from test_tpad_dataset_loader import sample_events, write_session
+
+START = datetime(2026, 12, 1, tzinfo=timezone.utc)
+
+
+def make_event(event_type, seconds, **kwargs):
+    return SecurityEvent(
+        event_type=event_type,
+        timestamp=START + timedelta(seconds=seconds),
+        source="sequence-test",
+        **kwargs,
+    )
+
+
+def write_session(tmp_path, events, *, duration=130, quality="complete"):
+    session = tmp_path / "sequence-session"
+    session.mkdir()
+    manifest = {
+        "schema_version": 1,
+        "format": "sentinel-security-event-jsonl-v1",
+        "review_status": "unreviewed",
+        "started_at": START.isoformat(),
+        "ended_at": (START + timedelta(seconds=duration)).isoformat(),
+        "quality": quality,
+    }
+    (session / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    with (session / "events.jsonl").open("w", encoding="utf-8") as stream:
+        for event in events:
+            stream.write(json.dumps(event.model_dump(mode="json")) + "\\n")
+    return session
+
+
+def sample_events():
+    return [
+        make_event(
+            EventType.PROCESS_CREATED, 1, pid=100, ppid=1, uid=1000,
+            process_name="worker", target="/usr/bin/worker",
+            metadata={
+                "starttime": 1000, "euid": 1000, "ruid": 1000,
+                "exe": "/usr/bin/worker", "cmdline": "worker",
+            },
+        ),
+        make_event(
+            EventType.FILE_MODIFIED, 5, pid=100, process_name="worker",
+            target="/tmp/report", metadata={"starttime": 1000},
+        ),
+        make_event(
+            EventType.NETWORK_CONNECTION, 65, pid=100, process_name="worker",
+            target="127.0.0.1:8080", metadata={"starttime": 1000},
+        ),
+    ]
 
 
 def test_sequence_builder_pairs_adjacent_windows_and_keeps_quiet_targets(tmp_path):
