@@ -1,3 +1,6 @@
+from datetime import datetime, timedelta, timezone
+from types import MappingProxyType
+
 import pytest
 import torch
 
@@ -7,7 +10,107 @@ from sentinel.tpad.anomaly import (
     score_sample,
     score_samples,
 )
-from test_tpad_training import _dataset, _objective, _sample
+from sentinel.tpad.dataset.normalization import (
+    NormalizedDatasetBundle,
+    NormalizedSequenceSample,
+    NormalizedSplitDataset,
+    NormalizedWindowFeatures,
+)
+from sentinel.tpad.decoder import EdgeAttributeDecoder, EdgeRelationDecoder, NodeFeatureDecoder
+from sentinel.tpad.encoder import EdgeAwareGraphSAGEEncoder
+from sentinel.tpad.features import FeatureVector
+from sentinel.tpad.model_input import CONFIDENCES, EDGE_RELATIONS, GraphModelInput
+from sentinel.tpad.objective import CombinedTPADObjective
+from sentinel.tpad.temporal import TemporalFeaturePredictor
+
+
+SYSTEM_NAMES = ("event_rate", "process_count")
+PROCESS_NAMES = ("event_count", "network_count")
+EDGE_NAMES = (
+    *(f"relation__{name}" for name in EDGE_RELATIONS),
+    *(f"confidence__{name}" for name in CONFIDENCES),
+    "edge_time_offset_seconds",
+)
+
+
+def _sample(split, offset=0):
+    start = datetime(2026, 12, 1, tzinfo=timezone.utc) + timedelta(days=offset)
+    end = start + timedelta(seconds=60)
+    edge_row = (
+        tuple(float(name == "created") for name in EDGE_RELATIONS)
+        + tuple(float(name == "observed") for name in CONFIDENCES)
+        + (12.0,)
+    )
+    graph = GraphModelInput(
+        start=start,
+        end=end,
+        node_keys=("process:10:100", "file:/tmp/a"),
+        node_feature_names=("kind_process", "kind_file"),
+        node_features=((1.0, 0.0), (0.0, 1.0)),
+        edge_index=((0, 1),),
+        edge_feature_names=EDGE_NAMES,
+        edge_features=(edge_row,),
+        process_node_indices=MappingProxyType({"process:10:100": 0}),
+    )
+
+    def features(a, b):
+        return NormalizedWindowFeatures(
+            start=start,
+            end=end,
+            system=FeatureVector(SYSTEM_NAMES, (a, b)),
+            processes=MappingProxyType({
+                "process:10:100": FeatureVector(PROCESS_NAMES, (a / 2, b / 2))
+            }),
+        )
+
+    return NormalizedSequenceSample(
+        session_name=f"session-{split}-{offset}",
+        split=split,
+        current_features=features(0.1, 0.2),
+        target_features=features(0.2, 0.3),
+        current_input=graph,
+        target_input=graph,
+        current_start=start,
+        current_end=end,
+        target_start=start + timedelta(seconds=10),
+        target_end=start + timedelta(seconds=70),
+    )
+
+
+def _objective():
+    torch.manual_seed(7)
+    encoder = EdgeAwareGraphSAGEEncoder(
+        node_input_dim=2, edge_input_dim=len(EDGE_NAMES),
+        hidden_dim=8, output_dim=4, dropout=0.0,
+    )
+    return CombinedTPADObjective(
+        encoder,
+        NodeFeatureDecoder(4, 2, hidden_dim=8, dropout=0.0),
+        EdgeRelationDecoder(4, len(EDGE_RELATIONS), hidden_dim=8, dropout=0.0),
+        EdgeAttributeDecoder(4, len(CONFIDENCES), hidden_dim=8, dropout=0.0),
+        TemporalFeaturePredictor(4, 2, 2, hidden_dim=8, dropout=0.0),
+        node_binary_mask=torch.tensor([True, True]),
+        node_numeric_scale=torch.ones(2),
+    )
+
+
+def _dataset():
+    train = NormalizedSplitDataset(
+        "train", ("2026-12-01",), (_sample("train", 0), _sample("train", 1))
+    )
+    validation = NormalizedSplitDataset(
+        "validation", ("2026-12-02",), (_sample("validation", 2),)
+    )
+    test = NormalizedSplitDataset(
+        "test", ("2026-12-03",), (_sample("test", 3),)
+    )
+    return NormalizedDatasetBundle(
+        train=train,
+        validation=validation,
+        test=test,
+        system_normalizer=None,
+        process_normalizer=None,
+    )
 
 
 def test_score_sample_combines_graph_and_temporal_errors_and_restores_mode():
@@ -69,8 +172,6 @@ def test_calibration_rejects_test_split():
 
 
 def test_calibration_rejects_mislabeled_validation_sample():
-    from sentinel.tpad.dataset.normalization import NormalizedSplitDataset
-
     invalid = NormalizedSplitDataset(
         "validation", ("2026-12-02",), (_sample("test", 3),)
     )
