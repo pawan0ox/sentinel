@@ -1,0 +1,103 @@
+from types import SimpleNamespace
+
+import pytest
+
+from sentinel.tpad import FeatureVector
+from sentinel.tpad.dataset.normalization import normalize_training_dataset
+
+
+def fv(a, b):
+    return FeatureVector(("activity", "count"), (float(a), float(b)))
+
+
+def window(system, process):
+    return SimpleNamespace(
+        start=0, end=60, system=fv(*system), processes={"proc:1:10": fv(*process)}
+    )
+
+
+def sample(split, current, target):
+    return SimpleNamespace(
+        session_name=f"{split}-session", split=split,
+        current_features=current, target_features=target,
+        current_input=object(), target_input=object(),
+        current_start=0, current_end=60, target_start=10, target_end=70,
+    )
+
+
+def split(name, samples):
+    return SimpleNamespace(name=name, utc_days=(f"2026-12-0{1 if name == 'train' else 2 if name == 'validation' else 3}",),
+                           samples=tuple(samples))
+
+
+def bundle():
+    return SimpleNamespace(
+        train=split("train", [sample("train", window((1, 2), (2, 4)),
+                                     window((3, 4), (4, 6)))]),
+        validation=split("validation", [sample("validation", window((100, 200), (200, 400)),
+                                               window((120, 220), (220, 420)))]),
+        test=split("test", [sample("test", window((1000, 2000), (2000, 4000)),
+                                   window((1200, 2200), (2200, 4200)))]),
+    )
+
+
+def test_normalization_fits_only_training_and_reuses_for_validation_test():
+    result = normalize_training_dataset(bundle())
+
+    # Training system values are 1 and 3, so mean=2; validation/test do not
+    # alter the fitted statistics.
+    state = result.system_normalizer.to_dict()
+    assert state["means"] == [2.0, 3.0]
+    assert result.validation.samples[0].current_features.system.values[0] == 8.0
+    assert result.test.samples[0].current_features.system.values[0] == 8.0
+    assert result.train.samples[0].current_features.system.values[0] == -1.0
+
+
+def test_process_normalizer_is_separate_and_training_only():
+    result = normalize_training_dataset(bundle())
+
+    assert result.process_normalizer.to_dict()["means"] == [3.0, 5.0]
+    assert result.validation.samples[0].current_features.processes["proc:1:10"].values[0] == 8.0
+
+
+def test_normalization_preserves_graph_inputs_and_original_vectors():
+    original = bundle()
+    current = original.train.samples[0].current_features.system
+    graph_input = original.train.samples[0].current_input
+
+    result = normalize_training_dataset(original)
+
+    assert current.values == (1.0, 2.0)
+    assert result.train.samples[0].current_input is graph_input
+
+
+def test_normalization_exports_json_compatible_reproducible_state():
+    import json
+
+    result = normalize_training_dataset(bundle())
+    state = result.normalizer_state()
+    restored = json.loads(json.dumps(state))
+
+    assert restored["fit_scope"] == "training_split_current_and_target_windows_only"
+    assert restored["system"]["means"] == [2.0, 3.0]
+    assert restored["process"]["means"] == [3.0, 5.0]
+
+
+def test_normalization_rejects_empty_training_process_features():
+    source = bundle()
+    source.train = split("train", [
+        sample("train", SimpleNamespace(start=0, end=60, system=fv(1, 2), processes={}),
+               SimpleNamespace(start=10, end=70, system=fv(2, 3), processes={}))
+    ])
+
+    with pytest.raises(ValueError, match="no process feature vectors"):
+        normalize_training_dataset(source)
+
+
+def test_normalization_rejects_mismatched_sample_split():
+    source = bundle()
+    source.validation.samples = (sample("test", window((1, 2), (2, 3)),
+                                        window((2, 3), (3, 4))),)
+
+    with pytest.raises(ValueError, match="does not match"):
+        normalize_training_dataset(source)
