@@ -92,6 +92,11 @@ def build_sequence_samples(
         current_input = session.model_inputs[index]
         target_input = session.model_inputs[index + 1]
 
+        # Use each window's end timestamp as its chronological day anchor.
+        if current.end.date() != target.end.date():
+            skipped_day += 1
+            continue
+
         if target.start - current.start != expected_stride:
             raise ValueError(
                 f"windows {index} and {index + 1} are not separated by "
@@ -105,11 +110,6 @@ def build_sequence_samples(
         ):
             if item.start != window.start or item.end != window.end:
                 raise ValueError(f"{label} timestamps do not match their graph window")
-
-        # Use each window's end timestamp as its chronological day anchor.
-        if current.end.date() != target.end.date():
-            skipped_day += 1
-            continue
 
         samples.append(TemporalSequenceSample(
             session_name=session.session_name,
