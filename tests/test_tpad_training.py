@@ -12,6 +12,7 @@ from sentinel.tpad.dataset.normalization import (
 )
 from sentinel.tpad.decoder import EdgeAttributeDecoder, EdgeRelationDecoder, NodeFeatureDecoder
 from sentinel.tpad.features import FeatureVector
+from sentinel.tpad.encoder import EdgeAwareGraphSAGEEncoder
 from sentinel.tpad.model_input import CONFIDENCES, EDGE_RELATIONS, GraphModelInput
 from sentinel.tpad.objective import CombinedTPADObjective
 from sentinel.tpad.temporal import TemporalFeaturePredictor
@@ -78,9 +79,7 @@ def _sample(split, offset=0):
 
 def _objective():
     torch.manual_seed(7)
-    encoder = __import__(
-        "sentinel.tpad.encoder", fromlist=["EdgeAwareGraphSAGEEncoder"]
-    ).EdgeAwareGraphSAGEEncoder(
+    encoder = EdgeAwareGraphSAGEEncoder(
         node_input_dim=2, edge_input_dim=len(EDGE_NAMES),
         hidden_dim=8, output_dim=4, dropout=0.0,
     )
