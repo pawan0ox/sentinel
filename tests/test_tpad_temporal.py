@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from types import MappingProxyType
 
 import pytest
@@ -70,7 +70,7 @@ def test_current_graph_flows_through_encoder_into_next_window_predictor():
     start = datetime(2026, 12, 1, tzinfo=timezone.utc)
     graph = GraphModelInput(
         start=start,
-        end=start.replace(second=0) if False else start.replace(minute=1),
+        end=start + timedelta(minutes=1),
         node_keys=("process:10:100", "file:/tmp/a"),
         node_feature_names=("kind_process", "kind_file"),
         node_features=((1.0, 0.0), (0.0, 1.0)),
