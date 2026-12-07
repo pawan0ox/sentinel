@@ -1,5 +1,6 @@
 import json
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -173,5 +174,3 @@ def test_orchestrator_does_not_modify_raw_session_files(tmp_path):
 
     assert {path: path.read_bytes() for path in files} == before
 
-
-from pathlib import Path
