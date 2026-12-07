@@ -67,8 +67,7 @@ def build_sequence_samples(
     if split not in (None, "train", "validation", "test"):
         raise ValueError("split must be train, validation, test, or None")
 
-    count = len(session.windows)
-    if len(session.features) != count or len(session.model_inputs) != count:
+    # The preparation plan assigns a whole session to the UTC date of its\n    # capture start. A session spanning dates could therefore overlap a later\n    # split day; fail closed rather than silently weakening day separation.\n    if session.started_at.date() != session.ended_at.date():\n        raise ValueError("session spans UTC dates and cannot be safely assigned by a day-based split")\n\n    count = len(session.windows)\n    if len(session.features) != count or len(session.model_inputs) != count:
         raise ValueError("loaded session windows, features, and model inputs must align")
     if count < 2:
         return SequenceBuildReport(session_name=session.session_name, samples=(),
