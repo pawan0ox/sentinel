@@ -9,8 +9,6 @@ from dataclasses import dataclass
 from typing import Iterable
 
 import torch
-from torch import nn
-
 from .dataset.normalization import NormalizedSequenceSample, NormalizedSplitDataset
 from .objective import CombinedTPADObjective
 
@@ -36,6 +34,14 @@ class AnomalyThreshold:
     sample_count: int
     graph_weight: float
     temporal_weight: float
+
+    def __post_init__(self) -> None:
+        _finite_nonnegative(self.threshold, "threshold")
+        if not torch.isfinite(torch.tensor(self.percentile)) or not 0.0 < self.percentile <= 100.0:
+            raise ValueError("percentile must be greater than 0 and at most 100")
+        if type(self.sample_count) is not int or self.sample_count < 1:
+            raise ValueError("sample_count must be a positive integer")
+        _validate_weights(self.graph_weight, self.temporal_weight)
 
     def is_anomaly(self, score: float) -> bool:
         """Return true when a score meets or exceeds the calibrated threshold."""
@@ -93,13 +99,17 @@ def score_sample(
     if not torch.isfinite(torch.tensor(temporal_error)) or temporal_error < 0:
         raise FloatingPointError("temporal prediction error must be finite and non-negative")
 
+    combined_score = graph_weight * graph_error + temporal_weight * temporal_error
+    if not torch.isfinite(torch.tensor(combined_score)):
+        raise FloatingPointError("weighted anomaly score is not finite")
+
     return AnomalyScore(
         session_name=sample.session_name,
         current_start=sample.current_start.isoformat(),
         target_start=sample.target_start.isoformat(),
         graph_error=graph_error,
         temporal_error=temporal_error,
-        score=graph_weight * graph_error + temporal_weight * temporal_error,
+        score=combined_score,
     )
 
 
