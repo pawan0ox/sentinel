@@ -47,6 +47,8 @@ class TrainingConfig:
             raise ValueError("learning_rate must be finite and positive")
         if self.weight_decay < 0 or not torch.isfinite(torch.tensor(self.weight_decay)):
             raise ValueError("weight_decay must be finite and non-negative")
+        if type(self.shuffle) is not bool or type(self.deterministic) is not bool:
+            raise ValueError("shuffle and deterministic must be booleans")
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,11 +86,10 @@ def seed_everything(seed: int, *, deterministic: bool = True) -> None:
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
-    if deterministic:
-        torch.use_deterministic_algorithms(True)
-        if hasattr(torch.backends, "cudnn"):
-            torch.backends.cudnn.deterministic = True
-            torch.backends.cudnn.benchmark = False
+    torch.use_deterministic_algorithms(deterministic)
+    if hasattr(torch.backends, "cudnn"):
+        torch.backends.cudnn.deterministic = deterministic
+        torch.backends.cudnn.benchmark = not deterministic
 
 
 def _validate_samples(samples, expected_split: str) -> tuple:
