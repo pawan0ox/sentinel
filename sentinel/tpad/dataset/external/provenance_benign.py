@@ -204,7 +204,7 @@ def load_provenance_benign_tsv(
         else:
             graph_src, graph_dst = src, dst
             graph_relation, event_type, _, _ = _RELATIONS[relation]
-            process_entity = src if src_type == "PROC" else dst if dst_type == "PROC" else None
+            process_entity = (dst if relation == "EVENT_CLONE" else src) if src_type == "PROC" else dst if dst_type == "PROC" else None
 
         def node_key(entity_id: str) -> str:
             entity_type = entities[entity_id][0]
