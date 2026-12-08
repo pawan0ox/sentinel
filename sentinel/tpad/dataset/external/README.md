@@ -13,21 +13,23 @@ This integration imports the Linux audit-derived provenance corpus published by 
 Upstream source: https://github.com/ubc-provenance/PIDSMaker/tree/spider/scripts/provenance_capture
 Dataset documentation: https://ubc-provenance.github.io/PIDSMaker/guide/datasets/
 
-## Acquire the source corpus
+## Acquire and export the source corpus
 
-PIDSMaker distributes PROVENANCE_BENIGN as a small preprocessed dataset (about 2 MB) through its Hugging Face dataset repository. The documented acquisition command is:
+PIDSMaker distributes PROVENANCE_BENIGN as a small preprocessed dataset (about 2 MB) through its Hugging Face dataset repository:
 
     python3 -m pip install pidsmaker
     pidsmaker download PROVENANCE_BENIGN
 
-PIDSMaker currently documents Python 3.11–3.13. Sentinel's existing environment uses Python 3.14, so use a separate Python 3.13 environment if PIDSMaker's dependencies do not support 3.14. Do not change Sentinel's environment just to obtain this dataset.
+PIDSMaker currently documents Python 3.11–3.13. Sentinel's existing environment uses Python 3.14, so use a separate Python 3.13 environment if PIDSMaker dependencies do not support 3.14. Do not change Sentinel's environment just to obtain this dataset.
 
-The downloader stores Parquet tables under the PIDSMaker datasets cache. The adapter in this directory consumes the upstream spider-branch audit-parser TSV export format:
+The downloader stores Parquet tables under the PIDSMaker datasets cache. Export them to the TSV interchange format:
 
-- entities.tsv: entity_id, entity_type, entity_text
-- edges.tsv: src_id, event_type, dst_id, Unix timestamp
+    python3 -m pip install pyarrow
+    python3 -m sentinel.tpad.dataset.external.export_pidsmaker_parquet \
+      ~/.cache/pidsmaker/datasets/PROVENANCE_BENIGN \
+      ~/sentinel-data/tpad/external/provenance_benign
 
-The downloaded Parquet dataset is not itself these TSV files. Export it using its manifest and source table schema before invoking the adapter. The upstream spider branch also documents how these TSV exports are produced from auditd logs. Do not invent missing identifiers, process ancestry, or timestamps.
+The exporter reads the dataset manifest and four provenance tables, preserves source entity IDs and operations, and converts nanosecond event timestamps to Unix seconds. If using a custom PIDSMaker cache, replace the first path with that dataset directory.
 
 **Safety:** Do not run the upstream workload-generation scripts on your everyday Ubuntu VM. Their README explicitly warns that they modify system state and include attack-like commands. Use a disposable test VM only if reproducing the original collection.
 
@@ -36,15 +38,16 @@ The downloaded Parquet dataset is not itself these TSV files. Export it using it
     from sentinel.tpad.dataset.external import load_provenance_benign_tsv
     from sentinel.tpad.dataset.sequence import build_sequence_samples
 
-    result = load_provenance_benign_tsv("/path/to/provenance_data")
+    result = load_provenance_benign_tsv(
+        "~/sentinel-data/tpad/external/provenance_benign"
+    )
     print(result.entity_count, result.imported_edge_count)
     print(result.skipped_relations)
 
-    # The returned LoadedSession already contains Sentinel model inputs.
     sequences = build_sequence_samples(result.session, stride_seconds=10.0)
     print(sequences.sample_count)
 
-The returned model inputs are built using Sentinel's TemporalGraphBuilder, TemporalFeatureExtractor, and GraphInputBuilder. Use the resulting samples only in a separately tracked external-pretraining experiment. Do not merge them into local reviewed train/validation/test splits.
+The returned model inputs are built using Sentinel's TemporalGraphBuilder, TemporalFeatureExtractor, and GraphInputBuilder. Use the samples only in a separately tracked external-pretraining experiment. Do not merge them into local reviewed train/validation/test splits.
 
 ## Mapping policy
 
@@ -58,10 +61,10 @@ The returned model inputs are built using Sentinel's TemporalGraphBuilder, Tempo
 | EVENT_RECVFROM, EVENT_RECVMSG | network → process: connected_to | Direction retained |
 | Other relations, including EVENT_OPEN | skipped and counted | No invented Sentinel relation |
 
-The numeric process IDs are deterministic internal surrogates derived from upstream proc_N identifiers. They are not real host PIDs and must never be correlated with live Sentinel processes.
+Numeric process IDs are deterministic internal surrogates derived from upstream proc_N identifiers. They are not real host PIDs and must never be correlated with live Sentinel processes.
 
 ## Licensing and citation
 
 The upstream dataset card says its preprocessed files are distributed under the terms of their original source releases. Check those terms before redistributing downloaded corpus files. This repository contains the adapter and instructions, not a mirrored copy of the third-party data.
 
-Cite PIDSMaker and the original audit-capture source in any research report. See the upstream dataset documentation and spider-branch README for collection details and bibliography.
+Cite PIDSMaker and the original audit-capture source in research reports. See upstream documentation and the spider-branch README for collection details and bibliography.
