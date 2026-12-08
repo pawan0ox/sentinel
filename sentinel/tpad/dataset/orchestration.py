@@ -32,6 +32,10 @@ class SplitDataset:
     utc_days: tuple[str, ...]
     sessions: tuple[LoadedSession, ...]
     samples: tuple[TemporalSequenceSample, ...]
+    reviewed_window_count: int = 0
+    excluded_review_window_count: int = 0
+    approved_event_count: int = 0
+    unapproved_event_count: int = 0
 
     @property
     def session_count(self) -> int:
@@ -184,6 +188,10 @@ def build_training_dataset(
     grouped_sessions: dict[str, list[LoadedSession]] = {name: [] for name in _SPLITS}
     grouped_samples: dict[str, list[TemporalSequenceSample]] = {name: [] for name in _SPLITS}
     grouped_days: dict[str, set[str]] = {name: set() for name in _SPLITS}
+    reviewed_window_counts = {name: 0 for name in _SPLITS}
+    excluded_window_counts = {name: 0 for name in _SPLITS}
+    approved_event_counts = {name: 0 for name in _SPLITS}
+    unapproved_event_counts = {name: 0 for name in _SPLITS}
     seen_paths: set[Path] = set()
 
     for row in eligible_rows:
@@ -228,6 +236,10 @@ def build_training_dataset(
             ) from exc
 
         approved_indices = selection.approved_window_indices
+        reviewed_window_counts[split] += len(approved_indices)
+        excluded_window_counts[split] += len(selection.excluded_window_indices)
+        approved_event_counts[split] += selection.approved_event_count
+        unapproved_event_counts[split] += selection.unapproved_event_count
         if not approved_indices:
             raise TrainingDatasetError(
                 f"session {name} has no windows whose contributing events are "
@@ -280,6 +292,10 @@ def build_training_dataset(
             utc_days=tuple(sorted(grouped_days[name])),
             sessions=tuple(grouped_sessions[name]),
             samples=samples,
+            reviewed_window_count=reviewed_window_counts[name],
+            excluded_review_window_count=excluded_window_counts[name],
+            approved_event_count=approved_event_counts[name],
+            unapproved_event_count=unapproved_event_counts[name],
         )
 
     return TrainingDatasetBundle(
