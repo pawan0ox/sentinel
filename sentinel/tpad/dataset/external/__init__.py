@@ -2,11 +2,11 @@
 from .provenance_benign import (
     ExternalProvenanceImport,
     ProvenanceImportError,
-    load_provenance_benign_tsv,
+    load_provenance_benign_parquet,
 )
 
 __all__ = [
     "ExternalProvenanceImport",
     "ProvenanceImportError",
-    "load_provenance_benign_tsv",
+    "load_provenance_benign_parquet",
 ]
