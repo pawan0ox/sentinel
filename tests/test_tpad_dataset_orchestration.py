@@ -103,7 +103,7 @@ def plan_for(root):
             }
             for index, event in enumerate(events, 1)
         ]
-        decision_bytes = ("".join(json.dumps(item) + "\\n" for item in decisions)).encode()
+        decision_bytes = ("".join(json.dumps(item) + "\n" for item in decisions)).encode()
         (review_root / f'{row["session_name"]}-decisions.jsonl').write_bytes(decision_bytes)
         summary_rows.append({
             "session_name": row["session_name"],
