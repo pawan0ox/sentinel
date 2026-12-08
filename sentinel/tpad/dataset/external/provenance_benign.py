@@ -92,6 +92,13 @@ def _node_key(entity_id: str, kind: str) -> str:
     return f"{'file' if kind == 'FILE' else 'sock'}:{entity_id}"
 
 
+def _bounded_text(value: Any, fallback: str, *, limit: int = 4096) -> str:
+    """Convert untrusted upstream text to a value accepted by SecurityEvent."""
+    text = str(value) if value is not None else ""
+    text = text.strip() or fallback
+    return text[:limit]
+
+
 def load_provenance_benign_parquet(
     source_dir: str | Path,
     *,
@@ -143,14 +150,16 @@ def load_provenance_benign_parquet(
             if entity_id in entities:
                 raise ProvenanceImportError(f"duplicate entity identifier: {entity_id}")
             if kind == "PROC":
-                label = " ".join(str(value) for value in (row.get("path"), row.get("cmd")) if value)
+                # Prefer the executable path. Commands can contain enormous
+                # concatenated argument strings in provenance exports.
+                label = _bounded_text(row.get("path") or row.get("cmd"), entity_id)
                 _pid(entity_id)
             elif kind == "FILE":
-                label = str(row.get("path") or entity_id)
+                label = _bounded_text(row.get("path"), entity_id)
             else:
-                label = " ".join(str(row.get(key) or "") for key in (
+                label = _bounded_text(" ".join(str(row.get(key) or "") for key in (
                     "src_addr", "src_port", "dst_addr", "dst_port"
-                )).strip() or entity_id
+                )), entity_id)
             entities[entity_id] = (kind, label)
 
     # Relations are accepted only for observed endpoint-kind combinations.
@@ -233,9 +242,9 @@ def load_provenance_benign_parquet(
             event_type=event_type,
             pid=pid,
             ppid=ppid,
-            process_name=entities[actor_id][1] or actor_id,
+            process_name=_bounded_text(entities[actor_id][1], actor_id),
             source="external_provenance_pidsmaker",
-            target=entities[target_id][1],
+            target=_bounded_text(entities[target_id][1], target_id),
             metadata={
                 "external_dataset": "PROVENANCE_BENIGN",
                 "external_entity_id": actor_id,
