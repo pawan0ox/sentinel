@@ -201,3 +201,179 @@ def affected_epoch_aligned_windows(
         current += stride_seconds
         index += 1
     return tuple(rows)
+
+
+@dataclass(frozen=True, slots=True)
+class ReviewWindowSelection:
+    """Event-review-gated windows selected for benign training."""
+
+    approved_window_indices: tuple[int, ...]
+    excluded_window_indices: tuple[int, ...]
+    approved_event_count: int
+    unapproved_event_count: int
+
+
+def load_review_window_selection(
+    session_dir: str,
+    sidecar_dir: str,
+    *,
+    window_seconds: int = 60,
+    stride_seconds: int = 10,
+) -> ReviewWindowSelection:
+    """Validate a review sidecar and select windows with explicit event approval.
+
+    Human approvals live in sidecar_dir/approvals.json, separate from the
+    generated decisions and raw collection. A window is eligible only when
+    every event in its [start, end) interval is explicitly approved_benign.
+    Any window overlapping a verified quarantine interval is excluded.
+    """
+    import hashlib
+    import json
+    from pathlib import Path
+
+    from .loader import _parse_timestamp, _window_ends
+
+    directory = Path(session_dir)
+    sidecar = Path(sidecar_dir)
+    session_name = directory.name
+    events_path = directory / "events.jsonl"
+    manifest_path = directory / "manifest.json"
+    decisions_path = sidecar / f"{session_name}-decisions.jsonl"
+    summary_path = sidecar / "review-summary.json"
+    approvals_path = sidecar / "approvals.json"
+
+    for required in (events_path, manifest_path, decisions_path, summary_path):
+        if not required.is_file():
+            raise ValueError(f"review integration is missing required file: {required}")
+
+    raw_events = events_path.read_bytes()
+    raw_decisions = decisions_path.read_bytes()
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    summary_rows = {
+        row.get("session_name"): row for row in summary.get("sessions", [])
+        if isinstance(row, Mapping)
+    }
+    summary_row = summary_rows.get(session_name)
+    if summary_row is None:
+        raise ValueError(f"review summary has no entry for session {session_name}")
+    if hashlib.sha256(raw_events).hexdigest() != summary_row.get("source_events_sha256"):
+        raise ValueError(f"source event hash differs from review summary for {session_name}")
+    if hashlib.sha256(raw_decisions).hexdigest() != summary_row.get("decision_sidecar_sha256"):
+        raise ValueError(f"decision sidecar hash differs from review summary for {session_name}")
+
+    events = [
+        json.loads(line)
+        for line in raw_events.splitlines() if line.strip()
+    ]
+    decisions = [
+        json.loads(line)
+        for line in raw_decisions.splitlines() if line.strip()
+    ]
+    if len(events) != len(decisions):
+        raise ValueError(f"review decision count does not match source events for {session_name}")
+
+    event_ids: list[str] = []
+    for index, (event, decision) in enumerate(zip(events, decisions), 1):
+        event_id = event.get("event_id")
+        if not isinstance(event_id, str) or not event_id:
+            raise ValueError(f"source event {index} has no stable event_id")
+        if event.get("event_id") != decision.get("event_id"):
+            raise ValueError(f"review decision event_id mismatch at line {index}")
+        if decision.get("line_number") != index:
+            raise ValueError(f"review decision line_number mismatch at line {index}")
+        event_ids.append(event_id)
+    if len(set(event_ids)) != len(event_ids):
+        raise ValueError(f"duplicate source event IDs in {session_name}")
+
+    approval_doc: Mapping[str, Any] = {}
+    if approvals_path.is_file():
+        approval_doc = json.loads(approvals_path.read_text(encoding="utf-8"))
+        if approval_doc.get("schema_version") != 1:
+            raise ValueError("unsupported approvals.json schema_version")
+    session_approval = approval_doc.get("sessions", {}).get(session_name, {})
+    if not isinstance(session_approval, Mapping):
+        raise ValueError(f"invalid approval record for {session_name}")
+    approved_ids_raw = session_approval.get("approved_benign_event_ids", [])
+    if not isinstance(approved_ids_raw, list) or any(
+        not isinstance(item, str) or not item for item in approved_ids_raw
+    ):
+        raise ValueError(f"approved_benign_event_ids must be a list of event IDs for {session_name}")
+    approved_ids = set(approved_ids_raw)
+    unknown_ids = approved_ids - set(event_ids)
+    if unknown_ids:
+        raise ValueError(f"approvals contain unknown event IDs for {session_name}")
+    if approved_ids:
+        reviewer = session_approval.get("reviewer")
+        reviewed_at = _timestamp(session_approval.get("reviewed_at"))
+        if not isinstance(reviewer, str) or not reviewer.strip() or reviewed_at is None:
+            raise ValueError(f"event approvals require reviewer and timezone-aware reviewed_at for {session_name}")
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    started = _parse_timestamp(manifest.get("started_at"), "started_at")
+    ended = _parse_timestamp(manifest.get("ended_at"), "ended_at")
+    ends = _window_ends(
+        started, ended, window_seconds=window_seconds, stride_seconds=stride_seconds
+    )
+
+    quarantine_windows: set[int] = set()
+    quarantine_path = sidecar / "quarantine.json"
+    if quarantine_path.is_file():
+        quarantine = json.loads(quarantine_path.read_text(encoding="utf-8"))
+        if quarantine.get("session_name") == session_name:
+            q_ids_raw = quarantine.get("event_ids", [])
+            q_ids = {
+                item if isinstance(item, str) else item.get("event_id")
+                for item in q_ids_raw if isinstance(item, (str, Mapping))
+            }
+            q_ids.discard(None)
+            source_by_id = {event["event_id"]: event for event in events}
+            if not q_ids or not q_ids.issubset(source_by_id):
+                raise ValueError(f"quarantine event IDs do not match source events for {session_name}")
+            actual_q_ids = {
+                event["event_id"] for event in events
+                if str(event.get("event_type", "")).startswith("process.")
+                and event.get("process_name") == "(sd-close)"
+            }
+            if q_ids != actual_q_ids:
+                raise ValueError(f"quarantine IDs do not exactly match source rule for {session_name}")
+            q_start = quarantine.get("start")
+            q_end = quarantine.get("end")
+            expected = affected_epoch_aligned_windows(
+                started.isoformat(), ended.isoformat(), q_start, q_end,
+                window_seconds=window_seconds, stride_seconds=stride_seconds,
+            )
+            recorded = quarantine.get("overlapping_windows", [])
+            if recorded != list(expected):
+                raise ValueError(f"quarantine windows do not match loader alignment for {session_name}")
+            quarantine_windows = {row["window_index"] for row in expected}
+            expected_pairs = [
+                index for index in range(max(0, len(ends) - 1))
+                if index in quarantine_windows or index + 1 in quarantine_windows
+            ]
+            if quarantine.get("affected_adjacent_sequence_pair_indices") != expected_pairs:
+                raise ValueError(f"quarantine sequence-pair indices do not match loader alignment for {session_name}")
+
+    approved_windows: list[int] = []
+    excluded_windows: list[int] = []
+    unapproved_event_ids: set[str] = set()
+    for index, end in enumerate(ends):
+        start = end - timedelta(seconds=window_seconds)
+        window_events = []
+        for event in events:
+            occurred = _timestamp(event.get("timestamp"))
+            if occurred is not None and start <= occurred < end:
+                window_events.append(event["event_id"])
+        if index in quarantine_windows or any(event_id not in approved_ids for event_id in window_events):
+            excluded_windows.append(index)
+            unapproved_event_ids.update(
+                event_id for event_id in window_events if event_id not in approved_ids
+            )
+        else:
+            approved_windows.append(index)
+
+    return ReviewWindowSelection(
+        approved_window_indices=tuple(approved_windows),
+        excluded_window_indices=tuple(excluded_windows),
+        approved_event_count=len(approved_ids),
+        unapproved_event_count=len(unapproved_event_ids),
+    )
