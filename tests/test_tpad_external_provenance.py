@@ -98,3 +98,27 @@ def test_import_rejects_wrong_manifest_database(tmp_path):
     (tmp_path / "manifest.json").write_text('{"database":"OTHER"}', encoding="utf-8")
     with pytest.raises(ProvenanceImportError, match="not PROVENANCE_BENIGN"):
         load_provenance_benign_parquet(tmp_path)
+
+
+
+def test_import_bounds_oversized_subject_command_fields(tmp_path):
+    _write_corpus(tmp_path)
+    subjects_path = tmp_path / "subject_node_table" / "part-00000.parquet"
+    table = pq.read_table(subjects_path)
+    import pyarrow as pa
+
+    rows = table.to_pylist()
+    rows[1]["cmd"] = "x" * 12000
+    pq.write_table(pa.Table.from_pylist(rows), subjects_path)
+
+    result = load_provenance_benign_parquet(tmp_path)
+    assert result.imported_edge_count == 4
+    process_events = [
+        record.event
+        for window in result.session.windows
+        for record in window.events
+        if record.event.process_name is not None
+    ]
+    assert process_events
+    assert all(len(event.process_name) <= 4096 for event in process_events)
+    assert all(event.target is None or len(event.target) <= 4096 for event in process_events)
