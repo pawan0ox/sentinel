@@ -401,7 +401,14 @@ def load_review_window_selection(
             occurred = _timestamp(event.get("timestamp"))
             if occurred is not None and start <= occurred < end:
                 window_events.append(event["event_id"])
-        if index in quarantine_windows or any(event_id not in approved_ids for event_id in window_events):
+        # Empty windows contain no evidence to approve.  Treat them as
+        # ineligible rather than allowing Python's all([]) semantics (or an
+        # equivalent "no unapproved events" check) to fail open.
+        if (
+            index in quarantine_windows
+            or not window_events
+            or any(event_id not in approved_ids for event_id in window_events)
+        ):
             excluded_windows.append(index)
             unapproved_event_ids.update(
                 event_id for event_id in window_events if event_id not in approved_ids
