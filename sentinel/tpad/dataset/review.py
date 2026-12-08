@@ -256,6 +256,8 @@ def load_review_window_selection(
     summary_row = summary_rows.get(session_name)
     if summary_row is None:
         raise ValueError(f"review summary has no entry for session {session_name}")
+    if summary_row.get("events") != len(raw_events.splitlines()):
+        raise ValueError(f"review summary event count differs from source for {session_name}")
     if hashlib.sha256(raw_events).hexdigest() != summary_row.get("source_events_sha256"):
         raise ValueError(f"source event hash differs from review summary for {session_name}")
     if hashlib.sha256(raw_decisions).hexdigest() != summary_row.get("decision_sidecar_sha256"):
@@ -295,7 +297,10 @@ def load_review_window_selection(
         approval_doc = json.loads(approvals_path.read_text(encoding="utf-8"))
         if approval_doc.get("schema_version") != 1:
             raise ValueError("unsupported approvals.json schema_version")
-    session_approval = approval_doc.get("sessions", {}).get(session_name, {})
+    approval_sessions = approval_doc.get("sessions", {})
+    if not isinstance(approval_sessions, Mapping):
+        raise ValueError("approvals.json sessions must be an object")
+    session_approval = approval_sessions.get(session_name, {})
     if not isinstance(session_approval, Mapping):
         raise ValueError(f"invalid approval record for {session_name}")
     approved_ids_raw = session_approval.get("approved_benign_event_ids", [])
@@ -322,9 +327,16 @@ def load_review_window_selection(
 
     quarantine_windows: set[int] = set()
     quarantine_path = sidecar / "quarantine.json"
+    matched_quarantine = False
     if quarantine_path.is_file():
         quarantine = json.loads(quarantine_path.read_text(encoding="utf-8"))
         if quarantine.get("session_name") == session_name:
+            matched_quarantine = True
+            if (
+                quarantine.get("window_seconds") != window_seconds
+                or quarantine.get("stride_seconds") != stride_seconds
+            ):
+                raise ValueError(f"quarantine window configuration differs from loader for {session_name}")
             q_ids_raw = quarantine.get("event_ids", [])
             q_ids = {
                 item if isinstance(item, str) else item.get("event_id")
@@ -348,6 +360,15 @@ def load_review_window_selection(
                 raise ValueError(f"quarantined events cannot be approved benign for {session_name}")
             q_start = quarantine.get("start")
             q_end = quarantine.get("end")
+            q_start_dt, q_end_dt = _timestamp(q_start), _timestamp(q_end)
+            if q_start_dt is None or q_end_dt is None or q_start_dt > q_end_dt:
+                raise ValueError(f"invalid quarantine interval for {session_name}")
+            if any(
+                (occurred := _timestamp(source_by_id[event_id].get("timestamp"))) is None
+                or not q_start_dt <= occurred <= q_end_dt
+                for event_id in q_ids
+            ):
+                raise ValueError(f"quarantine interval does not contain all quarantined events for {session_name}")
             expected = affected_epoch_aligned_windows(
                 started.isoformat(), ended.isoformat(), q_start, q_end,
                 window_seconds=window_seconds, stride_seconds=stride_seconds,
@@ -362,8 +383,13 @@ def load_review_window_selection(
             ]
             if quarantine.get("affected_adjacent_sequence_pair_indices") != expected_pairs:
                 raise ValueError(f"quarantine sequence-pair indices do not match loader alignment for {session_name}")
+    decision_quarantine_ids = {
+        item["event_id"] for item in decisions if item.get("status") == QUARANTINED
+    }
+    if not matched_quarantine and decision_quarantine_ids:
+        raise ValueError(f"quarantined decisions have no matching quarantine manifest for {session_name}")
 
-    approved_windows: list[int] = []
+    approved_windows: list[int] =
     excluded_windows: list[int] = []
     unapproved_event_ids: set[str] = set()
     for index, end in enumerate(ends):
