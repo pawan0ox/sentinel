@@ -7,13 +7,14 @@ model, optimizer, or training loop.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 from typing import Any, Mapping
 
 from .loader import LoadedSession, load_session
 from .sequence import SplitName, TemporalSequenceSample, build_sequence_samples
+from .review import load_review_window_selection
 
 
 _SPLITS: tuple[SplitName, ...] = ("train", "validation", "test")
@@ -153,6 +154,7 @@ def _validate_plan(plan: Mapping[str, Any]) -> tuple[list[dict[str, Any]], int]:
 def build_training_dataset(
     plan: Mapping[str, Any],
     *,
+    review_sidecar_dir: str | Path,
     window_seconds: int = 60,
     stride_seconds: int = 10,
     max_events: int = 2_000_000,
@@ -161,11 +163,19 @@ def build_training_dataset(
     """Load the exact sessions in a ready plan and assemble split-safe samples.
 
     No session is discovered implicitly: only explicit plan rows are used.
-    Raw sessions are read-only. This function does not fit feature normalizers,
-    construct model objects, or execute training.
+    Every event contributing to a training window must have an explicit
+    human approval in review_sidecar_dir/approvals.json. Quarantined windows
+    are excluded, and sequence samples are built only within contiguous runs
+    of approved windows. Raw sessions and generated decision sidecars are
+    read-only. This function does not fit normalizers or execute training.
     """
     if not isinstance(plan, Mapping):
         raise TypeError("plan must be a mapping")
+    if not isinstance(review_sidecar_dir, (str, Path)) or not str(review_sidecar_dir).strip():
+        raise TrainingDatasetError("review_sidecar_dir is required for event-level review")
+    review_root = Path(review_sidecar_dir).expanduser().resolve()
+    if not review_root.is_dir():
+        raise TrainingDatasetError(f"review sidecar directory does not exist: {review_root}")
     eligible_rows, excluded_count = _validate_plan(plan)
 
     grouped_sessions: dict[str, list[LoadedSession]] = {name: [] for name in _SPLITS}
@@ -202,11 +212,57 @@ def build_training_dataset(
                 f"session {name} spans UTC dates and cannot be assigned safely"
             )
 
-        sequence_report = build_sequence_samples(
-            loaded, stride_seconds=float(stride_seconds), split=split
+        try:
+            selection = load_review_window_selection(
+                str(session_path),
+                str(review_root),
+                window_seconds=window_seconds,
+                stride_seconds=stride_seconds,
+            )
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            raise TrainingDatasetError(
+                f"event-level review validation failed for session {name}: {exc}"
+            ) from exc
+
+        approved_indices = selection.approved_window_indices
+        if not approved_indices:
+            raise TrainingDatasetError(
+                f"session {name} has no windows whose contributing events are "
+                "all explicitly approved_benign; pending/manual-review events "
+                "and quarantined windows are excluded"
+            )
+
+        reviewed = replace(
+            loaded,
+            windows=tuple(loaded.windows[i] for i in approved_indices),
+            features=tuple(loaded.features[i] for i in approved_indices),
+            model_inputs=tuple(loaded.model_inputs[i] for i in approved_indices),
         )
-        grouped_sessions[split].append(loaded)
-        grouped_samples[split].extend(sequence_report.samples)
+        grouped_sessions[split].append(reviewed)
+
+        # A removed window creates a temporal gap. Build samples separately
+        # within each contiguous run so the sequence builder never bridges it.
+        run_start = 0
+        while run_start < len(approved_indices):
+            run_end = run_start + 1
+            while (
+                run_end < len(approved_indices)
+                and approved_indices[run_end] == approved_indices[run_end - 1] + 1
+            ):
+                run_end += 1
+            if run_end - run_start >= 2:
+                segment = replace(
+                    loaded,
+                    windows=tuple(loaded.windows[i] for i in approved_indices[run_start:run_end]),
+                    features=tuple(loaded.features[i] for i in approved_indices[run_start:run_end]),
+                    model_inputs=tuple(loaded.model_inputs[i] for i in approved_indices[run_start:run_end]),
+                )
+                sequence_report = build_sequence_samples(
+                    segment, stride_seconds=float(stride_seconds), split=split
+                )
+                grouped_samples[split].extend(sequence_report.samples)
+            run_start = run_end
+
         grouped_days[split].add(row["utc_date"])
 
     datasets: dict[str, SplitDataset] = {}
