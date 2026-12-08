@@ -391,7 +391,7 @@ def load_review_window_selection(
     if not matched_quarantine and decision_quarantine_ids:
         raise ValueError(f"quarantined decisions have no matching quarantine manifest for {session_name}")
 
-    approved_windows: list[int] =
+    approved_windows: list[int] = []
     excluded_windows: list[int] = []
     unapproved_event_ids: set[str] = set()
     for index, end in enumerate(ends):
