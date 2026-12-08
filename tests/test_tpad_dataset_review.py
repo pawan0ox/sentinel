@@ -117,7 +117,7 @@ def test_empty_windows_are_not_approved_without_human_event_approvals(tmp_path):
         "event_type": "process.created",
         "timestamp": "2026-12-01T00:01:05+00:00",
     }
-    raw_events = (json.dumps(event) + "\\n").encode()
+    raw_events = (json.dumps(event) + "\n").encode()
     events_path = session / "events.jsonl"
     events_path.write_bytes(raw_events)
 
@@ -129,7 +129,7 @@ def test_empty_windows_are_not_approved_without_human_event_approvals(tmp_path):
         "reasons": ["test_event_requires_review"],
         "approved_benign": False,
     }
-    decision_bytes = (json.dumps(decision) + "\\n").encode()
+    decision_bytes = (json.dumps(decision) + "\n").encode()
     (sidecar / f"{session_name}-decisions.jsonl").write_bytes(decision_bytes)
     (sidecar / "review-summary.json").write_text(
         json.dumps({
