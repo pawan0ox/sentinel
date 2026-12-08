@@ -218,3 +218,31 @@ def test_orchestrator_does_not_modify_raw_session_files(tmp_path):
 
     assert {path: path.read_bytes() for path in files} == before
 
+
+
+def test_orchestrator_excludes_windows_with_unapproved_events(tmp_path):
+    plan = plan_for(tmp_path)
+    review_root = Path(plan["review_sidecar_dir"])
+    approvals_path = review_root / "approvals.json"
+    approvals = json.loads(approvals_path.read_text())
+    session_name = "train-session"
+    approved = approvals["sessions"][session_name]["approved_benign_event_ids"]
+    # The first event occurs in the first eligible window. Removing its
+    # approval must exclude that window rather than treating it as benign.
+    approved.pop(0)
+    approvals_path.write_text(json.dumps(approvals), encoding="utf-8")
+
+    bundle = build_training_dataset(plan)
+
+    assert bundle.train.session_count == 1
+    assert bundle.train.sample_count < 7
+    assert all(sample.current_start.second != 0 or sample.current_start.minute != 0
+               for sample in bundle.train.samples)
+
+
+def test_orchestrator_requires_review_sidecar(tmp_path):
+    plan = plan_for(tmp_path)
+    plan.pop("review_sidecar_dir")
+
+    with pytest.raises(TrainingDatasetError, match="review_sidecar_dir is required"):
+        build_training_dataset(plan)
