@@ -146,9 +146,10 @@ def test_orchestrator_builds_three_disjoint_split_datasets(tmp_path):
     assert bundle.train.session_count == 1
     assert bundle.validation.session_count == 1
     assert bundle.test.session_count == 1
-    assert bundle.train.sample_count == 7
-    assert bundle.validation.sample_count == 7
-    assert bundle.test.sample_count == 7
+    # The final window has no events and is correctly excluded by review gating.
+    assert bundle.train.sample_count == 6
+    assert bundle.validation.sample_count == 6
+    assert bundle.test.sample_count == 6
     assert bundle.train.samples[0].split == "train"
     assert bundle.validation.samples[0].split == "validation"
     assert bundle.test.samples[0].split == "test"
