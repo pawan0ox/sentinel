@@ -94,6 +94,7 @@ def test_fit_transform_does_not_mutate_original_vectors():
 
 
 def test_temporal_transform_applies_log1p_only_to_selected_counts():
+    from math import log1p
     from sentinel.tpad import TemporalFeatureTransformer
 
     source = FeatureVector(
