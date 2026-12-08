@@ -83,3 +83,74 @@ def test_quarantine_windows_match_loader_epoch_alignment():
         "2026-12-07T05:45:10+00:00",
         "2026-12-07T05:45:20+00:00",
     ]
+
+
+def test_empty_windows_are_not_approved_without_human_event_approvals(tmp_path):
+    import hashlib
+    import json
+    from pathlib import Path
+
+    from sentinel.tpad.dataset.review import load_review_window_selection
+
+    session_name = "empty-window-session"
+    session = tmp_path / session_name
+    sidecar = tmp_path / "review-sidecar"
+    session.mkdir()
+    sidecar.mkdir()
+
+    started = "2026-12-01T00:00:00+00:00"
+    ended = "2026-12-01T00:02:10+00:00"
+    (session / "manifest.json").write_text(
+        json.dumps({
+            "format": "sentinel-security-event-jsonl-v1",
+            "quality": "complete",
+            "started_at": started,
+            "ended_at": ended,
+        }),
+        encoding="utf-8",
+    )
+
+    # This event appears in some overlapping windows, leaving other windows
+    # empty. With no approvals.json, neither kind of window is eligible.
+    event = {
+        "event_id": "event-1",
+        "event_type": "process.created",
+        "timestamp": "2026-12-01T00:01:05+00:00",
+    }
+    raw_events = (json.dumps(event) + "\\n").encode()
+    events_path = session / "events.jsonl"
+    events_path.write_bytes(raw_events)
+
+    decision = {
+        "session_name": session_name,
+        "line_number": 1,
+        "event_id": "event-1",
+        "status": "manual_review_required",
+        "reasons": ["test_event_requires_review"],
+        "approved_benign": False,
+    }
+    decision_bytes = (json.dumps(decision) + "\\n").encode()
+    (sidecar / f"{session_name}-decisions.jsonl").write_bytes(decision_bytes)
+    (sidecar / "review-summary.json").write_text(
+        json.dumps({
+            "sessions": [{
+                "session_name": session_name,
+                "events": 1,
+                "source_events_sha256": hashlib.sha256(raw_events).hexdigest(),
+                "decision_sidecar_sha256": hashlib.sha256(decision_bytes).hexdigest(),
+            }]
+        }),
+        encoding="utf-8",
+    )
+
+    selection = load_review_window_selection(
+        str(session),
+        str(sidecar),
+        window_seconds=60,
+        stride_seconds=10,
+    )
+
+    assert selection.approved_event_count == 0
+    assert selection.unapproved_event_count == 1
+    assert selection.approved_window_indices == ()
+    assert selection.excluded_window_indices
