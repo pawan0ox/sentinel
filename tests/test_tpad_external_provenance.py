@@ -2,62 +2,99 @@ from datetime import datetime, timezone
 
 import pytest
 
+pq = pytest.importorskip("pyarrow.parquet")
+
 from sentinel.tpad.dataset.external import (
     ProvenanceImportError,
-    load_provenance_benign_tsv,
+    load_provenance_benign_parquet,
 )
-from sentinel.tpad.dataset.sequence import build_sequence_samples
+
+
+def _write_table(root, name, rows):
+    import pyarrow as pa
+
+    directory = root / name
+    directory.mkdir(parents=True)
+    pq.write_table(pa.Table.from_pylist(rows), directory / "part-00000.parquet")
 
 
 def _write_corpus(root):
-    (root / "entities.tsv").write_text(
-        "entity_id\tentity_type\tentity_text\n"
-        "proc_1\tPROC\t/bin/bash\n"
-        "proc_2\tPROC\t/usr/bin/cat\n"
-        "file_1\tFILE\t/etc/hosts\n"
-        "sock_1\tSOCK\t127.0.0.1 40000 127.0.0.1 8080\n",
+    base_ns = int(datetime(2026, 3, 16, 18, 51, tzinfo=timezone.utc).timestamp()) * 1_000_000_000
+    subjects = [
+        {"node_uuid": "proc_1", "hash_id": "proc_1", "path": "/bin/bash", "cmd": None, "index_id": 1},
+        {"node_uuid": "proc_2", "hash_id": "proc_2", "path": "/usr/bin/cat", "cmd": "cat /etc/hosts", "index_id": 2},
+    ]
+    files = [
+        {"node_uuid": "file_1", "hash_id": "file_1", "path": "/etc/hosts", "index_id": 1},
+    ]
+    sockets = [
+        {"node_uuid": "sock_1", "hash_id": "sock_1", "src_addr": "127.0.0.1",
+         "src_port": "40000", "dst_addr": "127.0.0.1", "dst_port": "8080", "index_id": 1},
+    ]
+    events = [
+        {"src_node": "proc_1", "src_index_id": "1", "operation": "EVENT_CLONE",
+         "dst_node": "proc_2", "dst_index_id": "2", "event_uuid": "1",
+         "timestamp_rec": base_ns + 1_000_000_000, "_id": 1},
+        {"src_node": "file_1", "src_index_id": "1", "operation": "EVENT_READ",
+         "dst_node": "proc_2", "dst_index_id": "2", "event_uuid": "2",
+         "timestamp_rec": base_ns + 65_000_000_000, "_id": 2},
+        {"src_node": "proc_2", "src_index_id": "2", "operation": "EVENT_CONNECT",
+         "dst_node": "sock_1", "dst_index_id": "1", "event_uuid": "3",
+         "timestamp_rec": base_ns + 75_000_000_000, "_id": 3},
+        {"src_node": "proc_2", "src_index_id": "2", "operation": "EVENT_WRITE",
+         "dst_node": "file_1", "dst_index_id": "1", "event_uuid": "4",
+         "timestamp_rec": base_ns + 185_000_000_000, "_id": 4},
+        {"src_node": "proc_1", "src_index_id": "1", "operation": "EVENT_EXECUTE",
+         "dst_node": "proc_2", "dst_index_id": "2", "event_uuid": "5",
+         "timestamp_rec": base_ns + 190_000_000_000, "_id": 5},
+    ]
+    _write_table(root, "subject_node_table", subjects)
+    _write_table(root, "file_node_table", files)
+    _write_table(root, "netflow_node_table", sockets)
+    _write_table(root, "event_table", events)
+    (root / "manifest.json").write_text(
+        '{"format_version":1,"database":"PROVENANCE_BENIGN","source":"postgres",'
+        '"tables":{"event_table":{},"subject_node_table":{},"file_node_table":{},'
+        '"netflow_node_table":{}}}',
         encoding="utf-8",
     )
-    base = datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp()
-    rows = [
-        ("proc_1", "EVENT_CLONE", "proc_2", base + 1),
-        ("proc_2", "EVENT_READ", "file_1", base + 65),
-        ("proc_2", "EVENT_CONNECT", "sock_1", base + 75),
-        ("proc_2", "EVENT_WRITE", "file_1", base + 85),
-    ]
-    with (root / "edges.tsv").open("w", encoding="utf-8") as stream:
-        stream.write("src_id\tevent_type\tdst_id\ttimestamp\n")
-        for row in rows:
-            stream.write("\t".join(map(str, row)) + "\n")
 
 
-def test_import_builds_native_tpad_model_inputs(tmp_path):
+def test_import_builds_native_tpad_inputs_and_preserves_direction(tmp_path):
     _write_corpus(tmp_path)
-    result = load_provenance_benign_tsv(tmp_path)
+    result = load_provenance_benign_parquet(tmp_path)
     assert result.entity_count == 4
+    assert result.edge_count == 5
     assert result.imported_edge_count == 4
-    assert result.skipped_edge_count == 0
+    assert result.skipped_relations == {"EVENT_EXECUTE": 1}
     assert result.labels_available is False
     assert result.benign_ground_truth_available is False
-    assert len(result.session.model_inputs) >= 2
+    assert result.session.window_count > 0
     assert all(item.node_feature_names for item in result.session.model_inputs)
     assert all(item.edge_feature_names for item in result.session.model_inputs)
-    sequence = build_sequence_samples(result.session, stride_seconds=10.0)
-    assert sequence.sample_count > 0
 
-
-def test_import_counts_unsupported_relations(tmp_path):
-    _write_corpus(tmp_path)
-    with (tmp_path / "edges.tsv").open("a", encoding="utf-8") as stream:
-        stream.write("proc_1\tEVENT_OPEN\tproc_2\t1767225690\n")
-    result = load_provenance_benign_tsv(tmp_path)
-    assert result.skipped_relations == {"EVENT_OPEN": 1}
-    assert result.skipped_edge_count == 1
+    read_edges = [
+        edge for window in result.session.windows for edge in window.edges
+        if edge.relation == "accessed"
+    ]
+    assert read_edges
+    assert all(edge.src == "file:file_1" and edge.dst == "process:2:2" for edge in read_edges)
 
 
 def test_import_rejects_unknown_entity_reference(tmp_path):
     _write_corpus(tmp_path)
-    with (tmp_path / "edges.tsv").open("a", encoding="utf-8") as stream:
-        stream.write("proc_1\tEVENT_READ\tmissing_file\t1767225695\n")
-    with pytest.raises(ProvenanceImportError, match="unknown entity"):
-        load_provenance_benign_tsv(tmp_path)
+    table = pq.read_table(tmp_path / "event_table")
+    import pyarrow as pa
+
+    rows = table.to_pylist()
+    rows[0]["src_node"] = "missing_file"
+    pq.write_table(pa.Table.from_pylist(rows), tmp_path / "event_table" / "part-00000.parquet")
+    with pytest.raises(ProvenanceImportError, match="unknown source or destination"):
+        load_provenance_benign_parquet(tmp_path)
+
+
+def test_import_rejects_wrong_manifest_database(tmp_path):
+    _write_corpus(tmp_path)
+    (tmp_path / "manifest.json").write_text('{"database":"OTHER"}', encoding="utf-8")
+    with pytest.raises(ProvenanceImportError, match="not PROVENANCE_BENIGN"):
+        load_provenance_benign_parquet(tmp_path)
