@@ -44,3 +44,47 @@ logs before they can qualify under a future rule.
 
 The review decision is linked to the original `event_id`. Raw sessions remain
 immutable. Quarantine and candidate decisions are reversible sidecar metadata.
+
+
+## Orchestration integration and explicit approvals
+
+The dataset orchestrator consumes the generated decision sidecar plus a separate
+human-maintained `approvals.json`. Generated `*-decisions.jsonl` files remain
+immutable and are hash-checked against `review-summary.json`.
+
+Example approval document:
+
+```json
+{
+  "schema_version": 1,
+  "sessions": {
+    "SESSION_DIRECTORY_NAME": {
+      "reviewer": "reviewer identifier",
+      "reviewed_at": "2026-12-09T12:00:00+00:00",
+      "approved_benign_event_ids": [
+        "exact-event-id-after-human-review"
+      ]
+    }
+  }
+}
+```
+
+Only explicitly listed event IDs are treated as human-approved. Candidate,
+manual-review, and attribution-hold decisions are never promoted automatically.
+Quarantined event IDs cannot be approved. A 60-second window is eligible only
+when every event in its half-open `[start, end)` interval is explicitly approved.
+A window overlapping a verified quarantine interval is always excluded.
+
+When windows are removed, sequence samples are built only within contiguous
+runs of retained windows. The sequence builder therefore cannot bridge a
+removed window and accidentally create a false next-window target.
+
+Call `build_training_dataset(plan, review_sidecar_dir=...)` with the directory
+containing the generated sidecar and `approvals.json`. The directory is
+mandatory (it may also be supplied as `plan["review_sidecar_dir"]`). Missing
+approvals do not imply approval: event-containing windows remain excluded.
+The orchestrator still requires the existing explicit session-level
+`approved_benign` decision and chronological UTC-day split plan.
+
+The integration is read-only with respect to source sessions and generated
+decision files. Human approval records are separate review metadata.
