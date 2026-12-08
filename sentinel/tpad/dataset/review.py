@@ -78,8 +78,8 @@ def classify_event_for_review(
 
     Only file events whose target is inside the dedicated generator workspace,
     whose filename contains the collection run ID, and whose timestamp falls
-    within a fully completed, non-synthetic acceptable-risk run become benign
-    candidates. No event is automatically approved benign.
+    within the collection run interval of a fully completed, non-synthetic
+    acceptable-risk run become benign candidates. No event is automatically approved benign.
     """
     event_id = str(event.get("event_id") or "")
     event_type = event.get("event_type")
@@ -151,7 +151,7 @@ def classify_event_for_review(
                     (
                         "generator_run_id_matches_filename",
                         "path_inside_dedicated_workspace",
-                        "event_within_completed_scenario_run",
+                        "event_within_collection_run_interval",
                         "synthetic_ingress_disabled",
                     ),
                 )
