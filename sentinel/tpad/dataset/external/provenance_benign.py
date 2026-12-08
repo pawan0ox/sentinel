@@ -1,12 +1,12 @@
-"""Import PIDSMaker PROVENANCE_BENIGN TSV provenance into TPAD model inputs.
+"""Read-only importer for PIDSMaker PROVENANCE_BENIGN Parquet tables.
 
-The adapter is separate from reviewed local sessions, preserves source
-identifiers and timestamps, and never assigns benign labels.
+This adapter preserves upstream event direction and identifiers. It does not
+assign benign labels or merge external data into reviewed local sessions.
 """
 from __future__ import annotations
 
-import csv
-import hashlib
+import json
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -19,7 +19,7 @@ from ...buffer import EventAggregate
 from ...features import TemporalFeatureExtractor
 from ...graph import TemporalGraphBuilder
 from ...model_input import GraphInputBuilder
-from ..loader import LoadedSession
+from ..loader import LoadedSession, _window_ends
 
 
 class ProvenanceImportError(ValueError):
@@ -28,8 +28,6 @@ class ProvenanceImportError(ValueError):
 
 @dataclass(frozen=True, slots=True)
 class ExternalProvenanceImport:
-    """TPAD-ready session plus explicit import accounting and source metadata."""
-
     session: LoadedSession
     source_name: str
     source_url: str
@@ -44,205 +42,210 @@ class ExternalProvenanceImport:
     benign_ground_truth_available: bool = False
 
 
-# The upstream audit parser emits DARPA-TC event names. EVENT_EXECUTE is
-# represented as process -> executable-file "accessed"; the original relation
-# remains in SecurityEvent.metadata. EVENT_OPEN (ptrace) is intentionally
-# skipped because Sentinel has no equivalent relation.
-_RELATIONS = {
-    "EVENT_READ": ("accessed", EventType.FILE_ACCESSED, "PROC", "FILE"),
-    "EVENT_WRITE": ("modified", EventType.FILE_MODIFIED, "PROC", "FILE"),
-    "EVENT_CLONE": ("spawned", EventType.PROCESS_CREATED, "PROC", "PROC"),
-    "EVENT_EXECUTE": ("accessed", EventType.FILE_ACCESSED, "FILE", "PROC"),
-    "EVENT_SENDTO": ("connected_to", EventType.NETWORK_CONNECTION, "PROC", "SOCK"),
-    "EVENT_SENDMSG": ("connected_to", EventType.NETWORK_CONNECTION, "PROC", "SOCK"),
-    "EVENT_RECVFROM": ("connected_to", EventType.NETWORK_CONNECTION, "SOCK", "PROC"),
-    "EVENT_RECVMSG": ("connected_to", EventType.NETWORK_CONNECTION, "SOCK", "PROC"),
-}
-
-
-def _read_tsv(path: Path, columns: int) -> list[list[str]]:
-    if not path.is_file():
-        raise ProvenanceImportError(f"missing required source file: {path}")
-    rows: list[list[str]] = []
+def _read_table(root: Path, table_name: str, max_rows: int) -> list[dict[str, Any]]:
     try:
-        with path.open("r", encoding="utf-8", newline="") as stream:
-            reader = csv.reader(stream, delimiter="\t")
-            header = next(reader, None)
-            if header is None:
-                raise ProvenanceImportError(f"empty TSV file: {path}")
-            for line, row in enumerate(reader, start=2):
-                if len(row) < columns:
-                    raise ProvenanceImportError(
-                        f"{path.name}:{line}: expected at least {columns} columns"
-                    )
-                rows.append(row)
-    except OSError as exc:
-        raise ProvenanceImportError(f"cannot read {path}: {exc}") from exc
-    return rows
+        import pyarrow.parquet as pq
+    except ImportError as exc:
+        raise ProvenanceImportError(
+            "pyarrow is required; install sentinel/tpad/dataset/external/requirements.txt"
+        ) from exc
 
-
-def _kind(value: str) -> NodeKind:
-    mapping = {"PROC": NodeKind.PROCESS, "FILE": NodeKind.FILE, "SOCK": NodeKind.NETWORK}
+    table_dir = root / table_name
+    files = sorted(table_dir.glob("*.parquet")) if table_dir.is_dir() else []
+    if not files:
+        raise ProvenanceImportError(f"missing Parquet table directory or files: {table_dir}")
     try:
-        return mapping[value]
-    except KeyError as exc:
-        raise ProvenanceImportError(f"unsupported entity type: {value}") from exc
+        table = pq.read_table([str(path) for path in files])
+    except Exception as exc:
+        raise ProvenanceImportError(f"cannot read {table_name}: {exc}") from exc
+    if table.num_rows > max_rows:
+        raise ProvenanceImportError(
+            f"{table_name} has {table.num_rows} rows; limit is {max_rows}"
+        )
+    return table.to_pylist()
 
 
-def _process_identity(entity_id: str) -> tuple[int, str]:
+def _timestamp_ns(value: Any) -> datetime:
+    if type(value) is not int or value <= 0:
+        raise ProvenanceImportError(f"invalid timestamp_rec nanoseconds: {value!r}")
     try:
-        pid = int(entity_id.rsplit("_", 1)[1])
-    except (IndexError, ValueError) as exc:
-        raise ProvenanceImportError(f"invalid process entity id: {entity_id}") from exc
-    if pid < 0:
-        raise ProvenanceImportError(f"negative process entity id: {entity_id}")
-    return pid, f"process:{pid}:{pid}"
+        # datetime has microsecond precision; preserve the source epoch and
+        # truncate only the sub-microsecond remainder.
+        return datetime.fromtimestamp(value // 1_000_000_000, timezone.utc) + timedelta(
+            microseconds=(value % 1_000_000_000) // 1_000
+        )
+    except (OverflowError, OSError, ValueError) as exc:
+        raise ProvenanceImportError(f"timestamp_rec is outside datetime range: {value}") from exc
 
 
-def _stable_event_id(line_number: int, row: list[str]) -> str:
-    raw = "\\0".join(("PROVENANCE_BENIGN", str(line_number), *row)).encode("utf-8")
-    return hashlib.sha256(raw).hexdigest()[:32]
+def _pid(entity_id: str) -> int:
+    prefix, separator, suffix = entity_id.rpartition("_")
+    if not separator or prefix != "proc" or not suffix.isdigit():
+        raise ProvenanceImportError(f"invalid PIDSMaker subject identifier: {entity_id!r}")
+    return int(suffix)
 
 
-def load_provenance_benign_tsv(
+def _node_key(entity_id: str, kind: str) -> str:
+    if kind == "PROC":
+        pid = _pid(entity_id)
+        return f"process:{pid}:{pid}"
+    return f"{'file' if kind == 'FILE' else 'sock'}:{entity_id}"
+
+
+def load_provenance_benign_parquet(
     source_dir: str | Path,
     *,
     window_seconds: int = 60,
     stride_seconds: int = 10,
-    max_edges: int = 2_000_000,
+    max_events: int = 2_000_000,
 ) -> ExternalProvenanceImport:
-    """Build native TPAD graph windows from upstream entities.tsv and edges.tsv.
+    """Load PIDSMaker's manifest plus four Parquet tables into TPAD windows.
 
-    The output can be passed to build_sequence_samples and the existing TPAD
-    training engine. It is not eligible for reviewed local benign splits:
-    upstream data has no ground-truth labels and its workload suite includes
-    attack-like commands.
+    The corpus has no ground-truth labels and includes varied scripted
+    workloads. Treat it as a separate external-pretraining source, not as
+    reviewed benign data or local validation/test data.
     """
     root = Path(source_dir).expanduser().resolve()
+    if not root.is_dir():
+        raise ProvenanceImportError(f"dataset directory does not exist: {root}")
     if window_seconds <= 0 or stride_seconds <= 0 or window_seconds < stride_seconds:
         raise ValueError("require window_seconds >= stride_seconds > 0")
     if window_seconds % stride_seconds:
         raise ValueError("window_seconds must be a multiple of stride_seconds")
 
-    entity_rows = _read_tsv(root / "entities.tsv", 3)
-    edge_rows = _read_tsv(root / "edges.tsv", 4)
-    if len(edge_rows) > max_edges:
-        raise ProvenanceImportError(f"edge count exceeds max_edges={max_edges}")
+    manifest_path = root / "manifest.json"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ProvenanceImportError(f"cannot read dataset manifest: {exc}") from exc
+    if manifest.get("database") != "PROVENANCE_BENIGN":
+        raise ProvenanceImportError("manifest database is not PROVENANCE_BENIGN")
+    tables = manifest.get("tables")
+    required = {"event_table", "subject_node_table", "file_node_table", "netflow_node_table"}
+    if not isinstance(tables, dict) or not required.issubset(tables):
+        raise ProvenanceImportError("manifest is missing one or more required provenance tables")
+
+    subjects = _read_table(root, "subject_node_table", max_events)
+    files = _read_table(root, "file_node_table", max_events)
+    sockets = _read_table(root, "netflow_node_table", max_events)
+    events = _read_table(root, "event_table", max_events)
+    if not events:
+        raise ProvenanceImportError("event_table contains no events")
+    if len(events) > max_events:
+        raise ProvenanceImportError(f"event count exceeds max_events={max_events}")
 
     entities: dict[str, tuple[str, str]] = {}
-    for row in entity_rows:
-        entity_id, entity_type, label = row[0], row[1], row[2]
-        if entity_id in entities:
-            raise ProvenanceImportError(f"duplicate entity id: {entity_id}")
-        _kind(entity_type)
-        if entity_type == "PROC":
-            _process_identity(entity_id)
-        entities[entity_id] = (entity_type, label)
+    for kind, rows in (("PROC", subjects), ("FILE", files), ("SOCK", sockets)):
+        for row in rows:
+            entity_id = row.get("node_uuid")
+            if not isinstance(entity_id, str) or not entity_id:
+                raise ProvenanceImportError(f"{kind} row has an invalid node_uuid")
+            if entity_id in entities:
+                raise ProvenanceImportError(f"duplicate entity identifier: {entity_id}")
+            if kind == "PROC":
+                label = " ".join(str(value) for value in (row.get("path"), row.get("cmd")) if value)
+                _pid(entity_id)
+            elif kind == "FILE":
+                label = str(row.get("path") or entity_id)
+            else:
+                label = " ".join(str(row.get(key) or "") for key in (
+                    "src_addr", "src_port", "dst_addr", "dst_port"
+                )).strip() or entity_id
+            entities[entity_id] = (kind, label)
 
-    parsed: list[tuple[int, str, str, str, datetime, str]] = []
-    skipped: dict[str, int] = {}
-    for line_number, row in enumerate(edge_rows, start=2):
-        src, relation, dst, raw_ts = row[0], row[1], row[2], row[3]
+    # Relations are accepted only for observed endpoint-kind combinations.
+    # EVENT_EXECUTE with PROC -> PROC has no faithful Sentinel event mapping
+    # and is counted as skipped rather than relabelled as process creation.
+    supported = {
+        ("EVENT_READ", "FILE", "PROC"): (EventType.FILE_ACCESSED, "accessed", "dst"),
+        ("EVENT_WRITE", "PROC", "FILE"): (EventType.FILE_MODIFIED, "modified", "src"),
+        ("EVENT_CLONE", "PROC", "PROC"): (EventType.PROCESS_CREATED, "spawned", "dst"),
+        ("EVENT_EXECUTE", "FILE", "PROC"): (EventType.FILE_ACCESSED, "accessed", "dst"),
+        ("EVENT_CONNECT", "PROC", "SOCK"): (EventType.NETWORK_CONNECTION, "connected_to", "src"),
+        ("EVENT_CONNECT", "PROC", "FILE"): (EventType.NETWORK_CONNECTION, "connected_to", "src"),
+        ("EVENT_SENDMSG", "PROC", "SOCK"): (EventType.NETWORK_CONNECTION, "connected_to", "src"),
+        ("EVENT_SENDTO", "PROC", "SOCK"): (EventType.NETWORK_CONNECTION, "connected_to", "src"),
+        ("EVENT_RECVMSG", "SOCK", "PROC"): (EventType.NETWORK_CONNECTION, "connected_to", "dst"),
+        ("EVENT_RECVFROM", "SOCK", "PROC"): (EventType.NETWORK_CONNECTION, "connected_to", "dst"),
+    }
+
+    parsed: list[tuple[datetime, int, dict[str, Any], EventType, str, str]] = []
+    skipped: Counter[str] = Counter()
+    seen_event_ids: set[str] = set()
+    for row_number, row in enumerate(events, start=1):
+        src, dst = row.get("src_node"), row.get("dst_node")
         if src not in entities or dst not in entities:
             raise ProvenanceImportError(
-                f"edges.tsv:{line_number}: edge references an unknown entity"
+                f"event row {row_number} references an unknown source or destination entity"
             )
-        try:
-            timestamp = datetime.fromtimestamp(float(raw_ts), tz=timezone.utc)
-        except (ValueError, OverflowError, OSError) as exc:
-            raise ProvenanceImportError(
-                f"edges.tsv:{line_number}: invalid Unix timestamp {raw_ts!r}"
-            ) from exc
-
-        if relation == "EVENT_CONNECT":
-            if {entities[src][0], entities[dst][0]} != {"PROC", "SOCK"}:
-                skipped[relation] = skipped.get(relation, 0) + 1
-                continue
-        elif relation not in _RELATIONS:
-            skipped[relation] = skipped.get(relation, 0) + 1
+        event_uuid = row.get("event_uuid")
+        if event_uuid is None:
+            raise ProvenanceImportError(f"event row {row_number} has no event_uuid")
+        event_id = str(event_uuid)
+        if event_id in seen_event_ids:
+            raise ProvenanceImportError(f"duplicate event_uuid: {event_id}")
+        seen_event_ids.add(event_id)
+        timestamp = _timestamp_ns(row.get("timestamp_rec"))
+        operation = str(row.get("operation") or "UNKNOWN")
+        src_kind, dst_kind = entities[src][0], entities[dst][0]
+        mapping = supported.get((operation, src_kind, dst_kind))
+        if mapping is None:
+            skipped[operation] += 1
             continue
-        else:
-            _, _, expected_src, expected_dst = _RELATIONS[relation]
-            if (entities[src][0], entities[dst][0]) != (expected_src, expected_dst):
-                skipped[relation] = skipped.get(relation, 0) + 1
-                continue
-        parsed.append((line_number, src, relation, dst, timestamp,
-                       _stable_event_id(line_number, row)))
+        event_type, relation, actor_side = mapping
+        parsed.append((timestamp, row_number, row, event_type, relation, actor_side))
 
     if not parsed:
-        raise ProvenanceImportError("no supported provenance edges were found")
-    parsed.sort(key=lambda item: (item[4], item[0]))
-    start, last = parsed[0][4], parsed[-1][4]
-    end_epoch = (int(last.timestamp() // stride_seconds) + 1) * stride_seconds
-    end = datetime.fromtimestamp(end_epoch, tz=timezone.utc)
-    import math
-    first_end_epoch = math.ceil((start.timestamp() + window_seconds) / stride_seconds) * stride_seconds
-    if first_end_epoch + stride_seconds > end.timestamp():
-        raise ProvenanceImportError(
-            "corpus is shorter than two adjacent TPAD windows; cannot build a sequence sample"
-        )
+        raise ProvenanceImportError("no supported provenance events were found")
+    parsed.sort(key=lambda item: (item[0], item[1]))
+    start, last = parsed[0][0], parsed[-1][0]
+    source_start = min(_timestamp_ns(row["timestamp_rec"]) for row in events)
+    source_end = max(_timestamp_ns(row["timestamp_rec"]) for row in events)
 
     entity_times: dict[str, list[datetime]] = {key: [] for key in entities}
     graph_edges: list[Edge] = []
     aggregates: list[EventAggregate] = []
-
-    for sequence, (line, src, relation, dst, timestamp, event_id) in enumerate(parsed):
+    for sequence, (timestamp, _, row, event_type, relation, actor_side) in enumerate(parsed):
+        src, dst = row["src_node"], row["dst_node"]
+        src_kind, dst_kind = entities[src][0], entities[dst][0]
         entity_times[src].append(timestamp)
         entity_times[dst].append(timestamp)
-        src_type, dst_type = entities[src][0], entities[dst][0]
-
-        if relation == "EVENT_CONNECT":
-            process_entity = src if src_type == "PROC" else dst
-            socket_entity = dst if src_type == "PROC" else src
-            graph_src, graph_dst, graph_relation = process_entity, socket_entity, "connected_to"
-            event_type = EventType.NETWORK_CONNECTION
-        elif relation == "EVENT_EXECUTE":
-            # Upstream edge direction is executable FILE -> process PROC.
-            graph_src, graph_dst, graph_relation = dst, src, "accessed"
-            event_type = EventType.FILE_ACCESSED
-            process_entity = dst
-        else:
-            graph_src, graph_dst = src, dst
-            graph_relation, event_type, _, _ = _RELATIONS[relation]
-            process_entity = (dst if relation == "EVENT_CLONE" else src) if src_type == "PROC" else dst if dst_type == "PROC" else None
-
-        def node_key(entity_id: str) -> str:
-            entity_type = entities[entity_id][0]
-            if entity_type == "PROC":
-                return _process_identity(entity_id)[1]
-            return f"{entity_type.lower()}:{entity_id}"
-
+        # Preserve the upstream source -> destination direction exactly.
+        event_id = str(row["event_uuid"])
         graph_edges.append(Edge(
-            node_key(graph_src), node_key(graph_dst), graph_relation, timestamp,
-            Confidence.OBSERVED, event_id,
-            f"external audit provenance; original_relation={relation}",
+            _node_key(src, src_kind), _node_key(dst, dst_kind), relation,
+            timestamp, Confidence.OBSERVED, event_id,
+            f"PIDSMaker PROVENANCE_BENIGN; original_relation={row['operation']}",
         ))
 
-        pid = _process_identity(process_entity)[0] if process_entity else None
-        ppid = None
-        if relation == "EVENT_CLONE":
-            ppid = _process_identity(src)[0]
-            pid = _process_identity(dst)[0]
-        target_entity = dst if dst_type != "PROC" else src
-        if relation == "EVENT_EXECUTE":
-            target_entity = src
+        actor_id = src if actor_side == "src" else dst
+        actor_kind = entities[actor_id][0]
+        if actor_kind != "PROC":
+            raise ProvenanceImportError(
+                f"internal mapping error: {row['operation']} actor is not a process"
+            )
+        pid = _pid(actor_id)
+        ppid = _pid(src) if row["operation"] == "EVENT_CLONE" else None
+        target_id = dst if actor_id == src else src
         event = SecurityEvent(
-            event_id=event_id,
+            event_id=f"pidsmaker-{event_id}",
             timestamp=timestamp,
             event_type=event_type,
             pid=pid,
             ppid=ppid,
-            process_name=entities[process_entity][1] if process_entity else None,
-            source="external_provenance_benign",
-            target=entities[target_entity][1],
+            process_name=entities[actor_id][1] or actor_id,
+            source="external_provenance_pidsmaker",
+            target=entities[target_id][1],
             metadata={
                 "external_dataset": "PROVENANCE_BENIGN",
-                "external_entity_id": process_entity,
-                "original_relation": relation,
+                "external_entity_id": actor_id,
+                "original_event_uuid": event_id,
+                "original_event_row_id": row.get("_id"),
+                "original_relation": row["operation"],
                 "original_src_entity_id": src,
                 "original_dst_entity_id": dst,
                 "identity": "external_entity_id",
-                "starttime": pid if pid is not None else None,
+                "starttime": pid,
             },
         )
         aggregates.append(EventAggregate(
@@ -251,49 +254,59 @@ def load_provenance_benign_tsv(
         ))
 
     nodes: list[ContextNodeSnapshot] = []
-    for entity_id, (entity_type, label) in entities.items():
+    for entity_id, (kind, label) in entities.items():
         times = entity_times[entity_id]
         if not times:
             continue
         first_seen, last_seen = min(times), max(times)
-        kind = _kind(entity_type)
-        if kind is NodeKind.PROCESS:
-            pid, key = _process_identity(entity_id)
+        if kind == "PROC":
+            pid = _pid(entity_id)
+            node_kind = NodeKind.PROCESS
             attrs: dict[str, Any] = {
                 "pid": pid, "identity_starttime": pid, "external_entity_id": entity_id
             }
+        elif kind == "FILE":
+            node_kind = NodeKind.FILE
+            attrs = {"external_entity_id": entity_id}
         else:
-            key = f"{entity_type.lower()}:{entity_id}"
+            node_kind = NodeKind.NETWORK
             attrs = {"external_entity_id": entity_id}
         nodes.append(ContextNodeSnapshot(
-            key, kind.value, label or entity_id, first_seen, last_seen, attrs
+            _node_key(entity_id, kind), node_kind.value, label or entity_id,
+            first_seen, last_seen, attrs,
         ))
 
-    snapshot = ContextGraphSnapshot(end, tuple(nodes), tuple(graph_edges))
+    capture_end = datetime.fromtimestamp(
+        int(source_end.timestamp() // stride_seconds + 1) * stride_seconds,
+        timezone.utc,
+    )
+    snapshot = ContextGraphSnapshot(capture_end, tuple(nodes), tuple(graph_edges))
     builder = TemporalGraphBuilder(
         window_seconds=float(window_seconds), stride_seconds=float(stride_seconds)
     )
     extractor = TemporalFeatureExtractor()
     input_builder = GraphInputBuilder()
     windows, features, model_inputs = [], [], []
-    window_end = datetime.fromtimestamp(first_end_epoch, tz=timezone.utc)
-    while window_end + timedelta(seconds=stride_seconds) <= end:
-        window_start = window_end - timedelta(seconds=window_seconds)
+    ends = _window_ends(
+        source_start, source_end, window_seconds=window_seconds,
+        stride_seconds=stride_seconds,
+    )
+    for end in ends:
+        begin = end - timedelta(seconds=window_seconds)
         selected = [
             item for item in aggregates
-            if item.first_ts >= window_start and item.last_ts < window_end
+            if item.first_ts >= begin and item.last_ts < end
         ]
-        window = builder.build_window(selected, snapshot, start=window_start, end=window_end)
+        window = builder.build_window(selected, snapshot, start=begin, end=end)
         windows.append(window)
         features.append(extractor.extract(window))
         model_inputs.append(input_builder.build(window))
-        window_end += timedelta(seconds=stride_seconds)
 
     loaded = LoadedSession(
         session_name="external-PROVENANCE_BENIGN",
-        started_at=start,
-        ended_at=end,
-        event_count=len(aggregates),
+        started_at=source_start,
+        ended_at=source_end,
+        event_count=len(parsed),
         windows=tuple(windows),
         features=tuple(features),
         model_inputs=tuple(model_inputs),
@@ -301,12 +314,12 @@ def load_provenance_benign_tsv(
     return ExternalProvenanceImport(
         session=loaded,
         source_name="PIDSMaker PROVENANCE_BENIGN",
-        source_url="https://github.com/ubc-provenance/PIDSMaker",
+        source_url="https://huggingface.co/datasets/pidsmaker/datasets",
         entity_count=len(entities),
-        edge_count=len(edge_rows),
+        edge_count=len(events),
         imported_edge_count=len(parsed),
         skipped_edge_count=sum(skipped.values()),
-        skipped_relations=skipped,
+        skipped_relations=dict(sorted(skipped.items())),
         timestamp_start=start,
         timestamp_end=last,
     )
