@@ -154,7 +154,7 @@ def _validate_plan(plan: Mapping[str, Any]) -> tuple[list[dict[str, Any]], int]:
 def build_training_dataset(
     plan: Mapping[str, Any],
     *,
-    review_sidecar_dir: str | Path,
+    review_sidecar_dir: str | Path | None = None,
     window_seconds: int = 60,
     stride_seconds: int = 10,
     max_events: int = 2_000_000,
@@ -171,8 +171,11 @@ def build_training_dataset(
     """
     if not isinstance(plan, Mapping):
         raise TypeError("plan must be a mapping")
+    review_sidecar_dir = review_sidecar_dir or plan.get("review_sidecar_dir")
     if not isinstance(review_sidecar_dir, (str, Path)) or not str(review_sidecar_dir).strip():
-        raise TrainingDatasetError("review_sidecar_dir is required for event-level review")
+        raise TrainingDatasetError(
+            "review_sidecar_dir is required; event-level approvals must not be bypassed"
+        )
     review_root = Path(review_sidecar_dir).expanduser().resolve()
     if not review_root.is_dir():
         raise TrainingDatasetError(f"review sidecar directory does not exist: {review_root}")
