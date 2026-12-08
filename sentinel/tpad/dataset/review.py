@@ -273,6 +273,7 @@ def load_review_window_selection(
         raise ValueError(f"review decision count does not match source events for {session_name}")
 
     event_ids: list[str] = []
+    allowed_statuses = {BENIGN_CANDIDATE, QUARANTINED, ATTRIBUTION_REVIEW, MANUAL_REVIEW}
     for index, (event, decision) in enumerate(zip(events, decisions), 1):
         event_id = event.get("event_id")
         if not isinstance(event_id, str) or not event_id:
@@ -281,6 +282,10 @@ def load_review_window_selection(
             raise ValueError(f"review decision event_id mismatch at line {index}")
         if decision.get("line_number") != index:
             raise ValueError(f"review decision line_number mismatch at line {index}")
+        if decision.get("status") not in allowed_statuses:
+            raise ValueError(f"unknown or pre-approved decision status at line {index}")
+        if decision.get("approved_benign") is not False:
+            raise ValueError(f"generated review decisions must never auto-approve event {event_id}")
         event_ids.append(event_id)
     if len(set(event_ids)) != len(event_ids):
         raise ValueError(f"duplicate source event IDs in {session_name}")
@@ -336,6 +341,11 @@ def load_review_window_selection(
             }
             if q_ids != actual_q_ids:
                 raise ValueError(f"quarantine IDs do not exactly match source rule for {session_name}")
+            decision_by_id = {item["event_id"]: item for item in decisions}
+            if any(decision_by_id[event_id].get("status") != QUARANTINED for event_id in q_ids):
+                raise ValueError(f"quarantine decision statuses do not match quarantine IDs for {session_name}")
+            if approved_ids & q_ids:
+                raise ValueError(f"quarantined events cannot be approved benign for {session_name}")
             q_start = quarantine.get("start")
             q_end = quarantine.get("end")
             expected = affected_epoch_aligned_windows(
