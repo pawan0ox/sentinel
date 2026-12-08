@@ -1,4 +1,5 @@
 import json
+import hashlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -81,8 +82,51 @@ def plan_for(root):
             "eligible": True,
             "split": split,
         })
+    # Test-only review sidecar: all synthetic fixture events receive an
+    # explicit human-approval fixture. Production approvals are never inferred.
+    review_root = root / "review-sidecar"
+    review_root.mkdir()
+    summary_rows = []
+    approval_sessions = {}
+    for row in rows:
+        session_path = Path(row["session"])
+        raw_events = (session_path / "events.jsonl").read_bytes()
+        events = [json.loads(line) for line in raw_events.splitlines() if line.strip()]
+        decisions = [
+            {
+                "session_name": row["session_name"],
+                "line_number": index,
+                "event_id": event["event_id"],
+                "status": "manual_review_required",
+                "reasons": ["test_fixture_requires_explicit_approval"],
+                "approved_benign": False,
+            }
+            for index, event in enumerate(events, 1)
+        ]
+        decision_bytes = ("".join(json.dumps(item) + "\\n" for item in decisions)).encode()
+        (review_root / f'{row["session_name"]}-decisions.jsonl').write_bytes(decision_bytes)
+        summary_rows.append({
+            "session_name": row["session_name"],
+            "events": len(events),
+            "source_events_sha256": hashlib.sha256(raw_events).hexdigest(),
+            "decision_sidecar_sha256": hashlib.sha256(decision_bytes).hexdigest(),
+        })
+        approval_sessions[row["session_name"]] = {
+            "reviewer": "test-fixture",
+            "reviewed_at": "2026-12-09T00:00:00+00:00",
+            "approved_benign_event_ids": [event["event_id"] for event in events],
+        }
+    (review_root / "review-summary.json").write_text(
+        json.dumps({"sessions": summary_rows}), encoding="utf-8"
+    )
+    (review_root / "approvals.json").write_text(
+        json.dumps({"schema_version": 1, "sessions": approval_sessions}),
+        encoding="utf-8",
+    )
+
     return {
         "training_ready": True,
+        "review_sidecar_dir": str(review_root),
         "safety": {
             "raw_sessions_modified": False,
             "automatic_approval": False,
