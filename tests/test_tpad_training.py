@@ -10,6 +10,7 @@ from sentinel.tpad.dataset.normalization import (
     NormalizedSplitDataset,
     NormalizedWindowFeatures,
 )
+from sentinel.tpad.normalization import TemporalFeatureTransformer
 from sentinel.tpad.decoder import EdgeAttributeDecoder, EdgeRelationDecoder, NodeFeatureDecoder
 from sentinel.tpad.features import FeatureVector
 from sentinel.tpad.encoder import EdgeAwareGraphSAGEEncoder
@@ -105,6 +106,7 @@ def _dataset():
         test=test,
         system_normalizer=None,
         process_normalizer=None,
+        feature_transformer=TemporalFeatureTransformer(),
     )
 
 
@@ -180,6 +182,7 @@ def test_training_rejects_empty_validation_split():
         test=dataset.test,
         system_normalizer=None,
         process_normalizer=None,
+        feature_transformer=dataset.feature_transformer,
     )
     with pytest.raises(ValueError, match="validation split"):
         train_tpad(_objective(), invalid, TrainingConfig(epochs=1, device="cpu"))
@@ -196,6 +199,7 @@ def test_training_rejects_samples_assigned_to_wrong_split():
         test=dataset.test,
         system_normalizer=None,
         process_normalizer=None,
+        feature_transformer=dataset.feature_transformer,
     )
     with pytest.raises(ValueError, match="assigned to"):
         train_tpad(_objective(), invalid, TrainingConfig(epochs=1, device="cpu"))
