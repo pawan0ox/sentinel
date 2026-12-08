@@ -236,6 +236,7 @@ def test_orchestrator_excludes_windows_with_unapproved_events(tmp_path):
 
     assert bundle.train.session_count == 1
     assert bundle.train.sample_count < 7
+    assert bundle.train.excluded_review_window_count >= 1
     assert all(sample.current_start.second != 0 or sample.current_start.minute != 0
                for sample in bundle.train.samples)
 
