@@ -66,7 +66,7 @@ def _read_tsv(path: Path, columns: int) -> list[list[str]]:
     rows: list[list[str]] = []
     try:
         with path.open("r", encoding="utf-8", newline="") as stream:
-            reader = csv.reader(stream, delimiter="\\t")
+            reader = csv.reader(stream, delimiter="\t")
             header = next(reader, None)
             if header is None:
                 raise ProvenanceImportError(f"empty TSV file: {path}")
