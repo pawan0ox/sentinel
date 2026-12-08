@@ -308,6 +308,8 @@ def load_review_window_selection(
         not isinstance(item, str) or not item for item in approved_ids_raw
     ):
         raise ValueError(f"approved_benign_event_ids must be a list of event IDs for {session_name}")
+    if len(set(approved_ids_raw)) != len(approved_ids_raw):
+        raise ValueError(f"duplicate approved event IDs for {session_name}")
     approved_ids = set(approved_ids_raw)
     unknown_ids = approved_ids - set(event_ids)
     if unknown_ids:
