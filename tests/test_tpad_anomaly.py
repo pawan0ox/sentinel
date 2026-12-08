@@ -21,6 +21,7 @@ from sentinel.tpad.encoder import EdgeAwareGraphSAGEEncoder
 from sentinel.tpad.features import FeatureVector
 from sentinel.tpad.model_input import CONFIDENCES, EDGE_RELATIONS, GraphModelInput
 from sentinel.tpad.objective import CombinedTPADObjective
+from sentinel.tpad.normalization import TemporalFeatureTransformer
 from sentinel.tpad.temporal import TemporalFeaturePredictor
 
 
@@ -110,6 +111,7 @@ def _dataset():
         test=test,
         system_normalizer=None,
         process_normalizer=None,
+        feature_transformer=TemporalFeatureTransformer(),
     )
 
 
