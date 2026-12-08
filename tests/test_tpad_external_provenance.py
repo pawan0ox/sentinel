@@ -108,6 +108,7 @@ def test_import_bounds_oversized_subject_command_fields(tmp_path):
     import pyarrow as pa
 
     rows = table.to_pylist()
+    rows[1]["path"] = None
     rows[1]["cmd"] = "x" * 12000
     pq.write_table(pa.Table.from_pylist(rows), subjects_path)
 
