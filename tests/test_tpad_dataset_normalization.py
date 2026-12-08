@@ -115,3 +115,43 @@ def test_overlapping_sequence_pairs_do_not_double_weight_shared_windows():
     # The duplicated pair refers to the same two temporal windows. They are
     # counted once when fitting, so the fitted mean remains unchanged.
     assert result.system_normalizer.to_dict()["means"] == [2.0, 3.0]
+
+
+
+def test_dataset_normalization_applies_log1p_before_training_zscore():
+    from math import log1p
+
+    source = bundle()
+
+    def count_window(event_count, start):
+        vector = FeatureVector(
+            ("event_count", "event_count_log1p", "coalesced_ratio"),
+            (float(event_count), log1p(event_count), 0.25),
+        )
+        return SimpleNamespace(
+            start=start, end=start + 60, system=vector,
+            processes={"proc:1:10": vector},
+        )
+
+    source.train = split("train", [
+        sample("train", count_window(0, 0), count_window(9, 10))
+    ])
+    source.validation = split("validation", [
+        sample("validation", count_window(99, 0), count_window(199, 10))
+    ])
+    source.test = split("test", [
+        sample("test", count_window(999, 0), count_window(1999, 10))
+    ])
+
+    result = normalize_training_dataset(source)
+
+    # Training statistics are fitted on log1p(0) and log1p(9), not raw counts.
+    expected_mean = (0.0 + log1p(9.0)) / 2
+    assert result.system_normalizer.to_dict()["means"][0] == pytest.approx(
+        expected_mean
+    )
+    # The already-logarithmic feature is passed through without a second log.
+    assert result.feature_transformer.transforms_feature("event_count") is True
+    assert result.feature_transformer.transforms_feature("event_count_log1p") is False
+    # Graph inputs remain the original objects.
+    assert result.validation.samples[0].current_input is source.validation.samples[0].current_input
