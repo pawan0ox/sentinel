@@ -1,3 +1,2 @@
-# Optional acquisition / inspection dependencies; install in a separate Python 3.13 environment.
-pidsmaker>=5.0
+# Optional dependency for reading PIDSMaker Parquet tables (Python 3.14 compatible releases).
 pyarrow>=18
