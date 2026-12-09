@@ -282,25 +282,21 @@ class FileCollector(Collector):
         self._fanotify_libc = libc
         mask = (self.FAN_ACCESS | self.FAN_MODIFY | self.FAN_ATTRIB |
                 self.FAN_CLOSE_WRITE | self.FAN_OPEN | self.FAN_EVENT_ON_CHILD)
-        devices: set[int] = set()
         roots = self.paths + self.access_paths
         if not roots:
             raise RuntimeError("no configured file paths")
         marked = 0
         for root in roots:
             try:
-                device = os.stat(root).st_dev
+                os.stat(root)
             except OSError as exc:
                 self.warn(f"fanotify cannot stat configured path {root}: {exc}")
-                continue
-            if device in devices:
                 continue
             result = libc.fanotify_mark(event_fd, self.FAN_MARK_ADD | self.FAN_MARK_MOUNT,
                                         mask, self.AT_FDCWD, os.fsencode(root))
             if result < 0:
                 e = ctypes.get_errno()
                 raise OSError(e, os.strerror(e), root)
-            devices.add(device)
             marked += 1
         if not marked:
             raise RuntimeError("no configured mount could be marked")
@@ -343,7 +339,8 @@ class FileCollector(Collector):
         offset = 0
         while offset + self.FAN_EVENT.size <= len(buf):
             event_len, version, _reserved, metadata_len, mask, event_fd, pid = self.FAN_EVENT.unpack_from(buf, offset)
-            if event_len < self.FAN_EVENT.size or offset + event_len > len(buf):
+            if (event_len < self.FAN_EVENT.size or metadata_len < self.FAN_EVENT.size
+                    or metadata_len > event_len or offset + event_len > len(buf)):
                 self.warn("malformed fanotify record; remaining batch discarded")
                 break
             offset += event_len
