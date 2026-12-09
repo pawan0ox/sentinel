@@ -1,13 +1,9 @@
-"""File Collector (inotify via ctypes; no third-party dependency).
+"""Linux file collector with fanotify-first attribution and inotify fallback.
 
-Watches configured files and directories (optionally recursively).
-
-Important, documented limitation: inotify reports *what* changed but not
-*who* changed it - there is no PID or UID in an inotify event. File events are
-therefore emitted with ``pid=None`` and ``attribution="none"``. Any link between
-a file event and a process made later by the Context/Detection engines is
-explicitly marked as temporal (low-confidence) evidence. fanotify (needs
-CAP_SYS_ADMIN) or eBPF LSM hooks would provide attribution and are planned.
+Fanotify provides kernel-reported PIDs for descriptor-backed open/access,
+modify and attribute events. Entry lifecycle events (create/delete/rename)
+remain available through the inotify backend and are not fabricated by
+fanotify. Inotify events explicitly carry no process attribution.
 """
 from __future__ import annotations
 
@@ -15,6 +11,7 @@ import ctypes
 import ctypes.util
 import errno
 import os
+import stat
 import struct
 import sys
 from pathlib import Path
@@ -85,6 +82,7 @@ class FileCollector(Collector):
         recursive: bool = True,
         max_watches: int = 2048,
         exclude_names: tuple[str, ...] = (".git", "__pycache__", "node_modules"),
+        backend: str = "auto",
     ) -> None:
         super().__init__()
         self.paths = [str(Path(p).expanduser()) for p in paths]
@@ -92,6 +90,12 @@ class FileCollector(Collector):
         self.recursive = recursive
         self.max_watches = max_watches
         self.exclude_names = exclude_names
+        if backend not in ("auto", "fanotify", "inotify"):
+            raise ValueError("backend must be auto, fanotify, or inotify")
+        self.backend = backend
+        self.active_backend: str | None = None
+        self._fanotify_fd: int | None = None
+        self._fanotify_libc = None
         self._fd: int | None = None
         self._libc = None
         self._wd_path: dict[int, str] = {}
@@ -111,6 +115,17 @@ class FileCollector(Collector):
         return True, "inotify (no PID attribution)"
 
     def _start(self) -> None:
+        if self.backend in ("auto", "fanotify"):
+            try:
+                self._start_fanotify()
+                self.active_backend = "fanotify"
+                self.health.detail = "fanotify (kernel-reported PID attribution)"
+                return
+            except (OSError, RuntimeError) as exc:
+                self._close_fanotify()
+                if self.backend == "fanotify":
+                    raise
+                self.warn(f"fanotify unavailable; falling back to inotify: {exc}")
         fd = self._libc.inotify_init1(IN_NONBLOCK | IN_CLOEXEC)
         if fd < 0:
             e = ctypes.get_errno()
@@ -120,9 +135,12 @@ class FileCollector(Collector):
             self._add_tree(p, CHANGE_MASK)
         for p in self.access_paths:
             self._add_watch(p, CHANGE_MASK | ACCESS_MASK)
+        self.active_backend = "inotify"
         self.health.detail = f"inotify, {len(self._wd_path)} watches (no PID attribution)"
 
     def _stop(self) -> None:
+        self._close_fanotify()
+        self.active_backend = None
         if self._fd is not None:
             os.close(self._fd)
             self._fd = None
@@ -163,6 +181,8 @@ class FileCollector(Collector):
                         return
 
     def _poll(self) -> list[RawObservation]:
+        if self.active_backend == "fanotify":
+            return self._poll_fanotify()
         if self._fd is None:
             return []
         # re-arm watches for paths that were missing or replaced (e.g. editor rename-over)
