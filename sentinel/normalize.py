@@ -67,7 +67,7 @@ def _fs(o: RawObservation) -> SecurityEvent | None:
         return None
     meta = {k: v for k, v in o.data.items() if k not in ("path",) and v is not None}
     return SecurityEvent(event_type=et, timestamp=o.observed_at, source=o.collector or "file",
-                         target=o.data["path"], metadata=meta)
+                         pid=o.data.get("pid"), target=o.data["path"], metadata=meta)
 
 
 def _sock(o: RawObservation) -> SecurityEvent:
