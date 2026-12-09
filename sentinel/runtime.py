@@ -56,7 +56,7 @@ def build_collectors(cfg: SentinelConfig) -> list[Collector]:
     if c.process.enabled:
         out.append(ProcessCollector(c.process.proc_root, registry=registry))
     if c.file.enabled:
-        out.append(FileCollector(c.file.paths, c.file.access_paths, c.file.recursive, c.file.max_watches))
+        out.append(FileCollector(c.file.paths, c.file.access_paths, c.file.recursive, c.file.max_watches, backend=c.file.backend))
     if c.network.enabled:
         out.append(NetworkCollector(c.network.proc_root, tuple(c.network.protocols)))
     if c.usb.enabled:
