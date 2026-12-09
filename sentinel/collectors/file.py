@@ -219,3 +219,149 @@ class FileCollector(Collector):
     @property
     def watch_count(self) -> int:
         return len(self._wd_path)
+
+
+    # Descriptor-based fanotify notifications. Entry lifecycle events (create,
+    # delete, rename) require FAN_REPORT_FID and are intentionally not inferred.
+    FAN_ACCESS = 0x00000001
+    FAN_MODIFY = 0x00000002
+    FAN_ATTRIB = 0x00000004
+    FAN_CLOSE_WRITE = 0x00000008
+    FAN_OPEN = 0x00000020
+    FAN_Q_OVERFLOW = 0x00004000
+    FAN_EVENT_ON_CHILD = 0x08000000
+    FAN_CLOEXEC = 0x00000001
+    FAN_NONBLOCK = 0x00000002
+    FAN_CLASS_NOTIF = 0x00000000
+    FAN_MARK_ADD = 0x00000001
+    FAN_MARK_MOUNT = 0x00000010
+    FANOTIFY_METADATA_VERSION = 3
+    FAN_EVENT = struct.Struct("=IBBHQii")
+    AT_FDCWD = -100
+
+    def _start_fanotify(self) -> None:
+        if not sys.platform.startswith("linux"):
+            raise RuntimeError("fanotify requires Linux")
+        lib = ctypes.util.find_library("c")
+        if not lib:
+            raise RuntimeError("libc not found")
+        libc = ctypes.CDLL(lib, use_errno=True)
+        if not hasattr(libc, "fanotify_init") or not hasattr(libc, "fanotify_mark"):
+            raise RuntimeError("fanotify_init/fanotify_mark unavailable")
+        libc.fanotify_init.argtypes = [ctypes.c_uint, ctypes.c_uint]
+        libc.fanotify_init.restype = ctypes.c_int
+        libc.fanotify_mark.argtypes = [ctypes.c_int, ctypes.c_uint, ctypes.c_uint64,
+                                       ctypes.c_int, ctypes.c_char_p]
+        libc.fanotify_mark.restype = ctypes.c_int
+        event_fd = libc.fanotify_init(self.FAN_CLASS_NOTIF | self.FAN_CLOEXEC | self.FAN_NONBLOCK,
+                                      os.O_RDONLY)
+        if event_fd < 0:
+            e = ctypes.get_errno()
+            raise OSError(e, os.strerror(e))
+        self._fanotify_fd = event_fd
+        self._fanotify_libc = libc
+        mask = (self.FAN_ACCESS | self.FAN_MODIFY | self.FAN_ATTRIB |
+                self.FAN_CLOSE_WRITE | self.FAN_OPEN | self.FAN_EVENT_ON_CHILD)
+        devices: set[int] = set()
+        roots = self.paths + self.access_paths
+        if not roots:
+            raise RuntimeError("no configured file paths")
+        marked = 0
+        for root in roots:
+            try:
+                device = os.stat(root).st_dev
+            except OSError as exc:
+                self.warn(f"fanotify cannot stat configured path {root}: {exc}")
+                continue
+            if device in devices:
+                continue
+            result = libc.fanotify_mark(event_fd, self.FAN_MARK_ADD | self.FAN_MARK_MOUNT,
+                                        mask, self.AT_FDCWD, os.fsencode(root))
+            if result < 0:
+                e = ctypes.get_errno()
+                raise OSError(e, os.strerror(e), root)
+            devices.add(device)
+            marked += 1
+        if not marked:
+            raise RuntimeError("no configured mount could be marked")
+        self.health.detail = f"fanotify, {marked} mount mark(s), kernel-reported PID"
+
+    def _close_fanotify(self) -> None:
+        if self._fanotify_fd is not None:
+            try:
+                os.close(self._fanotify_fd)
+            except OSError:
+                pass
+            self._fanotify_fd = None
+        self._fanotify_libc = None
+
+    def _within_configured_path(self, path: str) -> bool:
+        for root in self.paths + self.access_paths:
+            try:
+                root_abs = os.path.abspath(root)
+                if os.path.commonpath((root_abs, os.path.abspath(path))) == root_abs:
+                    return True
+            except (OSError, ValueError):
+                continue
+        return False
+
+    def _poll_fanotify(self) -> list[RawObservation]:
+        if self._fanotify_fd is None:
+            return []
+        chunks = []
+        while True:
+            try:
+                data = os.read(self._fanotify_fd, 65536)
+            except BlockingIOError:
+                break
+            if not data:
+                break
+            chunks.append(data)
+        buf = b"".join(chunks)
+        out: list[RawObservation] = []
+        seen: set[tuple[str, str, int]] = set()
+        offset = 0
+        while offset + self.FAN_EVENT.size <= len(buf):
+            event_len, version, _reserved, metadata_len, mask, event_fd, pid = self.FAN_EVENT.unpack_from(buf, offset)
+            if event_len < self.FAN_EVENT.size or offset + event_len > len(buf):
+                self.warn("malformed fanotify record; remaining batch discarded")
+                break
+            offset += event_len
+            if mask & self.FAN_Q_OVERFLOW:
+                self.warn("fanotify queue overflow; some file events were lost")
+                continue
+            if version != self.FANOTIFY_METADATA_VERSION:
+                self.warn(f"unsupported fanotify metadata version {version}")
+                continue
+            if event_fd < 0:
+                continue
+            try:
+                path = os.readlink(f"/proc/self/fd/{event_fd}")
+                if path.endswith(" (deleted)") or not self._within_configured_path(path):
+                    continue
+                kind = ("modified" if mask & (self.FAN_MODIFY | self.FAN_CLOSE_WRITE)
+                        else "attrib" if mask & self.FAN_ATTRIB
+                        else "opened" if mask & (self.FAN_OPEN | self.FAN_ACCESS) else None)
+                if kind is None:
+                    continue
+                key = (path, kind, pid)
+                if key in seen:
+                    continue
+                seen.add(key)
+                try:
+                    is_dir = stat.S_ISDIR(os.stat(path).st_mode)
+                except OSError:
+                    is_dir = False
+                out.append(RawObservation("fs.event", {
+                    "path": path, "kind": kind, "is_dir": is_dir,
+                    "attribution": "kernel_pid", "attribution_confidence": "kernel_reported",
+                    "pid": pid if pid > 0 else None, "backend": "fanotify",
+                }))
+            except OSError:
+                continue
+            finally:
+                try:
+                    os.close(event_fd)
+                except OSError:
+                    pass
+        return out
