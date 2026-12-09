@@ -172,6 +172,42 @@ def test_parse_tcp_table_and_collector_diff(tmp_path):
 
 
 # ---------- inotify parsing ----------------------------------------------------
+def test_file_collector_auto_falls_back_to_inotify(tmp_path, monkeypatch):
+    c = FileCollector([str(tmp_path)], backend="auto")
+
+    def unavailable():
+        raise PermissionError("fanotify mount marks require elevated capability")
+
+    monkeypatch.setattr(c, "_start_fanotify", unavailable)
+    c.start()
+
+    assert c.health.status is CollectorStatus.DEGRADED
+    assert c.active_backend == "inotify"
+    assert "falling back to inotify" in c.health.warnings[-1]
+    c.stop()
+
+
+def test_fanotify_file_pid_survives_normalization(tmp_path):
+    from sentinel.collectors.base import RawObservation
+
+    obs = RawObservation("fs.event", {
+        "path": str(tmp_path / "watched.txt"),
+        "kind": "modified",
+        "pid": 4321,
+        "attribution": "kernel_pid",
+        "attribution_confidence": "kernel_reported",
+        "backend": "fanotify",
+    }, collector="file")
+
+    event = Normalizer().translate(obs)
+
+    assert event.pid == 4321
+    assert event.process_name is None
+    assert event.uid is None
+    assert event.metadata["attribution"] == "kernel_pid"
+    assert event.metadata["attribution_confidence"] == "kernel_reported"
+
+
 def test_parse_inotify_buffer():
     import struct
     name = b"a.txt\x00\x00\x00"
