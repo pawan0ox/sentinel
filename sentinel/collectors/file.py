@@ -82,7 +82,7 @@ class FileCollector(Collector):
         recursive: bool = True,
         max_watches: int = 2048,
         exclude_names: tuple[str, ...] = (".git", "__pycache__", "node_modules"),
-        backend: str = "auto",
+        backend: str = "inotify",
     ) -> None:
         super().__init__()
         self.paths = [str(Path(p).expanduser()) for p in paths]
