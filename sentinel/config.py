@@ -42,6 +42,8 @@ class FileCollectorConfig(_Strict):
     access_paths: list[str] = Field(default_factory=list, description="Files watched for open() (IN_OPEN)")
     recursive: bool = True
     max_watches: int = Field(2048, ge=1)
+    backend: Literal["auto", "fanotify", "inotify"] = Field(
+        "auto", description="Prefer fanotify PID attribution and fall back to inotify")
 
 
 class NetworkCollectorConfig(_Strict):
