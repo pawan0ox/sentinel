@@ -280,7 +280,9 @@ class FileCollector(Collector):
             raise OSError(e, os.strerror(e))
         self._fanotify_fd = event_fd
         self._fanotify_libc = libc
-        mask = (self.FAN_ACCESS | self.FAN_MODIFY | self.FAN_ATTRIB |
+        # FAN_ATTRIB requires file-handle reporting and is invalid with FAN_MARK_MOUNT
+        # on this notification group.
+        mask = (self.FAN_ACCESS | self.FAN_MODIFY |
                 self.FAN_CLOSE_WRITE | self.FAN_OPEN | self.FAN_EVENT_ON_CHILD)
         roots = self.paths + self.access_paths
         if not roots:
