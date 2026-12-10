@@ -318,6 +318,6 @@ def test_event_review_session_still_requires_event_approvals(tmp_path):
 
     with pytest.raises(
         TrainingDatasetError,
-        match="event-level review validation failed",
+        match="no windows whose contributing events are",
     ):
         build_training_dataset(plan)
