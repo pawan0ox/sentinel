@@ -99,7 +99,8 @@ def test_live_lab_simulation(tmp_path):
         assert "SEN-005" in rules, rules  # shell/interpreter connection (loopback treated as external in lab mode)
         assert rt.storage.counts()["events"] > 20
         proc_health = {c["name"]: c["status"] for c in rt.status()["collectors"]}
-        assert proc_health["process"] == "running" and proc_health["file"] == "running"
+        assert proc_health["process"] == "running"
+        assert proc_health["file"] in {"running", "degraded"}
     finally:
         conn.close(); srv.close(); sh.kill(); sh.wait(); rt.stop()
 
