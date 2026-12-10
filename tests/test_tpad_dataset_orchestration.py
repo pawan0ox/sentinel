@@ -97,8 +97,8 @@ def plan_for(root):
                 "session_name": row["session_name"],
                 "line_number": index,
                 "event_id": event["event_id"],
-                "status": "manual_review_required",
-                "reasons": ["test_fixture_requires_explicit_approval"],
+                "status": "benign_candidate_pending_review",
+                "reasons": ["test_fixture_candidate_requires_explicit_approval"],
                 "approved_benign": False,
             }
             for index, event in enumerate(events, 1)
