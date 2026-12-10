@@ -77,11 +77,31 @@ overwrite existing review files unless --force is supplied.
 
 ## Important integration boundary
 
-This workflow produces an external approval sidecar. The existing
-load_provenance_benign_parquet() importer does NOT yet consume this sidecar
-or filter its model inputs using approved event IDs. Do not treat the imported
-external session as approved training data until an approval-aware loader and
-its tests are implemented and used.
+This workflow produces an external approval sidecar. The legacy load_provenance_benign_parquet() path remains an unfiltered
+exploratory importer and does not establish benign status. For approved
+pretraining, use load_approved_provenance_benign_parquet(source_dir,
+approval_file). This path validates the sidecar schema, reviewer and timestamp,
+source event count, exact source SHA-256 (manifest plus all four Parquet tables),
+UUID uniqueness, and UUID membership. It then constructs TPAD graphs, windows,
+features, and model inputs using only approved event UUIDs. An approved UUID
+with an unsupported relation is rejected rather than silently skipped.
+
+Example:
+
+~~~python
+from sentinel.tpad.dataset.external import load_approved_provenance_benign_parquet
+
+result = load_approved_provenance_benign_parquet(
+    "~/sentinel-data/external/PROVENANCE_BENIGN",
+    "~/sentinel-data/external/PROVENANCE_BENIGN-review/21_browser.sh/approvals.json",
+)
+assert result.approval_applied
+print(result.approved_event_count, result.session.window_count)
+~~~
+
+The original corpus and generated approval artifacts remain outside Git. Keep
+this external pretraining material separate from reviewed local sessions and
+never use it as local validation/test data.
 
 Keep this external pretraining material separate from reviewed local sessions.
 Do not use it as local validation/test data. The PIDSMaker corpus has no
