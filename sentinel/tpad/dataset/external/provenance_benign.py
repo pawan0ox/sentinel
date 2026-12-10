@@ -5,6 +5,7 @@ assign benign labels or merge external data into reviewed local sessions.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from collections import Counter
 from dataclasses import dataclass
@@ -40,6 +41,9 @@ class ExternalProvenanceImport:
     timestamp_end: datetime
     labels_available: bool = False
     benign_ground_truth_available: bool = False
+    approval_applied: bool = False
+    approved_event_count: int = 0
+    approval_reviewer: str | None = None
 
 
 def _read_table(root: Path, table_name: str, max_rows: int) -> list[dict[str, Any]]:
@@ -63,6 +67,90 @@ def _read_table(root: Path, table_name: str, max_rows: int) -> list[dict[str, An
             f"{table_name} has {table.num_rows} rows; limit is {max_rows}"
         )
     return table.to_pylist()
+
+
+def _source_sha256(root: Path) -> str:
+    """Match scripts/pidsmaker/create_external_approval.py source hashing."""
+    source_files = [root / "manifest.json"]
+    for table_name in (
+        "event_table", "subject_node_table", "file_node_table", "netflow_node_table"
+    ):
+        parts = sorted((root / table_name).glob("*.parquet"))
+        if not parts:
+            raise ProvenanceImportError(f"missing Parquet files for {table_name}")
+        source_files.extend(parts)
+    if not source_files[0].is_file():
+        raise ProvenanceImportError(f"missing source manifest: {source_files[0]}")
+    digest = hashlib.sha256()
+    for path in sorted(source_files):
+        digest.update(path.name.encode("utf-8"))
+        try:
+            with path.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+        except OSError as exc:
+            raise ProvenanceImportError(f"cannot hash source file {path}: {exc}") from exc
+    return digest.hexdigest()
+
+
+def _load_approved_event_ids(
+    root: Path, approval_file: str | Path, source_event_ids: set[str]
+) -> tuple[set[str], str]:
+    """Validate a PIDSMaker human-approval sidecar against the exact source corpus."""
+    path = Path(approval_file).expanduser().resolve()
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ProvenanceImportError(f"cannot read approval sidecar {path}: {exc}") from exc
+    if not isinstance(document, dict) or document.get("schema_version") != 1:
+        raise ProvenanceImportError("unsupported approval sidecar schema_version")
+    if document.get("artifact_type") != "PIDSMaker external human approval sidecar":
+        raise ProvenanceImportError("approval sidecar has an unexpected artifact_type")
+    if document.get("source_dataset") != "PROVENANCE_BENIGN":
+        raise ProvenanceImportError("approval sidecar is not for PROVENANCE_BENIGN")
+    if document.get("source_event_count") != len(source_event_ids):
+        raise ProvenanceImportError("approval sidecar source_event_count differs from Parquet")
+    review = document.get("review")
+    provenance = document.get("provenance")
+    if not isinstance(review, dict) or review.get("decision") != "approved_benign":
+        raise ProvenanceImportError("approval sidecar does not record approved_benign")
+    reviewer = review.get("reviewer")
+    reviewed_at = review.get("reviewed_at")
+    if not isinstance(reviewer, str) or not reviewer.strip():
+        raise ProvenanceImportError("approval sidecar reviewer is missing")
+    if not isinstance(reviewed_at, str):
+        raise ProvenanceImportError("approval sidecar reviewed_at is missing")
+    try:
+        parsed_reviewed_at = datetime.fromisoformat(reviewed_at.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ProvenanceImportError("approval sidecar reviewed_at is invalid") from exc
+    if parsed_reviewed_at.tzinfo is None or parsed_reviewed_at.utcoffset() is None:
+        raise ProvenanceImportError("approval sidecar reviewed_at must include a timezone")
+    if not isinstance(provenance, dict):
+        raise ProvenanceImportError("approval sidecar provenance is missing")
+    expected_hash = provenance.get("source_sha256")
+    if not isinstance(expected_hash, str) or len(expected_hash) != 64:
+        raise ProvenanceImportError("approval sidecar source_sha256 is invalid")
+    actual_hash = _source_sha256(root)
+    if not hashlib.compare_digest(expected_hash.lower(), actual_hash):
+        raise ProvenanceImportError(
+            "approval sidecar source_sha256 does not match the current Parquet corpus"
+        )
+    approved_raw = document.get("approved_benign_event_ids")
+    if not isinstance(approved_raw, list) or not approved_raw:
+        raise ProvenanceImportError("approval sidecar contains no approved event UUIDs")
+    if any(not isinstance(item, str) or not item for item in approved_raw):
+        raise ProvenanceImportError("approved_benign_event_ids must contain non-empty strings")
+    if len(set(approved_raw)) != len(approved_raw):
+        raise ProvenanceImportError("approval sidecar contains duplicate approved event UUIDs")
+    approved = set(approved_raw)
+    unknown = approved - source_event_ids
+    if unknown:
+        examples = sorted(unknown)[:5]
+        raise ProvenanceImportError(
+            f"approval sidecar contains {len(unknown)} UUIDs absent from source: {examples}"
+        )
+    return approved, reviewer
 
 
 def _timestamp_ns(value: Any) -> datetime:
@@ -99,12 +187,15 @@ def _bounded_text(value: Any, fallback: str, *, limit: int = 4096) -> str:
     return text[:limit]
 
 
-def load_provenance_benign_parquet(
+def _load_provenance_benign_parquet(
     source_dir: str | Path,
     *,
     window_seconds: int = 60,
     stride_seconds: int = 10,
     max_events: int = 2_000_000,
+    max_windows: int = 100_000,
+    approved_event_ids: set[str] | None = None,
+    approval_reviewer: str | None = None,
 ) -> ExternalProvenanceImport:
     """Load PIDSMaker's manifest plus four Parquet tables into TPAD windows.
 
@@ -199,17 +290,28 @@ def load_provenance_benign_parquet(
         src_kind, dst_kind = entities[src][0], entities[dst][0]
         mapping = supported.get((operation, src_kind, dst_kind))
         if mapping is None:
-            skipped[operation] += 1
+            if approved_event_ids is not None and event_id in approved_event_ids:
+                raise ProvenanceImportError(
+                    f"approved event {event_id} has an unsupported relation: "
+                    f"{operation} {src_kind}->{dst_kind}"
+                )
+            if approved_event_ids is None:
+                skipped[operation] += 1
+            continue
+        if approved_event_ids is not None and event_id not in approved_event_ids:
             continue
         event_type, relation, actor_side = mapping
         parsed.append((timestamp, row_number, row, event_type, relation, actor_side))
 
+    if approved_event_ids is not None and len(parsed) != len(approved_event_ids):
+        raise ProvenanceImportError(
+            "one or more approved event UUIDs use relations unsupported by the importer"
+        )
     if not parsed:
         raise ProvenanceImportError("no supported provenance events were found")
     parsed.sort(key=lambda item: (item[0], item[1]))
     start, last = parsed[0][0], parsed[-1][0]
-    source_start = min(_timestamp_ns(row["timestamp_rec"]) for row in events)
-    source_end = max(_timestamp_ns(row["timestamp_rec"]) for row in events)
+    source_start, source_end = start, last
 
     entity_times: dict[str, list[datetime]] = {key: [] for key in entities}
     graph_edges: list[Edge] = []
@@ -300,6 +402,10 @@ def load_provenance_benign_parquet(
         source_start, source_end, window_seconds=window_seconds,
         stride_seconds=stride_seconds,
     )
+    if len(ends) > max_windows:
+        raise ProvenanceImportError(
+            f"import requires {len(ends)} windows, exceeding max_windows={max_windows}"
+        )
     for end in ends:
         begin = end - timedelta(seconds=window_seconds)
         selected = [
@@ -331,4 +437,71 @@ def load_provenance_benign_parquet(
         skipped_relations=dict(sorted(skipped.items())),
         timestamp_start=start,
         timestamp_end=last,
+        approval_applied=approved_event_ids is not None,
+        approved_event_count=len(parsed) if approved_event_ids is not None else 0,
+        approval_reviewer=approval_reviewer,
+    )
+
+
+def load_provenance_benign_parquet(
+    source_dir: str | Path,
+    *,
+    window_seconds: int = 60,
+    stride_seconds: int = 10,
+    max_events: int = 2_000_000,
+    max_windows: int = 100_000,
+) -> ExternalProvenanceImport:
+    """Load the unfiltered external corpus for exploratory analysis only.
+
+    This legacy path does not establish benign status. Use
+    load_approved_provenance_benign_parquet() for approved pretraining data.
+    """
+    return _load_provenance_benign_parquet(
+        source_dir,
+        window_seconds=window_seconds,
+        stride_seconds=stride_seconds,
+        max_events=max_events,
+        max_windows=max_windows,
+    )
+
+
+def load_approved_provenance_benign_parquet(
+    source_dir: str | Path,
+    approval_file: str | Path,
+    *,
+    window_seconds: int = 60,
+    stride_seconds: int = 10,
+    max_events: int = 2_000_000,
+    max_windows: int = 100_000,
+) -> ExternalProvenanceImport:
+    """Load only events explicitly approved by a verified PIDSMaker sidecar.
+
+    The sidecar must match the current manifest and all four Parquet tables.
+    Only approved UUIDs are used to construct graph edges, event aggregates,
+    temporal windows, features, and model inputs. Unapproved source events do
+    not affect the imported capture interval or TPAD window contents.
+    """
+    root = Path(source_dir).expanduser().resolve()
+    if not root.is_dir():
+        raise ProvenanceImportError(f"dataset directory does not exist: {root}")
+    # Read and validate the event UUID set before trusting the sidecar.
+    events = _read_table(root, "event_table", max_events)
+    source_ids: set[str] = set()
+    for index, row in enumerate(events, start=1):
+        value = row.get("event_uuid")
+        if value is None:
+            raise ProvenanceImportError(f"event row {index} has no event_uuid")
+        event_id = str(value)
+        if event_id in source_ids:
+            raise ProvenanceImportError(f"duplicate event_uuid: {event_id}")
+        source_ids.add(event_id)
+    approved_ids, reviewer = _load_approved_event_ids(root, approval_file, source_ids)
+    return _load_provenance_benign_parquet(
+        root,
+        window_seconds=window_seconds,
+        stride_seconds=stride_seconds,
+        max_events=max_events,
+        max_windows=max_windows,
+        approved_event_ids=approved_ids,
+        approval_reviewer=reviewer,
     )
