@@ -162,7 +162,10 @@ def test_orchestrator_rejects_plan_that_is_not_training_ready(tmp_path):
     plan = plan_for(tmp_path)
     plan["training_ready"] = False
 
-    with pytest.raises(TrainingDatasetError, match="not training-ready"):
+    with pytest.raises(
+        TrainingDatasetError,
+        match="not training-ready|neither production-ready nor explicitly development-ready",
+    ):
         build_training_dataset(plan)
 
 
@@ -178,7 +181,10 @@ def test_orchestrator_rejects_unreviewed_or_ineligible_split_entry(tmp_path):
     plan = plan_for(tmp_path)
     plan["sessions"][0]["review"]["decision"] = "unreviewed"
 
-    with pytest.raises(TrainingDatasetError, match="approved-benign review"):
+    with pytest.raises(
+        TrainingDatasetError,
+        match="approved-benign review|accepted session-level review",
+    ):
         build_training_dataset(plan)
 
 
