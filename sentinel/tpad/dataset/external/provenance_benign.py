@@ -371,7 +371,13 @@ def _load_provenance_benign_parquet(
         raise ProvenanceImportError("no supported provenance events were found")
     parsed.sort(key=lambda item: (item[0], item[1]))
     start, last = parsed[0][0], parsed[-1][0]
-    source_start, source_end = start, last
+    if approved_event_ids is None:
+        # Preserve legacy exploratory-import boundaries, including skipped
+        # source relations. The approved path is bounded only by approved data.
+        source_start = min(_timestamp_ns(row["timestamp_rec"]) for row in events)
+        source_end = max(_timestamp_ns(row["timestamp_rec"]) for row in events)
+    else:
+        source_start, source_end = start, last
 
     entity_times: dict[str, list[datetime]] = {key: [] for key in entities}
     graph_edges: list[Edge] = []
