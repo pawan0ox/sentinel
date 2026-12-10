@@ -82,7 +82,9 @@ exploratory importer and does not establish benign status. For approved
 pretraining, use load_approved_provenance_benign_parquet(source_dir,
 approval_file). This path validates the sidecar schema, reviewer and timestamp,
 source event count, exact source SHA-256 (manifest plus all four Parquet tables),
-UUID uniqueness, and UUID membership. It then constructs TPAD graphs, windows,
+UUID uniqueness and membership, and the companion review-record.json partition
+lists. The approved UUIDs must be exactly the candidate partition after held,
+unsupported, and outside-scenario UUIDs are excluded. It then constructs TPAD graphs, windows,
 features, and model inputs using only approved event UUIDs. An approved UUID
 with an unsupported relation is rejected rather than silently skipped.
 
