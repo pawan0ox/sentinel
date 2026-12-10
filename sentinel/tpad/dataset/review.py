@@ -314,6 +314,20 @@ def load_review_window_selection(
     unknown_ids = approved_ids - set(event_ids)
     if unknown_ids:
         raise ValueError(f"approvals contain unknown event IDs for {session_name}")
+    decision_by_id = {
+        decision["event_id"]: decision
+        for decision in decisions
+    }
+    ineligible_approvals = {
+        event_id
+        for event_id in approved_ids
+        if decision_by_id[event_id].get("status") != BENIGN_CANDIDATE
+    }
+    if ineligible_approvals:
+        raise ValueError(
+            "approvals contain events not classified as "
+            f"{BENIGN_CANDIDATE} for {session_name}"
+        )
     if approved_ids:
         reviewer = session_approval.get("reviewer")
         reviewed_at = _timestamp(session_approval.get("reviewed_at"))
