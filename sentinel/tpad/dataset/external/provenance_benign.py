@@ -6,6 +6,7 @@ assign benign labels or merge external data into reviewed local sessions.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 from collections import Counter
 from dataclasses import dataclass
@@ -132,7 +133,7 @@ def _load_approved_event_ids(
     if not isinstance(expected_hash, str) or len(expected_hash) != 64:
         raise ProvenanceImportError("approval sidecar source_sha256 is invalid")
     actual_hash = _source_sha256(root)
-    if not hashlib.compare_digest(expected_hash.lower(), actual_hash):
+    if not hmac.compare_digest(expected_hash.lower(), actual_hash):
         raise ProvenanceImportError(
             "approval sidecar source_sha256 does not match the current Parquet corpus"
         )
