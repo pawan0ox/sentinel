@@ -83,8 +83,16 @@ Call `build_training_dataset(plan, review_sidecar_dir=...)` with the directory
 containing the generated sidecar and `approvals.json`. The directory is
 mandatory (it may also be supplied as `plan["review_sidecar_dir"]`). Missing
 approvals do not imply approval: event-containing windows remain excluded.
-The orchestrator still requires the existing explicit session-level
-`approved_benign` decision and chronological UTC-day split plan.
+The orchestrator accepts either an explicit `approved_benign` session-level
+decision or `accepted_for_event_review`. The latter only permits the session
+to proceed to event-level review; it does not approve any event as benign.
+Every event in an eligible window must still have a separate explicit human
+approval in `approvals.json`.
+
+Production plans require non-empty train, validation, and test UTC-day splits.
+The optional `development_two_day` mode permits exactly two UTC days assigned
+to train and validation, with no test split. Development datasets are
+experimental only and must never be used to report final test metrics.
 
 The integration is read-only with respect to source sessions and generated
 decision files. Human approval records are separate review metadata.
