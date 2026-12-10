@@ -123,3 +123,101 @@ def test_import_bounds_oversized_subject_command_fields(tmp_path):
     assert process_events
     assert all(len(event.process_name) <= 4096 for event in process_events)
     assert all(event.target is None or len(event.target) <= 4096 for event in process_events)
+
+
+def _approval_hash(root):
+    import hashlib
+
+    files = [root / "manifest.json"]
+    for table_name in ("event_table", "subject_node_table", "file_node_table", "netflow_node_table"):
+        files.extend(sorted((root / table_name).glob("*.parquet")))
+    digest = hashlib.sha256()
+    for path in sorted(files):
+        digest.update(path.name.encode("utf-8"))
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def _write_approval(root, path, approved_ids):
+    import json
+
+    path.write_text(json.dumps({
+        "schema_version": 1,
+        "artifact_type": "PIDSMaker external human approval sidecar",
+        "source_dataset": "PROVENANCE_BENIGN",
+        "source_event_count": 5,
+        "review": {
+            "decision": "approved_benign",
+            "reviewer": "test-reviewer",
+            "reviewed_at": "2026-03-17T00:00:00+00:00",
+        },
+        "provenance": {"source_sha256": _approval_hash(root)},
+        "approved_benign_event_ids": approved_ids,
+    }), encoding="utf-8")
+
+
+def test_approved_import_contains_only_sidecar_approved_events(tmp_path):
+    from sentinel.tpad.dataset.external import load_approved_provenance_benign_parquet
+
+    _write_corpus(tmp_path)
+    approval = tmp_path.parent / "approvals.json"
+    _write_approval(tmp_path, approval, ["2", "3", "4"])
+    result = load_approved_provenance_benign_parquet(tmp_path, approval)
+
+    assert result.approval_applied is True
+    assert result.approved_event_count == 3
+    assert result.approval_reviewer == "test-reviewer"
+    assert result.imported_edge_count == 3
+    assert result.skipped_edge_count == 0
+    assert result.session.event_count == 3
+    imported_ids = {
+        edge.event_id for window in result.session.windows for edge in window.edges
+    }
+    assert imported_ids == {"2", "3", "4"}
+    assert "1" not in imported_ids
+    assert "5" not in imported_ids
+
+
+def test_approved_import_rejects_source_hash_mismatch(tmp_path):
+    from sentinel.tpad.dataset.external import load_approved_provenance_benign_parquet
+
+    _write_corpus(tmp_path)
+    approval = tmp_path.parent / "approvals.json"
+    _write_approval(tmp_path, approval, ["2", "3"])
+    (tmp_path / "manifest.json").write_text(
+        (tmp_path / "manifest.json").read_text(encoding="utf-8") + " ",
+        encoding="utf-8",
+    )
+    with pytest.raises(ProvenanceImportError, match="source_sha256"):
+        load_approved_provenance_benign_parquet(tmp_path, approval)
+
+
+def test_approved_import_rejects_duplicate_or_unknown_uuids(tmp_path):
+    from sentinel.tpad.dataset.external import load_approved_provenance_benign_parquet
+
+    _write_corpus(tmp_path)
+    approval = tmp_path.parent / "approvals.json"
+    _write_approval(tmp_path, approval, ["2", "2"])
+    with pytest.raises(ProvenanceImportError, match="duplicate"):
+        load_approved_provenance_benign_parquet(tmp_path, approval)
+    _write_approval(tmp_path, approval, ["not-in-source"])
+    with pytest.raises(ProvenanceImportError, match="absent from source"):
+        load_approved_provenance_benign_parquet(tmp_path, approval)
+
+
+def test_approved_import_rejects_unsupported_approved_relation(tmp_path):
+    from sentinel.tpad.dataset.external import load_approved_provenance_benign_parquet
+
+    _write_corpus(tmp_path)
+    approval = tmp_path.parent / "approvals.json"
+    _write_approval(tmp_path, approval, ["5"])
+    with pytest.raises(ProvenanceImportError, match="unsupported relation"):
+        load_approved_provenance_benign_parquet(tmp_path, approval)
+
+
+def test_approved_import_requires_explicit_approval_sidecar(tmp_path):
+    from sentinel.tpad.dataset.external import load_approved_provenance_benign_parquet
+
+    _write_corpus(tmp_path)
+    with pytest.raises(ProvenanceImportError, match="cannot read approval sidecar"):
+        load_approved_provenance_benign_parquet(tmp_path, tmp_path / "missing.json")
