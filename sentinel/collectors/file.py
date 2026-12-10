@@ -254,7 +254,6 @@ class FileCollector(Collector):
     FAN_NONBLOCK = 0x00000002
     FAN_CLASS_NOTIF = 0x00000000
     FAN_MARK_ADD = 0x00000001
-    FAN_MARK_MOUNT = 0x00000010
     FANOTIFY_METADATA_VERSION = 3
     FAN_EVENT = struct.Struct("=IBBHQii")
     AT_FDCWD = -100
@@ -280,29 +279,58 @@ class FileCollector(Collector):
             raise OSError(e, os.strerror(e))
         self._fanotify_fd = event_fd
         self._fanotify_libc = libc
-        # FAN_ATTRIB requires file-handle reporting and is invalid with FAN_MARK_MOUNT
-        # on this notification group.
-        mask = (self.FAN_ACCESS | self.FAN_MODIFY |
-                self.FAN_CLOSE_WRITE | self.FAN_OPEN | self.FAN_EVENT_ON_CHILD)
+        # Inode marks keep the kernel event source scoped to configured trees.
+        # Mount marks would enqueue descriptors for unrelated files on the same
+        # filesystem before the userspace path filter could discard them.
+        child_mask = (self.FAN_ACCESS | self.FAN_MODIFY |
+                      self.FAN_CLOSE_WRITE | self.FAN_OPEN | self.FAN_EVENT_ON_CHILD)
+        file_mask = self.FAN_ACCESS | self.FAN_MODIFY | self.FAN_CLOSE_WRITE | self.FAN_OPEN
         roots = self.paths + self.access_paths
         if not roots:
             raise RuntimeError("no configured file paths")
+
+        marked_inodes: set[tuple[int, int]] = set()
         marked = 0
-        for root in roots:
-            try:
-                os.stat(root)
-            except OSError as exc:
-                self.warn(f"fanotify cannot stat configured path {root}: {exc}")
-                continue
-            result = libc.fanotify_mark(event_fd, self.FAN_MARK_ADD | self.FAN_MARK_MOUNT,
-                                        mask, self.AT_FDCWD, os.fsencode(root))
+
+        def mark_path(path: str, *, is_dir: bool) -> None:
+            nonlocal marked
+            info = os.stat(path)
+            identity = (info.st_dev, info.st_ino)
+            if identity in marked_inodes:
+                return
+            if marked >= self.max_watches:
+                self.warn(f"fanotify inode mark limit {self.max_watches} reached; {path} not marked")
+                return
+            mask = child_mask if is_dir else file_mask
+            result = libc.fanotify_mark(event_fd, self.FAN_MARK_ADD, mask,
+                                        self.AT_FDCWD, os.fsencode(path))
             if result < 0:
                 e = ctypes.get_errno()
-                raise OSError(e, os.strerror(e), root)
+                raise OSError(e, os.strerror(e), path)
+            marked_inodes.add(identity)
             marked += 1
+
+        for root in roots:
+            try:
+                if os.path.isdir(root):
+                    mark_path(root, is_dir=True)
+                    if self.recursive:
+                        for dirpath, dirnames, _ in os.walk(root, onerror=lambda exc: None):
+                            dirnames[:] = [name for name in dirnames if name not in self.exclude_names]
+                            for dirname in dirnames:
+                                child = os.path.join(dirpath, dirname)
+                                try:
+                                    mark_path(child, is_dir=True)
+                                except OSError as exc:
+                                    self.warn(f"fanotify cannot mark directory {child}: {exc}")
+                else:
+                    mark_path(root, is_dir=False)
+            except OSError as exc:
+                self.warn(f"fanotify cannot mark configured path {root}: {exc}")
+
         if not marked:
-            raise RuntimeError("no configured mount could be marked")
-        self.health.detail = f"fanotify, {marked} mount mark(s), kernel-reported PID"
+            raise RuntimeError("no configured path could be marked")
+        self.health.detail = f"fanotify, {marked} inode mark(s), kernel-reported PID"
 
     def _close_fanotify(self) -> None:
         if self._fanotify_fd is not None:
