@@ -254,3 +254,70 @@ def test_orchestrator_requires_review_sidecar(tmp_path):
 
     with pytest.raises(TrainingDatasetError, match="review_sidecar_dir is required"):
         build_training_dataset(plan)
+
+
+
+def test_development_plan_builds_train_validation_without_test(tmp_path):
+    plan = plan_for(tmp_path)
+    plan["sessions"] = plan["sessions"][:2]
+    plan["sessions"][0]["review"]["decision"] = "accepted_for_event_review"
+    plan["training_ready"] = False
+    plan["development_ready"] = True
+    plan["plan_mode"] = "development_two_day"
+    plan["split_day_counts"] = {
+        "train": 1,
+        "validation": 1,
+        "test": 0,
+    }
+
+    bundle = build_training_dataset(plan)
+
+    assert bundle.train.sample_count > 0
+    assert bundle.validation.sample_count > 0
+    assert bundle.test.sample_count == 0
+    assert bundle.test.session_count == 0
+    assert bundle.test.samples == ()
+
+
+def test_development_plan_rejects_invalid_mode_marker(tmp_path):
+    plan = plan_for(tmp_path)
+    plan["training_ready"] = False
+    plan["development_ready"] = True
+    plan["plan_mode"] = "production"
+    plan["split_day_counts"] = {
+        "train": 1,
+        "validation": 1,
+        "test": 0,
+    }
+
+    with pytest.raises(TrainingDatasetError, match="mode marker is invalid"):
+        build_training_dataset(plan)
+
+
+def test_development_plan_rejects_test_split(tmp_path):
+    plan = plan_for(tmp_path)
+    plan["training_ready"] = False
+    plan["development_ready"] = True
+    plan["plan_mode"] = "development_two_day"
+    plan["split_day_counts"] = {
+        "train": 1,
+        "validation": 1,
+        "test": 1,
+    }
+
+    with pytest.raises(TrainingDatasetError, match="must not contain a test split"):
+        build_training_dataset(plan)
+
+
+def test_event_review_session_still_requires_event_approvals(tmp_path):
+    plan = plan_for(tmp_path)
+    plan["sessions"][0]["review"]["decision"] = "accepted_for_event_review"
+
+    approvals_path = Path(plan["review_sidecar_dir"]) / "approvals.json"
+    approvals_path.unlink()
+
+    with pytest.raises(
+        TrainingDatasetError,
+        match="event-level review validation failed",
+    ):
+        build_training_dataset(plan)
