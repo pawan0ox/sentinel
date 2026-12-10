@@ -39,8 +39,11 @@ def _review_for(session: Path, reviews: Path) -> tuple[dict[str, Any] | None, st
         return None, "review record must be a JSON object"
     if record.get("session") != session.name:
         return None, "review record session name does not match directory"
-    if record.get("decision") != "approved_benign":
-        return record, "human review did not approve this session as benign"
+    if record.get("decision") not in {
+        "approved_benign",
+        "accepted_for_event_review",
+    }:
+        return record, "human review did not accept this session for event-level review"
     if not isinstance(record.get("reviewer"), str) or not record["reviewer"].strip():
         return record, "reviewer is required"
     if _aware_timestamp(record.get("reviewed_at")) is None:
@@ -163,6 +166,7 @@ def prepare_dataset(
     review_directory: str | Path,
     output: str | Path | None = None,
     collection_label_directory: str | Path | None = None,
+    development_two_day: bool = False,
 ) -> dict[str, Any]:
     """Create a session-level chronological split plan; never touch raw sessions."""
     reviews = Path(review_directory).expanduser().resolve()
@@ -221,6 +225,7 @@ def prepare_dataset(
 
     days = sorted({row["utc_date"] for row in approved})
     split_ready = len(days) >= 3
+    development_split_ready = development_two_day and len(days) == 2
     if split_ready:
         # Keep entire UTC days together: no overlapping windows can cross splits.
         train_end = max(1, int(len(days) * 0.60))
@@ -235,21 +240,45 @@ def prepare_dataset(
             )
         for row in approved:
             row["split"] = assignments[row["utc_date"]]
+    elif development_split_ready:
+        assignments = {days[0]: "train", days[1]: "validation"}
+        for row in approved:
+            row["split"] = assignments[row["utc_date"]]
 
     split_counts = {
         name: sum(1 for row in approved if row["split"] == name)
         for name in ("train", "validation", "test")
     }
     ready = split_ready and all(split_counts.values())
+    development_ready = (
+        development_split_ready
+        and split_counts["train"] > 0
+        and split_counts["validation"] > 0
+        and split_counts["test"] == 0
+    )
+    approved_benign_days = sorted({
+        row["utc_date"] for row in approved
+        if row["review"]["decision"] == "approved_benign"
+    })
     result = {
         "schema_version": 1,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "input_session_count": len(rows),
-        "approved_benign_session_count": len(approved),
-        "approved_utc_days": days,
+        "accepted_session_count": len(approved),
+        "approved_benign_session_count": sum(
+            1 for row in approved
+            if row["review"]["decision"] == "approved_benign"
+        ),
+        "accepted_utc_days": days,
+        "approved_benign_utc_days": approved_benign_days,
+        "approved_utc_days": approved_benign_days,
         "chronological_split_ready": split_ready,
         "training_ready": ready,
+        "development_ready": development_ready,
+        "plan_mode": "development_two_day" if development_ready else "production",
         "split_strategy": (
+            "development only: first UTC day train, second UTC day validation; no test set"
+            if development_ready else
             "whole UTC collection days; chronological 60/20/20 targets; no session "
             "or window is randomly divided"
         ),
@@ -260,9 +289,11 @@ def prepare_dataset(
         "split_session_counts": split_counts,
         "sessions": rows,
         "warnings": (
+            ["Development plan has no held-out test set; do not report final test metrics."]
+            if development_ready else
             [] if split_ready else [
-                "Need at least three distinct UTC days among human-approved benign sessions; "
-                "no train/validation/test split has been assigned."
+                "Need at least three distinct UTC days for the production train/validation/test split; "
+                "no production split has been assigned."
             ]
         ),
         "safety": {
@@ -289,8 +320,9 @@ def prepare_dataset(
 
 def _print_report(report: dict[str, Any]) -> None:
     print(f"Sessions inspected: {report['input_session_count']}")
-    print(f"Human-approved benign sessions: {report['approved_benign_session_count']}")
-    print(f"Approved UTC days: {len(report['approved_utc_days'])}")
+    print(f"Accepted collection sessions: {report['accepted_session_count']}")
+    print(f"Sessions explicitly approved as wholly benign: {report['approved_benign_session_count']}")
+    print(f"Accepted UTC days: {len(report['accepted_utc_days'])}")
     print(f"Chronological split ready: {report['chronological_split_ready']}")
     print(f"Training ready: {report['training_ready']}")
     for name in ("train", "validation", "test"):
@@ -317,10 +349,21 @@ def main(argv: list[str] | None = None) -> int:
                         help="directory containing <session-directory-name>.json review records")
     parser.add_argument("--collection-labels", help="directory containing external <session-name>.json generator-evidence associations")
     parser.add_argument("--output", help="optional path for the preparation report JSON")
+    parser.add_argument(
+        "--development-two-day",
+        action="store_true",
+        help="create a non-final two-day train/validation plan with no test set",
+    )
     parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     args = parser.parse_args(argv)
     try:
-        report = prepare_dataset(args.paths, review_directory=args.reviews, output=args.output, collection_label_directory=args.collection_labels)
+        report = prepare_dataset(
+            args.paths,
+            review_directory=args.reviews,
+            output=args.output,
+            collection_label_directory=args.collection_labels,
+            development_two_day=args.development_two_day,
+        )
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"TPAD dataset preparation failed: {exc}", file=sys.stderr)
         return 2
