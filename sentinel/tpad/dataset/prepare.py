@@ -264,7 +264,7 @@ def prepare_dataset(
         "schema_version": 1,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "input_session_count": len(rows),
-        "accepted_session_count": len(approved),
+        "accepted_session_count": len(accepted),
         "approved_benign_session_count": sum(
             1 for row in accepted
             if row["review"]["decision"] == "approved_benign"
