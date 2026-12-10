@@ -69,12 +69,24 @@ def _required_text(row: Mapping[str, Any], key: str) -> str:
     return value
 
 
-def _validate_plan(plan: Mapping[str, Any]) -> tuple[list[dict[str, Any]], int]:
-    if plan.get("training_ready") is not True:
+def _validate_plan(plan: Mapping[str, Any]) -> tuple[list[dict[str, Any]], int, bool]:
+    development = plan.get("development_ready") is True
+    if plan.get("training_ready") is not True and not development:
         raise TrainingDatasetError(
-            "preparation plan is not training-ready; require approved benign sessions "
-            "across non-empty train/validation/test UTC-day splits"
+            "preparation plan is neither production-ready nor explicitly development-ready"
         )
+    if development:
+        if plan.get("training_ready") is not False:
+            raise TrainingDatasetError("development plan must not be marked training-ready")
+        if plan.get("plan_mode") != "development_two_day":
+            raise TrainingDatasetError("development plan mode marker is invalid")
+        split_day_counts = plan.get("split_day_counts")
+        if not isinstance(split_day_counts, Mapping) or split_day_counts.get("test") != 0:
+            raise TrainingDatasetError("development plan must not contain a test split")
+        if split_day_counts.get("train") != 1 or split_day_counts.get("validation") != 1:
+            raise TrainingDatasetError(
+                "development plan must contain exactly one train and one validation UTC day"
+            )
     safety = plan.get("safety")
     if not isinstance(safety, Mapping):
         raise TrainingDatasetError("preparation plan is missing its safety section")
@@ -132,8 +144,13 @@ def _validate_plan(plan: Mapping[str, Any]) -> tuple[list[dict[str, Any]], int]:
             raise TrainingDatasetError(f"session {name} is not an acceptable-risk collection")
         if collection.get("training_partition") != "benign_candidate_pending_review":
             raise TrainingDatasetError(f"session {name} is not a benign training candidate")
-        if not isinstance(review, Mapping) or review.get("decision") != "approved_benign":
-            raise TrainingDatasetError(f"session {name} lacks an approved-benign review")
+        if not isinstance(review, Mapping) or review.get("decision") not in {
+            "approved_benign",
+            "accepted_for_event_review",
+        }:
+            raise TrainingDatasetError(
+                f"session {name} lacks an accepted session-level review"
+            )
         if raw.get("synthetic_event_count", 0) != 0:
             raise TrainingDatasetError(
                 f"session {name} contains synthetic-ingress events; refusing to mix them "
@@ -148,11 +165,19 @@ def _validate_plan(plan: Mapping[str, Any]) -> tuple[list[dict[str, Any]], int]:
         split_days[split].add(day)
         eligible.append(dict(raw))
 
-    for name in _SPLITS:
+    required_splits = ("train", "validation") if development else _SPLITS
+    for name in required_splits:
         if not split_days[name]:
             raise TrainingDatasetError(f"preparation plan has no approved UTC days in {name}")
+    if development:
+        if split_days["test"]:
+            raise TrainingDatasetError("development plan must not contain a test split")
+        if len(split_days["train"]) != 1 or len(split_days["validation"]) != 1:
+            raise TrainingDatasetError(
+                "development plan must contain exactly one train and one validation UTC day"
+            )
 
-    return eligible, excluded
+    return eligible, excluded, development
 
 
 def build_training_dataset(
@@ -183,7 +208,7 @@ def build_training_dataset(
     review_root = Path(review_sidecar_dir).expanduser().resolve()
     if not review_root.is_dir():
         raise TrainingDatasetError(f"review sidecar directory does not exist: {review_root}")
-    eligible_rows, excluded_count = _validate_plan(plan)
+    eligible_rows, excluded_count, development = _validate_plan(plan)
 
     grouped_sessions: dict[str, list[LoadedSession]] = {name: [] for name in _SPLITS}
     grouped_samples: dict[str, list[TemporalSequenceSample]] = {name: [] for name in _SPLITS}
@@ -284,6 +309,11 @@ def build_training_dataset(
     for name in _SPLITS:
         samples = tuple(grouped_samples[name])
         if not samples:
+            if development and name == "test":
+                datasets[name] = SplitDataset(
+                    name="test", utc_days=(), sessions=(), samples=()
+                )
+                continue
             raise TrainingDatasetError(
                 f"{name} split contains no adjacent-window sequence samples"
             )
