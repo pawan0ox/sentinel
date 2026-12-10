@@ -151,6 +151,65 @@ def _load_approved_event_ids(
         raise ProvenanceImportError(
             f"approval sidecar contains {len(unknown)} UUIDs absent from source: {examples}"
         )
+
+    # The companion review record is the partition audit: it proves that the
+    # approval list is exactly the candidate partition, not a hand-edited
+    # superset containing held, unsupported, or outside-scenario events.
+    record_path = path.with_name("review-record.json")
+    try:
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ProvenanceImportError(
+            f"cannot read companion review record {record_path}: {exc}"
+        ) from exc
+    if not isinstance(record, dict) or record.get("schema_version") != 1:
+        raise ProvenanceImportError("unsupported companion review record schema_version")
+    if record.get("artifact_type") != "PIDSMaker external human review record":
+        raise ProvenanceImportError("companion review record has an unexpected artifact_type")
+    if record.get("source_dataset") != "PROVENANCE_BENIGN":
+        raise ProvenanceImportError("companion review record is not for PROVENANCE_BENIGN")
+    if record.get("reviewer") != reviewer or record.get("reviewed_at") != reviewed_at:
+        raise ProvenanceImportError("approval and review record reviewer/timestamp differ")
+
+    counts = record.get("counts")
+    if not isinstance(counts, dict) or counts.get("source_events") != len(source_event_ids):
+        raise ProvenanceImportError("review record source event count differs from Parquet")
+    if counts.get("approved_benign") != len(approved):
+        raise ProvenanceImportError("review record approved count differs from approval sidecar")
+
+    partition_fields = (
+        ("held_event_ids", "hold_attribution_review"),
+        ("unsupported_event_ids", "excluded_unsupported_by_current_importer"),
+        ("outside_scenario_event_ids", "outside_scenario_unreviewed"),
+    )
+    partitions: list[set[str]] = []
+    for field, count_field in partition_fields:
+        values = record.get(field)
+        if not isinstance(values, list) or any(
+            not isinstance(item, str) or not item for item in values
+        ):
+            raise ProvenanceImportError(f"review record {field} must be a list of event UUIDs")
+        if len(set(values)) != len(values):
+            raise ProvenanceImportError(f"review record {field} contains duplicate UUIDs")
+        partition = set(values)
+        if partition - source_event_ids:
+            raise ProvenanceImportError(f"review record {field} contains unknown source UUIDs")
+        if counts.get(count_field) != len(partition):
+            raise ProvenanceImportError(f"review record {count_field} count is inconsistent")
+        partitions.append(partition)
+
+    for index, left in enumerate(partitions):
+        for right in partitions[index + 1:]:
+            if left & right:
+                raise ProvenanceImportError("companion review record partitions overlap")
+    reviewed_elsewhere = set().union(*partitions)
+    if reviewed_elsewhere & approved:
+        raise ProvenanceImportError("approved UUIDs overlap held/unsupported/unreviewed partitions")
+    expected_approved = source_event_ids - reviewed_elsewhere
+    if approved != expected_approved:
+        raise ProvenanceImportError(
+            "approval UUIDs do not exactly match the candidate partition in review-record.json"
+        )
     return approved, reviewer
 
 
