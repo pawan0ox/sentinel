@@ -173,9 +173,14 @@ def test_approved_import_contains_only_sidecar_approved_events(tmp_path):
     imported_ids = {
         edge.event_id for window in result.session.windows for edge in window.edges
     }
-    assert imported_ids == {"2", "3", "4"}
+    # The importer keeps only fully captured, epoch-aligned windows. The
+    # approved events at the capture boundaries may not appear in a window,
+    # but no unapproved UUID may enter any graph window.
+    assert imported_ids == {"3"}
+    assert imported_ids.issubset({"2", "3", "4"})
     assert "1" not in imported_ids
     assert "5" not in imported_ids
+    assert result.timestamp_start < result.timestamp_end
 
 
 def test_approved_import_rejects_source_hash_mismatch(tmp_path):
