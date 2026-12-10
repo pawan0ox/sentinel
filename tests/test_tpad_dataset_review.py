@@ -154,3 +154,87 @@ def test_empty_windows_are_not_approved_without_human_event_approvals(tmp_path):
     assert selection.unapproved_event_count == 1
     assert selection.approved_window_indices == ()
     assert selection.excluded_window_indices
+
+
+
+def test_approvals_reject_events_outside_benign_candidate_status(tmp_path):
+    import hashlib
+    import json
+    import pytest
+
+    from sentinel.tpad.dataset.review import (
+        ATTRIBUTION_REVIEW,
+        MANUAL_REVIEW,
+        QUARANTINED,
+        load_review_window_selection,
+    )
+
+    statuses = (MANUAL_REVIEW, ATTRIBUTION_REVIEW, QUARANTINED)
+    for status in statuses:
+        session_name = f"rejected-{status}"
+        session = tmp_path / session_name
+        sidecar = tmp_path / f"sidecar-{status}"
+        session.mkdir()
+        sidecar.mkdir()
+
+        started = "2026-12-01T00:00:00+00:00"
+        ended = "2026-12-01T00:02:10+00:00"
+        (session / "manifest.json").write_text(
+            json.dumps({
+                "format": "sentinel-security-event-jsonl-v1",
+                "quality": "complete",
+                "started_at": started,
+                "ended_at": ended,
+            }),
+            encoding="utf-8",
+        )
+        event = {
+            "event_id": "event-1",
+            "event_type": "process.created",
+            "timestamp": "2026-12-01T00:01:05+00:00",
+        }
+        raw_events = (json.dumps(event) + "\\n").encode()
+        (session / "events.jsonl").write_bytes(raw_events)
+
+        decision = {
+            "session_name": session_name,
+            "line_number": 1,
+            "event_id": "event-1",
+            "status": status,
+            "reasons": ["test_ineligible_status"],
+            "approved_benign": False,
+        }
+        decision_bytes = (json.dumps(decision) + "\\n").encode()
+        (sidecar / f"{session_name}-decisions.jsonl").write_bytes(decision_bytes)
+        (sidecar / "review-summary.json").write_text(
+            json.dumps({
+                "sessions": [{
+                    "session_name": session_name,
+                    "events": 1,
+                    "source_events_sha256": hashlib.sha256(raw_events).hexdigest(),
+                    "decision_sidecar_sha256": hashlib.sha256(decision_bytes).hexdigest(),
+                }]
+            }),
+            encoding="utf-8",
+        )
+        (sidecar / "approvals.json").write_text(
+            json.dumps({
+                "schema_version": 1,
+                "sessions": {
+                    session_name: {
+                        "reviewer": "test-reviewer",
+                        "reviewed_at": "2026-12-09T00:00:00+00:00",
+                        "approved_benign_event_ids": ["event-1"],
+                    }
+                },
+            }),
+            encoding="utf-8",
+        )
+
+        with pytest.raises(ValueError, match="not classified as"):
+            load_review_window_selection(
+                str(session),
+                str(sidecar),
+                window_seconds=60,
+                stride_seconds=10,
+            )
