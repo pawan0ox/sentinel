@@ -161,10 +161,11 @@ def main() -> None:
         )
     if len(set(source_ids)) != len(source_ids):
         raise SystemExit("Source event UUIDs are not unique")
-    missing = candidates - set(source_ids)
+    all_review_ids = set().union(*partitions)
+    missing = all_review_ids - set(source_ids)
     if missing:
         raise SystemExit(
-            str(len(missing)) + " candidate IDs are absent from source; examples: " +
+            str(len(missing)) + " review IDs are absent from source; examples: " +
             repr(numeric_sort(missing)[:10])
         )
 
