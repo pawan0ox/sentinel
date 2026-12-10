@@ -1,0 +1,30 @@
+# Sentinel v0.1 default configuration. All weights/thresholds are experimental, not validated probabilities.
+collectors:
+  poll_interval_seconds: 0.5
+  file:
+    paths: ["/etc", "~/.ssh", "~/sentinel-tpad-lab"]
+    access_paths: []          # e.g. ["/etc/passwd"] to record open() of specific files
+  network:
+    protocols: [tcp, tcp6]
+detection:
+  include_loopback_as_external: false
+scoring:
+  weights: {usb_activity: 10, suspicious_process: 20, privilege_change: 25,
+            sensitive_file_access: 20, suspicious_network: 15, mass_file_modification: 20}
+  repeat_increment: 0.0
+  decay_half_life_seconds: null
+policy:
+  default_action: LOG
+  enforcement:
+    mode: audit               # BLOCK is recorded but never executed in audit mode
+storage:
+  path: ~/.local/share/sentinel/sentinel.db
+api:
+  host: 127.0.0.1
+  port: 8765
+tpad_dataset:
+  enabled: true
+  directory: ~/sentinel-data/tpad
+  queue_capacity: 10000
+  startup_timeout_seconds: 5
+  shutdown_timeout_seconds: 30
