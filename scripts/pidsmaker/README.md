@@ -99,10 +99,7 @@ assert result.approval_applied
 print(result.approved_event_count, result.session.window_count)
 ~~~
 
-The original corpus and generated approval artifacts remain outside Git. Keep
-this external pretraining material separate from reviewed local sessions and
-never use it as local validation/test data.
-
+The original corpus and generated approval artifacts remain outside Git.
 Keep this external pretraining material separate from reviewed local sessions.
 Do not use it as local validation/test data. The PIDSMaker corpus has no
 upstream ground-truth labels, and events outside this scenario remain
