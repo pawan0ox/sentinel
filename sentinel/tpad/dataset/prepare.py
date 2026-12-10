@@ -173,7 +173,7 @@ def prepare_dataset(
     labels = Path(collection_label_directory).expanduser().resolve() if collection_label_directory else None
     sessions = discover_sessions(paths)
     rows: list[dict[str, Any]] = []
-    approved: list[dict[str, Any]] = []
+    accepted: list[dict[str, Any]] = []
 
     for session in sessions:
         report = analyze_session(session)
@@ -221,9 +221,9 @@ def prepare_dataset(
         }
         rows.append(row)
         if not blockers:
-            approved.append(row)
+            accepted.append(row)
 
-    days = sorted({row["utc_date"] for row in approved})
+    days = sorted({row["utc_date"] for row in accepted})
     split_ready = len(days) >= 3
     development_split_ready = development_two_day and len(days) == 2
     if split_ready:
@@ -238,15 +238,15 @@ def prepare_dataset(
                 else "validation" if index < validation_end
                 else "test"
             )
-        for row in approved:
+        for row in accepted:
             row["split"] = assignments[row["utc_date"]]
     elif development_split_ready:
         assignments = {days[0]: "train", days[1]: "validation"}
-        for row in approved:
+        for row in accepted:
             row["split"] = assignments[row["utc_date"]]
 
     split_counts = {
-        name: sum(1 for row in approved if row["split"] == name)
+        name: sum(1 for row in accepted if row["split"] == name)
         for name in ("train", "validation", "test")
     }
     ready = split_ready and all(split_counts.values())
@@ -257,7 +257,7 @@ def prepare_dataset(
         and split_counts["test"] == 0
     )
     approved_benign_days = sorted({
-        row["utc_date"] for row in approved
+        row["utc_date"] for row in accepted
         if row["review"]["decision"] == "approved_benign"
     })
     result = {
@@ -266,12 +266,12 @@ def prepare_dataset(
         "input_session_count": len(rows),
         "accepted_session_count": len(approved),
         "approved_benign_session_count": sum(
-            1 for row in approved
+            1 for row in accepted
             if row["review"]["decision"] == "approved_benign"
         ),
         "accepted_utc_days": days,
         "approved_benign_utc_days": approved_benign_days,
-        "approved_utc_days": approved_benign_days,
+        "approved_utc_days": days,
         "chronological_split_ready": split_ready,
         "training_ready": ready,
         "development_ready": development_ready,
@@ -283,7 +283,7 @@ def prepare_dataset(
             "or window is randomly divided"
         ),
         "split_day_counts": {
-            name: len({row["utc_date"] for row in approved if row["split"] == name})
+            name: len({row["utc_date"] for row in accepted if row["split"] == name})
             for name in ("train", "validation", "test")
         },
         "split_session_counts": split_counts,
@@ -321,7 +321,7 @@ def prepare_dataset(
 def _print_report(report: dict[str, Any]) -> None:
     print(f"Sessions inspected: {report['input_session_count']}")
     print(f"Accepted collection sessions: {report['accepted_session_count']}")
-    print(f"Sessions explicitly approved as wholly benign: {report['approved_benign_session_count']}")
+    print(f"Sessions with approved_benign session-level review: {report['approved_benign_session_count']}")
     print(f"Accepted UTC days: {len(report['accepted_utc_days'])}")
     print(f"Chronological split ready: {report['chronological_split_ready']}")
     print(f"Training ready: {report['training_ready']}")
