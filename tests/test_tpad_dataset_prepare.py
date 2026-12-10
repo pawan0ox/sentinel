@@ -222,3 +222,62 @@ def test_external_generator_label_rejects_mismatched_log_end_time(tmp_path):
     assert report["sessions"][0]["eligible"] is False
     assert any("action log timestamps do not match" in reason
                for reason in report["sessions"][0]["exclusion_reasons"])
+
+
+
+def _accept_for_event_review(reviews, session):
+    reviews.mkdir(parents=True, exist_ok=True)
+    (reviews / f"{session.name}.json").write_text(json.dumps({
+        "session": session.name,
+        "decision": "accepted_for_event_review",
+        "reviewer": "reviewer",
+        "reviewed_at": "2026-01-05T12:00:00Z",
+        "notes": "Accepted for separate event-level review.",
+    }), encoding="utf-8")
+
+
+def test_two_day_development_plan_has_no_test_split(tmp_path):
+    root, reviews = tmp_path / "data", tmp_path / "reviews"
+
+    for day in (1, 2):
+        session = _session(root, f"day{day}", day)
+        _accept_for_event_review(reviews, session)
+
+    report = prepare_dataset(
+        [root],
+        review_directory=reviews,
+        development_two_day=True,
+    )
+
+    assert report["development_ready"] is True
+    assert report["training_ready"] is False
+    assert report["plan_mode"] == "development_two_day"
+    assert report["split_day_counts"] == {
+        "train": 1,
+        "validation": 1,
+        "test": 0,
+    }
+    assert [row["split"] for row in report["sessions"]] == [
+        "train", "validation"
+    ]
+    assert report["accepted_session_count"] == 2
+    assert report["approved_benign_session_count"] == 0
+    assert report["accepted_utc_days"] == [
+        "2026-01-01", "2026-01-02"
+    ]
+    assert any("no held-out test set" in warning for warning in report["warnings"])
+
+
+def test_two_day_development_requires_explicit_opt_in(tmp_path):
+    root, reviews = tmp_path / "data", tmp_path / "reviews"
+
+    for day in (1, 2):
+        session = _session(root, f"day{day}", day)
+        _accept_for_event_review(reviews, session)
+
+    report = prepare_dataset([root], review_directory=reviews)
+
+    assert report["development_ready"] is False
+    assert report["training_ready"] is False
+    assert all(row["split"] is None for row in report["sessions"])
+    assert report["approved_benign_session_count"] == 0
