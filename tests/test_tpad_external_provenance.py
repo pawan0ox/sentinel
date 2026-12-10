@@ -141,6 +141,10 @@ def _approval_hash(root):
 def _write_approval(root, path, approved_ids):
     import json
 
+    reviewed_at = "2026-03-17T00:00:00+00:00"
+    source_ids = {"1", "2", "3", "4", "5"}
+    approved_set = set(approved_ids)
+    outside_ids = sorted(source_ids - approved_set)
     path.write_text(json.dumps({
         "schema_version": 1,
         "artifact_type": "PIDSMaker external human approval sidecar",
@@ -149,10 +153,28 @@ def _write_approval(root, path, approved_ids):
         "review": {
             "decision": "approved_benign",
             "reviewer": "test-reviewer",
-            "reviewed_at": "2026-03-17T00:00:00+00:00",
+            "reviewed_at": reviewed_at,
         },
         "provenance": {"source_sha256": _approval_hash(root)},
         "approved_benign_event_ids": approved_ids,
+    }), encoding="utf-8")
+    path.with_name("review-record.json").write_text(json.dumps({
+        "schema_version": 1,
+        "artifact_type": "PIDSMaker external human review record",
+        "source_dataset": "PROVENANCE_BENIGN",
+        "reviewer": "test-reviewer",
+        "reviewed_at": reviewed_at,
+        "scenario_root": "proc_1",
+        "counts": {
+            "source_events": 5,
+            "approved_benign": len(approved_set),
+            "hold_attribution_review": 0,
+            "excluded_unsupported_by_current_importer": 0,
+            "outside_scenario_unreviewed": len(outside_ids),
+        },
+        "held_event_ids": [],
+        "unsupported_event_ids": [],
+        "outside_scenario_event_ids": outside_ids,
     }), encoding="utf-8")
 
 
@@ -226,3 +248,19 @@ def test_approved_import_requires_explicit_approval_sidecar(tmp_path):
     _write_corpus(tmp_path)
     with pytest.raises(ProvenanceImportError, match="cannot read approval sidecar"):
         load_approved_provenance_benign_parquet(tmp_path, tmp_path / "missing.json")
+
+
+def test_approved_import_rejects_uuid_added_outside_review_partition(tmp_path):
+    import json
+
+    from sentinel.tpad.dataset.external import load_approved_provenance_benign_parquet
+
+    _write_corpus(tmp_path)
+    approval = tmp_path.parent / "approvals.json"
+    _write_approval(tmp_path, approval, ["2", "3", "4"])
+    document = json.loads(approval.read_text(encoding="utf-8"))
+    document["approved_benign_event_ids"].append("1")
+    approval.write_text(json.dumps(document), encoding="utf-8")
+
+    with pytest.raises(ProvenanceImportError, match="approved count differs"):
+        load_approved_provenance_benign_parquet(tmp_path, approval)
