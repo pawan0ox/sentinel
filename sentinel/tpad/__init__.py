@@ -11,6 +11,7 @@ from .graph import (
     TemporalGraphWindow,
 )
 from .worker import TpadWorker
+from .memory_training import train_tpad_memory_safe
 
 __all__ = [
     "EventAggregate",
@@ -29,4 +30,5 @@ __all__ = [
     "TemporalFeatureExtractor",
     "TemporalWindowFeatures",
     "TpadWorker",
+    "train_tpad_memory_safe",
 ]
