@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 import torch
 
@@ -5,6 +7,7 @@ from sentinel.tpad.inference import TPADInferenceOutput, infer_window
 from sentinel.tpad.checkpoint import load_checkpoint
 from sentinel.tpad.training import TrainingConfig, train_tpad
 from sentinel.tpad.model_input import CONFIDENCES, EDGE_RELATIONS, GraphModelInput
+from sentinel.tpad.normalization import FeatureNormalizer
 from tests.test_tpad_training import _dataset, _objective, _sample
 
 
@@ -71,10 +74,29 @@ def test_inference_rejects_wrong_model_and_graph_types():
 
 def test_saved_checkpoint_runs_end_to_end_inference(tmp_path):
     checkpoint = tmp_path / "stage4.pt"
+    dataset = _dataset()
+    # Checkpoint loading deliberately requires fitted preprocessing state.
+    # Fit these fixture normalizers from training samples only, as production does.
+    system_vectors = tuple(
+        vector
+        for sample in dataset.train.samples
+        for vector in (sample.current_features.system, sample.target_features.system)
+    )
+    process_vectors = tuple(
+        vector
+        for sample in dataset.train.samples
+        for window in (sample.current_features, sample.target_features)
+        for vector in window.processes.values()
+    )
+    dataset = replace(
+        dataset,
+        system_normalizer=FeatureNormalizer().fit(system_vectors),
+        process_normalizer=FeatureNormalizer().fit(process_vectors),
+    )
     trained = _objective()
     train_tpad(
         trained,
-        _dataset(),
+        dataset,
         TrainingConfig(device="cpu", epochs=1, checkpoint_path=checkpoint),
     )
 
