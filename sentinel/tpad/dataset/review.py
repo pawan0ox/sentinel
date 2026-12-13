@@ -461,7 +461,7 @@ class EventReviewSelection:
 def load_event_review_selection(
     session_dir: str, sidecar_dir: str, *, window_seconds: int = 60, stride_seconds: int = 10
 ) -> EventReviewSelection:
-    """Validate existing sidecars and select approved, context, and quarantined IDs."""
+    """Validate sidecars and select approved targets, graph context, and quarantined IDs."""
     import json
     from pathlib import Path
     from .loader import _read_events
