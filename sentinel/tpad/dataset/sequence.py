@@ -73,9 +73,11 @@ def build_sequence_samples(
     if session.started_at.date() != session.ended_at.date():
         raise ValueError("session spans UTC dates and cannot be safely assigned by a day-based split")
 
-    count = len(session.windows)
-    if len(session.features) != count or len(session.model_inputs) != count:
-        raise ValueError("loaded session windows, features, and model inputs must align")
+    count = len(session.features)
+    if len(session.model_inputs) != count:
+        raise ValueError("loaded session features and model inputs must align")
+    if session.windows and len(session.windows) != count:
+        raise ValueError("retained graph windows, features, and model inputs must align")
     if count < 2:
         return SequenceBuildReport(session_name=session.session_name, samples=(),
                                    skipped_utc_day_boundary=0)
@@ -85,39 +87,37 @@ def build_sequence_samples(
     skipped_day = 0
 
     for index in range(count - 1):
-        current = session.windows[index]
-        target = session.windows[index + 1]
         current_features = session.features[index]
         target_features = session.features[index + 1]
         current_input = session.model_inputs[index]
         target_input = session.model_inputs[index + 1]
+        current_start, current_end = current_features.start, current_features.end
+        target_start, target_end = target_features.start, target_features.end
 
         # Use each window's end timestamp as its chronological day anchor.
-        if current.end.date() != target.end.date():
+        if current_end.date() != target_end.date():
             skipped_day += 1
             continue
 
-        if target.start - current.start != expected_stride:
+        if target_start - current_start != expected_stride:
             raise ValueError(
                 f"windows {index} and {index + 1} are not separated by "
                 f"the configured {stride_seconds:g}s stride"
             )
-        for label, item, window in (
-            ("current features", current_features, current),
-            ("target features", target_features, target),
-            ("current model input", current_input, current),
-            ("target model input", target_input, target),
+        for label, item, start, end in (
+            ("current model input", current_input, current_start, current_end),
+            ("target model input", target_input, target_start, target_end),
         ):
-            if item.start != window.start or item.end != window.end:
-                raise ValueError(f"{label} timestamps do not match their graph window")
+            if item.start != start or item.end != end:
+                raise ValueError(f"{label} timestamps do not match their feature window")
 
         samples.append(TemporalSequenceSample(
             session_name=session.session_name,
             split=split,
-            current_start=current.start,
-            current_end=current.end,
-            target_start=target.start,
-            target_end=target.end,
+            current_start=current_start,
+            current_end=current_end,
+            target_start=target_start,
+            target_end=target_end,
             current_features=current_features,
             target_features=target_features,
             current_input=current_input,
