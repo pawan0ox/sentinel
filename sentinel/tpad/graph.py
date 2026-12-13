@@ -51,6 +51,7 @@ class TemporalGraphWindow:
     edges: tuple[Edge, ...]
     events: tuple[TemporalEventRecord, ...]
     process_subgraphs: Mapping[str, ProcessTemporalSubgraph]
+    target_event_ids: frozenset[str] = frozenset()
 
 
 class TemporalGraphBuilder:
@@ -120,6 +121,7 @@ class TemporalGraphBuilder:
         *,
         start: datetime,
         end: datetime,
+        target_event_ids: frozenset[str] | set[str] | None = None,
     ) -> TemporalGraphWindow:
         """Build one explicit [start, end) window without changing scheduler state."""
         if start.tzinfo is None or end.tzinfo is None or end <= start:
@@ -182,6 +184,11 @@ class TemporalGraphBuilder:
             edges=relevant_edges,
             events=records,
             process_subgraphs=MappingProxyType(subgraphs),
+            target_event_ids=(
+                frozenset(target_event_ids)
+                if target_event_ids is not None
+                else frozenset(record.event.event_id for record in records)
+            ),
         )
 
     @staticmethod
