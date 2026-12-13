@@ -142,6 +142,28 @@ def test_encoder_receives_scaled_numeric_nodes_and_edge_time(objective):
     assert result["graph_edge_time"].item() >= 0.0
 
 
+def test_edge_time_predictions_are_bounded_to_window(objective):
+    captured = {}
+
+    def capture_loss_inputs(module, args, kwargs):
+        captured["time_predictions"] = kwargs["time_predictions"].detach().clone()
+        captured["time_targets"] = kwargs["time_targets"].detach().clone()
+
+    handle = objective.graph_loss.register_forward_pre_hook(
+        capture_loss_inputs, with_kwargs=True
+    )
+    try:
+        objective(_sample())
+    finally:
+        handle.remove()
+
+    predictions = captured["time_predictions"]
+    assert torch.all(predictions >= 0.0)
+    assert torch.all(predictions <= objective.edge_time_scale_seconds)
+    assert torch.all(captured["time_targets"] >= 0.0)
+    assert torch.all(captured["time_targets"] <= objective.edge_time_scale_seconds)
+
+
 def test_combined_objective_backpropagates_through_all_model_components(objective):
     result = objective(_sample())
     result["total"].backward()
