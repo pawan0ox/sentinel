@@ -206,14 +206,12 @@ def load_session(
     )
 
     for sequence, event in enumerate(events):
-        context.handle(event)
         if not buffer.add(event, sequence):
             raise SessionLoadError(
                 "temporal event buffer rejected an event; refusing partial load"
             )
 
     aggregates = buffer.snapshot()
-    context_snapshot = context.graph_snapshot()
     builder = TemporalGraphBuilder(
         window_seconds=float(window_seconds),
         stride_seconds=float(stride_seconds),
@@ -236,8 +234,16 @@ def load_session(
     windows: list[TemporalGraphWindow] = []
     features: list[TemporalWindowFeatures] = []
     model_inputs: list[GraphModelInput] = []
+    event_index = 0
 
     for end in ends:
+        # Advance the isolated context only through events strictly before
+        # this window's end. A final-session snapshot would leak later node
+        # attributes into earlier windows even when future edges are filtered.
+        while event_index < len(events) and events[event_index].timestamp < end:
+            context.handle(events[event_index])
+            event_index += 1
+        context_snapshot = context.graph_snapshot()
         start = end - timedelta(seconds=window_seconds)
         left = bisect_left(aggregate_times, start)
         right = bisect_left(aggregate_times, end)
