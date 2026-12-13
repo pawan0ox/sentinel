@@ -34,8 +34,10 @@ def _feature_target(vector: FeatureVector, expected_names: tuple[str, ...],
 class CombinedTPADObjective(nn.Module):
     """Compute weighted graph reconstruction plus temporal prediction loss.
 
-    Graph reconstruction targets the current graph's node and observed-edge
-    attributes. Temporal prediction consumes embeddings from that same current
+    Graph reconstruction targets current graph nodes and only edges observed
+    inside the current window. Older context edges remain encoder inputs but
+    are not reconstruction targets. Temporal prediction consumes embeddings
+    from that same current
     graph and is supervised by the normalized next-window system/process
     features. Process forecasts are scored only where the process also exists
     in the target window; newly appearing processes remain represented by the
