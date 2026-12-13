@@ -41,9 +41,11 @@ class CombinedTPADObjective(nn.Module):
     in the target window; newly appearing processes remain represented by the
     system-level target rather than receiving fabricated process targets.
 
-    The caller must provide the node binary mask and numeric scales derived
-    from the training split only. GraphModelInput matrices remain unnormalized,
-    consistent with the existing dataset normalization contract.
+    The caller must provide node numeric scales derived from the training
+    split only. Raw graph values remain reconstruction targets, while numeric
+    node inputs and the edge-time encoder input are scale-normalized before
+    message passing. Binary node-kind and categorical edge indicators remain
+    unchanged.
     """
 
     def __init__(
@@ -99,6 +101,7 @@ class CombinedTPADObjective(nn.Module):
         self.temporal_predictor = temporal_predictor
         self.register_buffer("node_binary_mask", node_binary_mask.detach().clone())
         self.register_buffer("node_numeric_scale", node_numeric_scale.detach().clone())
+        self.edge_time_scale_seconds = float(edge_time_scale_seconds)
         self.graph_weight = float(graph_weight)
         self.temporal_weight = float(temporal_weight)
         self.process_temporal_weight = float(process_temporal_weight)
@@ -132,7 +135,24 @@ class CombinedTPADObjective(nn.Module):
             raise ValueError("current graph time-offset feature schema is incompatible")
 
         nodes, edge_index, edge_features = graph_input_to_tensors(graph, device=device)
-        embeddings = self.encoder(nodes, edge_index, edge_features)
+
+        # Keep raw tensors as reconstruction targets, but prevent large count
+        # values and second-based offsets from dominating message passing.
+        encoder_nodes = nodes.clone()
+        numeric_mask = ~self.node_binary_mask
+        if numeric_mask.any():
+            encoder_nodes[:, numeric_mask] = (
+                encoder_nodes[:, numeric_mask]
+                / self.node_numeric_scale[numeric_mask]
+            )
+
+        encoder_edge_features = edge_features.clone()
+        encoder_edge_features[:, time_index] = (
+            encoder_edge_features[:, time_index] / self.edge_time_scale_seconds
+        )
+        embeddings = self.encoder(
+            encoder_nodes, edge_index, encoder_edge_features
+        )
 
         node_predictions = self.node_decoder(embeddings)
         if edge_index.size(1):
