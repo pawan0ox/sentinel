@@ -190,6 +190,7 @@ def build_training_dataset(
     stride_seconds: int = 10,
     max_events: int = 2_000_000,
     max_windows: int = 100_000,
+    retain_graph_windows: bool = True,
 ) -> TrainingDatasetBundle:
     """Load the exact sessions in a ready plan and assemble split-safe samples.
 
@@ -256,6 +257,7 @@ def build_training_dataset(
             approved_event_ids=selection.approved_event_ids,
             context_event_ids=selection.context_event_ids,
             quarantined_event_ids=selection.quarantined_event_ids,
+            retain_graph_windows=retain_graph_windows,
         )
         if loaded.started_at.date().isoformat() != row["utc_date"]:
             raise TrainingDatasetError(
@@ -278,9 +280,11 @@ def build_training_dataset(
         # Keep all chronological windows, including quiet windows. Graph inputs
         # contain approved event edges only; process context never enters the
         # temporal event buffer or reconstruction targets.
-        approved_window_count = sum(bool(window.events) for window in loaded.windows)
+        approved_window_count = sum(
+            feature.system.as_dict()["event_count"] > 0 for feature in loaded.features
+        )
         reviewed_window_counts[split] += approved_window_count
-        excluded_window_counts[split] += len(loaded.windows) - approved_window_count
+        excluded_window_counts[split] += len(loaded.features) - approved_window_count
         grouped_sessions[split].append(loaded)
         sequence_report = build_sequence_samples(
             loaded, stride_seconds=float(stride_seconds), split=split
