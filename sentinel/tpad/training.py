@@ -215,7 +215,9 @@ def _save_best_checkpoint(
             if sample.current_features.processes else [],
     }
     normalizer_state = None
-    if dataset.system_normalizer is not None and dataset.process_normalizer is not None:
+    if dataset.system_normalizer is not None and (
+        dataset.mode == "system" or dataset.process_normalizer is not None
+    ):
         normalizer_state = dataset.normalizer_state()
     payload = {
         "format_version": 2,
