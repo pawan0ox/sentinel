@@ -73,6 +73,35 @@ def test_loader_builds_full_capture_windows_and_preserves_quiet_tail(tmp_path):
     assert loaded.model_inputs[-1].node_features == ()
 
 
+def test_loader_does_not_leak_future_process_attributes_into_earlier_windows(tmp_path):
+    events = sample_events() + [
+        make_event(
+            EventType.PROCESS_CREATED, 70, pid=100, ppid=1, uid=1000,
+            process_name="worker-updated", target="/opt/worker",
+            metadata={
+                "starttime": 1000, "euid": 1000, "ruid": 1000,
+                "exe": "/opt/worker", "cmdline": "worker --updated",
+            },
+        ),
+    ]
+    session = write_session(tmp_path, events, duration=130)
+    loaded = load_session(session)
+
+    first_process = next(
+        node for node in loaded.windows[0].nodes
+        if node.key == "process:100:1000"
+    )
+    later_process = next(
+        node for node in loaded.windows[1].nodes
+        if node.key == "process:100:1000"
+    )
+
+    assert first_process.label == "worker"
+    assert first_process.attrs["exe"] == "/usr/bin/worker"
+    assert later_process.label == "worker-updated"
+    assert later_process.attrs["exe"] == "/opt/worker"
+
+
 def test_loader_sorts_events_by_timestamp_before_replay(tmp_path):
     session = write_session(tmp_path, list(reversed(sample_events())), duration=130)
     loaded = load_session(session)
