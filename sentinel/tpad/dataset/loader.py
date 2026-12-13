@@ -274,12 +274,9 @@ def load_session(
                 context.handle(event)
             event_index += 1
         context_snapshot = context.graph_snapshot()
-        # Context-only process observations may establish process nodes, but
-        # only explicitly approved event IDs contribute reconstruction edges.
-        context_snapshot = replace(
-            context_snapshot,
-            edges=tuple(edge for edge in context_snapshot.edges if edge.event_id in approved_event_ids),
-        )
+        # Context-only events may contribute point-in-time graph structure.
+        # They are never added to the approved event buffer, so they cannot
+        # become reconstruction targets or affect event-count labels.
         start = end - timedelta(seconds=window_seconds)
         left = bisect_left(aggregate_times, start)
         right = bisect_left(aggregate_times, end)
