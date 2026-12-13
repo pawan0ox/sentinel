@@ -65,7 +65,12 @@ def test_approval_aware_loader_uses_only_approved_events_as_targets(tmp_path):
     assert observed
     assert set(observed) == {approved_file_event.event_id}
     graph_edges = [edge for window in loaded.windows for edge in window.edges]
-    assert all(edge.event_id == approved_file_event.event_id for edge in graph_edges)
+    # Context-only process observations may contribute graph structure, but
+    # only approved events appear in window.events and become TPAD targets.
+    allowed_graph_event_ids = {approved_file_event.event_id, process_event.event_id}
+    assert graph_edges
+    assert {edge.event_id for edge in graph_edges}.issubset(allowed_graph_event_ids)
+    assert any(edge.event_id == process_event.event_id for edge in graph_edges)
     assert not any(edge.relation == "connected_to" for edge in graph_edges)
     first = loaded.windows[0]
     assert any(node.key == "process:100:1000" for node in first.nodes)
