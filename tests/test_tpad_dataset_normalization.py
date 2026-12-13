@@ -155,3 +155,32 @@ def test_dataset_normalization_applies_log1p_before_training_zscore():
     assert result.feature_transformer.transforms_feature("event_count_log1p") is False
     # Graph inputs remain the original objects.
     assert result.validation.samples[0].current_input is source.validation.samples[0].current_input
+
+
+def test_system_mode_normalizes_without_process_vectors():
+    source = bundle()
+    source.train = split("train", [
+        sample("train",
+               SimpleNamespace(start=0, end=60, system=fv(1, 2), processes={}),
+               SimpleNamespace(start=10, end=70, system=fv(3, 4), processes={})),
+    ])
+    source.validation = split("validation", [
+        sample("validation",
+               SimpleNamespace(start=0, end=60, system=fv(100, 200), processes={}),
+               SimpleNamespace(start=10, end=70, system=fv(120, 220), processes={})),
+    ])
+    source.test = split("test", [])
+
+    result = normalize_training_dataset(source, mode="system")
+
+    assert result.mode == "system"
+    assert result.process_normalizer is None
+    assert result.train.samples[0].current_features.processes == {}
+    assert result.normalizer_state()["mode"] == "system"
+    assert "process" not in result.normalizer_state()
+    assert result.system_normalizer.to_dict()["means"] == [2.0, 3.0]
+
+
+def test_normalization_rejects_unknown_mode():
+    with pytest.raises(ValueError, match="mode"):
+        normalize_training_dataset(bundle(), mode="hybrid")
