@@ -194,11 +194,12 @@ def build_training_dataset(
     """Load the exact sessions in a ready plan and assemble split-safe samples.
 
     No session is discovered implicitly: only explicit plan rows are used.
-    Every event contributing to a training window must have an explicit
-    human approval in review_sidecar_dir/approvals.json. Quarantined windows
-    are excluded, and sequence samples are built only within contiguous runs
-    of approved windows. Raw sessions and generated decision sidecars are
-    read-only. This function does not fit normalizers or execute training.
+    Only event IDs explicitly approved in approvals.json enter the temporal
+    buffer and reconstruction targets. Non-quarantined process events may
+    establish process identity as context, while quarantined events are
+    excluded from both paths. Quiet windows are retained for next-window
+    prediction. Raw sessions and review sidecars remain read-only. This
+    function does not fit normalizers or execute training.
     """
     if not isinstance(plan, Mapping):
         raise TypeError("plan must be a mapping")
