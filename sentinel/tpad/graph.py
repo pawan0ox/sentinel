@@ -149,8 +149,8 @@ class TemporalGraphBuilder:
 
         # Preserve the complete point-in-time context graph for system-level
         # learning, including process observations that are not reconstruction
-        # targets. Only approved events enter window.events; context-only events
-        # contribute graph structure, never target labels.
+        # targets. Only approved events enter window.events; context-only events contribute
+        # graph structure. target_event_ids separately gates edge supervision.
         relevant_edges = tuple(
             edge for edge in context.edges
             if edge.timestamp < end
