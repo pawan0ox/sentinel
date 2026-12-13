@@ -54,17 +54,21 @@ class NormalizedDatasetBundle:
     validation: NormalizedSplitDataset
     test: NormalizedSplitDataset
     system_normalizer: FeatureNormalizer
-    process_normalizer: FeatureNormalizer
+    process_normalizer: FeatureNormalizer | None
     feature_transformer: TemporalFeatureTransformer
+    mode: str = "process"
 
     def normalizer_state(self) -> dict[str, object]:
-        return {
-            "version": 2,
+        state = {
+            "version": 3,
+            "mode": self.mode,
             "fit_scope": "training_split_current_and_target_windows_only",
             "temporal_feature_transformer": self.feature_transformer.to_dict(),
             "system": self.system_normalizer.to_dict(),
-            "process": self.process_normalizer.to_dict(),
         }
+        if self.process_normalizer is not None:
+            state["process"] = self.process_normalizer.to_dict()
+        return state
 
 
 def _fit_vectors(
@@ -95,7 +99,7 @@ def _transform_window(
     window,
     transformer: TemporalFeatureTransformer,
     system: FeatureNormalizer,
-    process: FeatureNormalizer,
+    process: FeatureNormalizer | None,
 ) -> NormalizedWindowFeatures:
     return NormalizedWindowFeatures(
         start=window.start,
@@ -104,12 +108,12 @@ def _transform_window(
         processes=MappingProxyType({
             key: process.transform(transformer.transform(vector))
             for key, vector in window.processes.items()
-        }),
+        }) if process is not None else MappingProxyType({}),
     )
 
 
 def normalize_training_dataset(
-    bundle, *, clip: float = 8.0
+    bundle, *, clip: float = 8.0, mode: str = "process"
 ) -> NormalizedDatasetBundle:
     """Log-transform selected counts, fit z-scores on train, transform all splits.
 
@@ -118,6 +122,8 @@ def normalize_training_dataset(
     training split. Validation and test are transform-only. GraphModelInput
     objects pass through unchanged for the GraphSAGE encoder.
     """
+    if mode not in {"process", "system"}:
+        raise ValueError("normalization mode must be 'process' or 'system'")
     train_samples = tuple(bundle.train.samples)
     if not train_samples:
         raise ValueError("training split must contain sequence samples")
@@ -126,12 +132,14 @@ def normalize_training_dataset(
     system_normalizer = FeatureNormalizer(clip=clip).fit(
         _fit_vectors(train_samples, "system", feature_transformer)
     )
-    process_vectors = _fit_vectors(
-        train_samples, "process", feature_transformer
-    )
-    if not process_vectors:
-        raise ValueError("training split contains no process feature vectors")
-    process_normalizer = FeatureNormalizer(clip=clip).fit(process_vectors)
+    process_normalizer = None
+    if mode == "process":
+        process_vectors = _fit_vectors(
+            train_samples, "process", feature_transformer
+        )
+        if not process_vectors:
+            raise ValueError("training split contains no process feature vectors")
+        process_normalizer = FeatureNormalizer(clip=clip).fit(process_vectors)
 
     def transform_split(split):
         transformed: list[NormalizedSequenceSample] = []
@@ -169,4 +177,5 @@ def normalize_training_dataset(
         system_normalizer=system_normalizer,
         process_normalizer=process_normalizer,
         feature_transformer=feature_transformer,
+        mode=mode,
     )
