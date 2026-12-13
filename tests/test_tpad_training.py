@@ -310,3 +310,34 @@ def test_checkpoint_loader_rejects_legacy_or_incomplete_checkpoint(tmp_path):
     torch.save({"format_version": 1}, checkpoint)
     with pytest.raises(ValueError, match="format version"):
         load_checkpoint(checkpoint, _objective())
+
+
+def test_system_mode_checkpoint_loads_without_process_normalizer(tmp_path):
+    from dataclasses import replace
+
+    dataset = _dataset()
+    system_normalizer = FeatureNormalizer().fit((
+        FeatureVector(SYSTEM_NAMES, (0.1, 0.2)),
+        FeatureVector(SYSTEM_NAMES, (0.2, 0.3)),
+    ))
+    dataset = replace(
+        dataset,
+        system_normalizer=system_normalizer,
+        process_normalizer=None,
+        mode="system",
+    )
+    checkpoint = tmp_path / "system-only.pt"
+    trained = _objective()
+    train_tpad(
+        trained,
+        dataset,
+        TrainingConfig(device="cpu", epochs=1, checkpoint_path=checkpoint),
+    )
+
+    restored = _objective()
+    loaded = load_checkpoint(checkpoint, restored)
+
+    assert loaded.system_normalizer.feature_names == SYSTEM_NAMES
+    assert loaded.process_normalizer is None
+    assert loaded.feature_schema["process"] == ()
+    assert restored.training is False
