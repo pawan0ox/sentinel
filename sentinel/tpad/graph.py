@@ -145,22 +145,17 @@ class TemporalGraphBuilder:
         )
         actor_keys = {record.process_key for record in records if record.process_key in node_by_key}
 
-        # Include direct neighbours of active processes, but never expand through
-        # user nodes: a shared UID must not connect otherwise unrelated processes.
-        # Edges are immutable observations with their own event time. Exclude
-        # future edges and any edge whose endpoint did not yet exist at window end.
+        # Preserve the complete point-in-time context graph for system-level
+        # learning, including process observations that are not reconstruction
+        # targets. Only approved events enter window.events; context-only events
+        # contribute graph structure, never target labels.
         relevant_edges = tuple(
             edge for edge in context.edges
             if edge.timestamp < end
             and edge.src in node_by_key
             and edge.dst in node_by_key
-            and (edge.src in actor_keys or edge.dst in actor_keys)
         )
-        relevant_keys = set(actor_keys)
-        for edge in relevant_edges:
-            relevant_keys.add(edge.src)
-            relevant_keys.add(edge.dst)
-        nodes = tuple(node_by_key[key] for key in sorted(relevant_keys) if key in node_by_key)
+        nodes = tuple(node_by_key[key] for key in sorted(node_by_key))
 
         subgraphs: dict[str, ProcessTemporalSubgraph] = {}
         for process_key in sorted(actor_keys):
