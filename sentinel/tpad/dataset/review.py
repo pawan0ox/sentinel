@@ -438,6 +438,18 @@ def load_review_window_selection(
     )
 
 
+def _is_context_event(event: Any) -> bool:
+    """Allow process lifecycle and inode-attributed network events as graph context."""
+    event_type = getattr(getattr(event, "event_type", None), "value", "")
+    if event_type.startswith("process."):
+        return True
+    return (
+        event_type.startswith("network.")
+        and getattr(event, "pid", None) is not None
+        and getattr(event, "metadata", {}).get("attribution") == "fd_inode"
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class EventReviewSelection:
     """Verified event-level allowlists for TPAD dataset construction."""
@@ -473,5 +485,11 @@ def load_event_review_selection(
         raise ValueError(f"session {directory.name} has no valid explicit benign approvals")
     if approved & quarantined:
         raise ValueError(f"approved and quarantined IDs overlap for {directory.name}")
-    context = frozenset(event.event_id for event in events if event.event_id not in approved and event.event_id not in quarantined and event.event_type.value.startswith("process."))
+    # Attributed network events enrich the graph but never become reconstruction targets.
+    context = frozenset(
+        event.event_id for event in events
+        if event.event_id not in approved
+        and event.event_id not in quarantined
+        and _is_context_event(event)
+    )
     return EventReviewSelection(approved, context, quarantined)
