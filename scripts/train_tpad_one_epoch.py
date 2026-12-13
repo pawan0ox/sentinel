@@ -14,7 +14,7 @@ from pathlib import Path
 
 import torch
 
-from sentinel.tpad import train_tpad_memory_safe
+from sentinel.tpad.memory_training import train_tpad_memory_safe
 from sentinel.tpad.dataset.prepare import prepare_dataset
 from sentinel.tpad.dataset.finalize import finalize_training_dataset
 from sentinel.tpad.decoder import (
