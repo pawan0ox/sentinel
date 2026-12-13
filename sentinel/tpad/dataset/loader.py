@@ -169,8 +169,10 @@ def load_session(
 ) -> LoadedSession:
     """Load one session without changing any source files.
 
-    Parsing a session does not approve it as benign or establish training
-    eligibility. External review and dataset preparation remain mandatory.
+    Without approval IDs, this remains an exploratory all-event loader.
+    Training orchestration supplies verified event-level allowlists: approved
+    events enter the temporal buffer, process-only context events are replayed
+    for identity, and quarantined events are excluded from both.
     """
     directory = Path(session_dir).expanduser().resolve()
     if not directory.is_dir():
@@ -211,6 +213,10 @@ def load_session(
         if not approved_event_ids:
             raise SessionLoadError("approval-aware load requires at least one approved event")
     else:
+        if context_event_ids or quarantined_event_ids:
+            raise SessionLoadError(
+                "context/quarantine selections require an explicit approved_event_ids set"
+            )
         approved_event_ids = frozenset(all_ids)
         context_event_ids = frozenset()
         quarantined_event_ids = frozenset()
