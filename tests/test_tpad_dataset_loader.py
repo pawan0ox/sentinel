@@ -174,3 +174,14 @@ def test_loader_does_not_modify_raw_session_files(tmp_path):
     load_session(session)
     after = {path.name: path.read_bytes() for path in session.iterdir()}
     assert after == before
+
+
+def test_loader_can_discard_heavy_graph_windows_while_retaining_training_inputs(tmp_path):
+    session = write_session(tmp_path, sample_events(), duration=130)
+    full = load_session(session)
+    compact = load_session(session, retain_graph_windows=False)
+
+    assert len(full.windows) == len(compact.features) == len(compact.model_inputs) == 8
+    assert compact.windows == ()
+    assert compact.features == full.features
+    assert compact.model_inputs == full.model_inputs
