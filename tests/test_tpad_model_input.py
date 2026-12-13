@@ -125,3 +125,12 @@ def test_node_binary_feature_mask_rejects_duplicate_or_invalid_names():
         node_binary_feature_mask(("node_kind__process", "node_kind__process"))
     with pytest.raises(ValueError, match="non-empty"):
         node_binary_feature_mask(("node_kind__process", ""))
+
+
+def test_context_edges_are_encoder_inputs_but_not_approved_targets():
+    graph = GraphInputBuilder().build(make_window())
+    assert len(graph.edge_target_mask) == len(graph.edge_features)
+    # make_window's ContextGraph edges come from process/file context events;
+    # its buffered events are not represented by those edge event IDs.
+    assert graph.edge_target_mask
+    assert not any(graph.edge_target_mask)
