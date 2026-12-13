@@ -232,3 +232,5 @@ def main() -> None:
     print("Diagnostics completed. Counts are window-level occurrences, not unique events.")
 
 
+if __name__ == "__main__":
+    main()
