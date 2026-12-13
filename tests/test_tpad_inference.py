@@ -2,7 +2,7 @@ import pytest
 import torch
 
 from sentinel.tpad.inference import TPADInferenceOutput, infer_window
-from sentinel.tpad.model_input import GraphModelInput
+from sentinel.tpad.model_input import CONFIDENCES, EDGE_RELATIONS, GraphModelInput
 from test_tpad_training import _objective, _sample
 
 
@@ -17,10 +17,8 @@ def test_inference_reconstructs_graph_and_predicts_next_window_without_targets()
     assert result.node_keys == sample.current_input.node_keys
     assert result.edge_index == sample.current_input.edge_index
     assert result.node_reconstruction.shape == (2, 2)
-    assert result.edge_relation_logits.shape == (1, len(
-        objective.relation_decoder.network[-1].weight
-    )) if False else (1, len(result.edge_relation_logits[0]))
-    assert result.edge_confidence_logits.shape[0] == 1
+    assert result.edge_relation_logits.shape == (1, len(EDGE_RELATIONS))
+    assert result.edge_confidence_logits.shape == (1, len(CONFIDENCES))
     assert result.edge_time_offsets.shape == (1, 1)
     assert result.temporal_prediction.system_features.shape == (2,)
     assert set(result.temporal_prediction.process_features) == {"process:10:100"}
@@ -55,12 +53,8 @@ def test_inference_handles_empty_edge_graph():
 
     result = infer_window(objective, empty_graph)
 
-    assert result.edge_relation_logits.shape == (0, len(
-        objective.relation_decoder.network[-1].weight
-    )) if False else (0, len(result.edge_relation_logits[0]) if result.edge_relation_logits.size(0) else len(
-        objective.relation_decoder.network[-1].weight
-    ))
-    assert result.edge_confidence_logits.shape == (0, len(objective.edge_attribute_decoder.confidence_head.weight))
+    assert result.edge_relation_logits.shape == (0, len(EDGE_RELATIONS))
+    assert result.edge_confidence_logits.shape == (0, len(CONFIDENCES))
     assert result.edge_time_offsets.shape == (0, 1)
     assert result.node_reconstruction.shape == (2, 2)
 
