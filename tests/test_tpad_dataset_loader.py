@@ -92,7 +92,7 @@ def test_loader_does_not_leak_future_process_attributes_into_earlier_windows(tmp
         if node.key == "process:100:1000"
     )
     later_process = next(
-        node for node in loaded.windows[1].nodes
+        node for node in loaded.windows[2].nodes
         if node.key == "process:100:1000"
     )
 
