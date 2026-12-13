@@ -2,8 +2,10 @@ import pytest
 import torch
 
 from sentinel.tpad.inference import TPADInferenceOutput, infer_window
+from sentinel.tpad.checkpoint import load_checkpoint
+from sentinel.tpad.training import TrainingConfig, train_tpad
 from sentinel.tpad.model_input import CONFIDENCES, EDGE_RELATIONS, GraphModelInput
-from test_tpad_training import _objective, _sample
+from test_tpad_training import _dataset, _objective, _sample
 
 
 def test_inference_reconstructs_graph_and_predicts_next_window_without_targets():
@@ -64,3 +66,22 @@ def test_inference_rejects_wrong_model_and_graph_types():
         infer_window(object(), _sample("test").current_input)
     with pytest.raises(TypeError, match="graph"):
         infer_window(_objective(), object())
+
+
+
+def test_saved_checkpoint_runs_end_to_end_inference(tmp_path):
+    checkpoint = tmp_path / "stage4.pt"
+    trained = _objective()
+    train_tpad(
+        trained,
+        _dataset(),
+        TrainingConfig(device="cpu", epochs=1, checkpoint_path=checkpoint),
+    )
+
+    restored = _objective()
+    loaded = load_checkpoint(checkpoint, restored)
+    result = infer_window(restored, _sample("test").current_input)
+
+    assert loaded.epoch == 1
+    assert result.node_reconstruction.shape == (2, 2)
+    assert result.temporal_prediction.system_features.shape == (2,)
