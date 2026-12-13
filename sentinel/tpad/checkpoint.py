@@ -26,7 +26,7 @@ class LoadedTPADCheckpoint:
     best_validation_loss: float
     device: str
     system_normalizer: FeatureNormalizer
-    process_normalizer: FeatureNormalizer
+    process_normalizer: FeatureNormalizer | None
     feature_transformer: TemporalFeatureTransformer
     feature_schema: Mapping[str, tuple[str, ...]]
 
@@ -51,7 +51,7 @@ def _feature_schema(sample) -> dict[str, tuple[str, ...]]:
 
 
 def _restore_normalizers(state: object) -> tuple[
-    FeatureNormalizer, FeatureNormalizer, TemporalFeatureTransformer
+    FeatureNormalizer, FeatureNormalizer | None, TemporalFeatureTransformer
 ]:
     if not isinstance(state, dict):
         raise ValueError("checkpoint does not contain fitted normalizer state")
@@ -60,8 +60,14 @@ def _restore_normalizers(state: object) -> tuple[
             state["temporal_feature_transformer"]
         )
         system = FeatureNormalizer.from_dict(state["system"])
-        process = FeatureNormalizer.from_dict(state["process"])
-    except (KeyError, TypeError, AttributeError) as exc:
+        mode = state.get("mode", "process")
+        if mode == "system":
+            process = None
+        elif mode == "process":
+            process = FeatureNormalizer.from_dict(state["process"])
+        else:
+            raise ValueError("unsupported checkpoint normalization mode")
+    except (KeyError, TypeError, AttributeError, ValueError) as exc:
         raise ValueError("checkpoint normalizer metadata is incomplete") from exc
     return system, process, transformer
 
