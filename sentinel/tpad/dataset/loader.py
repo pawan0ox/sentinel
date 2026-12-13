@@ -166,6 +166,7 @@ def load_session(
     approved_event_ids: frozenset[str] | set[str] | None = None,
     context_event_ids: frozenset[str] | set[str] = frozenset(),
     quarantined_event_ids: frozenset[str] | set[str] = frozenset(),
+    retain_graph_windows: bool = True,
 ) -> LoadedSession:
     """Load one session without changing any source files.
 
@@ -288,7 +289,8 @@ def load_session(
         )
         feature_set = extractor.extract(window)
         model_input = input_builder.build(window)
-        windows.append(window)
+        if retain_graph_windows:
+            windows.append(window)
         features.append(feature_set)
         model_inputs.append(model_input)
 
