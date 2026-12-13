@@ -17,6 +17,21 @@ from ..schema import EventCategory, EventType
 NODE_KINDS = tuple(kind.value for kind in NodeKind)
 EVENT_CATEGORIES = tuple(category.value for category in EventCategory)
 EVENT_TYPES = tuple(item.value.replace(".", "_") for item in EventType)
+
+
+def node_binary_feature_mask(feature_names: tuple[str, ...]) -> tuple[bool, ...]:
+    """Identify one-hot node-kind columns for binary reconstruction loss.
+
+    All other current node features are numeric counts, measurements, or
+    temporal values. In particular, in/out edge-confidence columns count
+    incident edges and may exceed one; they must not use binary cross entropy.
+    """
+    names = tuple(feature_names)
+    if any(not isinstance(name, str) or not name for name in names):
+        raise ValueError("node feature names must be non-empty strings")
+    if len(set(names)) != len(names):
+        raise ValueError("node feature names must be unique")
+    return tuple(name.startswith("node_kind__") for name in names)
 CONFIDENCES = ("observed", "inferred", "temporal")
 EDGE_RELATIONS = (
     "accessed", "changed_attrs", "changed_uid_to", "connected_to", "created",
