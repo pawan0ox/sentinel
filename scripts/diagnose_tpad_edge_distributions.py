@@ -202,7 +202,7 @@ def main() -> None:
 
     results = {
         "status": "completed",
-        "diagnostic": "tpad_relation_confidence_distribution_v2",
+        "diagnostic": "tpad_relation_confidence_distribution_v3",
         "mode": dataset.mode,
         "window_seconds": WINDOW_SECONDS,
         "stride_seconds": STRIDE_SECONDS,
@@ -242,7 +242,7 @@ def main() -> None:
         print("Valid target edge-time offsets (seconds):",
               json.dumps(item["valid_edge_time_offset_seconds"], sort_keys=True))
 
-    output = Path("artifacts/tpad/dev_distribution_diagnostics_v2.json")
+    output = Path("artifacts/tpad/dev_distribution_diagnostics_v3.json")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print("\nJSON report:", output)
