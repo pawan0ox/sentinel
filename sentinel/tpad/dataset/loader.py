@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from bisect import bisect_left
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from math import floor
 from pathlib import Path
@@ -163,6 +163,9 @@ def load_session(
     max_events: int = 2_000_000,
     max_windows: int = 100_000,
     require_complete_quality: bool = True,
+    approved_event_ids: frozenset[str] | set[str] | None = None,
+    context_event_ids: frozenset[str] | set[str] = frozenset(),
+    quarantined_event_ids: frozenset[str] | set[str] = frozenset(),
 ) -> LoadedSession:
     """Load one session without changing any source files.
 
@@ -194,6 +197,24 @@ def load_session(
             "one or more event timestamps fall outside the manifest capture interval"
         )
 
+    all_ids = {event.event_id for event in events}
+    if approved_event_ids is not None:
+        approved_event_ids = frozenset(approved_event_ids)
+        context_event_ids = frozenset(context_event_ids)
+        quarantined_event_ids = frozenset(quarantined_event_ids)
+        if approved_event_ids & quarantined_event_ids or context_event_ids & quarantined_event_ids:
+            raise SessionLoadError("quarantined IDs cannot enter approved or context selections")
+        if approved_event_ids & context_event_ids:
+            raise SessionLoadError("approved and context selections must be disjoint")
+        if not (approved_event_ids | context_event_ids | quarantined_event_ids).issubset(all_ids):
+            raise SessionLoadError("review selection contains event IDs absent from source")
+        if not approved_event_ids:
+            raise SessionLoadError("approval-aware load requires at least one approved event")
+    else:
+        approved_event_ids = frozenset(all_ids)
+        context_event_ids = frozenset()
+        quarantined_event_ids = frozenset()
+
     retention_seconds = (ended_at - started_at).total_seconds() + window_seconds + 1
     buffer = TemporalEventBuffer(
         max_records=max_events,
@@ -206,10 +227,11 @@ def load_session(
     )
 
     for sequence, event in enumerate(events):
-        if not buffer.add(event, sequence):
-            raise SessionLoadError(
-                "temporal event buffer rejected an event; refusing partial load"
-            )
+        if event.event_id in approved_event_ids:
+            if not buffer.add(event, sequence):
+                raise SessionLoadError(
+                    "temporal event buffer rejected an approved event; refusing partial load"
+                )
 
     aggregates = buffer.snapshot()
     builder = TemporalGraphBuilder(
@@ -241,9 +263,17 @@ def load_session(
         # this window's end. A final-session snapshot would leak later node
         # attributes into earlier windows even when future edges are filtered.
         while event_index < len(events) and events[event_index].timestamp < end:
-            context.handle(events[event_index])
+            event = events[event_index]
+            if event.event_id in approved_event_ids or event.event_id in context_event_ids:
+                context.handle(event)
             event_index += 1
         context_snapshot = context.graph_snapshot()
+        # Context-only process observations may establish process nodes, but
+        # only explicitly approved event IDs contribute reconstruction edges.
+        context_snapshot = replace(
+            context_snapshot,
+            edges=tuple(edge for edge in context_snapshot.edges if edge.event_id in approved_event_ids),
+        )
         start = end - timedelta(seconds=window_seconds)
         left = bisect_left(aggregate_times, start)
         right = bisect_left(aggregate_times, end)
