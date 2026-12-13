@@ -80,6 +80,8 @@ def analyze_split(split: Any) -> dict[str, Any]:
     historical_context_edges = 0
     current_target_edges = 0
     future_or_out_of_window_edges = 0
+    current_context_only_edges = 0
+    current_context_only_relations: Counter[str] = Counter()
     empty_target_windows = 0
     total_windows = 0
 
@@ -102,11 +104,14 @@ def analyze_split(split: Any) -> dict[str, Any]:
             ) from exc
 
         window_duration = (graph.end - graph.start).total_seconds()
+        explicit_target_mask = graph.edge_target_mask
+        if explicit_target_mask is not None and len(explicit_target_mask) != len(graph.edge_features):
+            raise RuntimeError("Edge target mask does not align with graph edge features")
         if window_duration <= 0:
             raise RuntimeError("Encountered a graph window with non-positive duration")
 
         window_targets = 0
-        for row in graph.edge_features:
+        for edge_index, row in enumerate(graph.edge_features):
             offset = float(row[time_index])
             relation = class_name(row, relation_indices, EDGE_RELATIONS, "relation")
             confidence = class_name(row, confidence_indices, CONFIDENCES, "confidence")
@@ -122,6 +127,14 @@ def analyze_split(split: Any) -> dict[str, Any]:
                 future_or_out_of_window_edges += 1
                 continue
 
+            is_target = (
+                explicit_target_mask[edge_index]
+                if explicit_target_mask is not None else True
+            )
+            if not is_target:
+                current_context_only_edges += 1
+                current_context_only_relations[relation] += 1
+                continue
             target_relations[relation] += 1
             target_confidences[confidence] += 1
             valid_offsets.append(offset)
@@ -146,6 +159,8 @@ def analyze_split(split: Any) -> dict[str, Any]:
         "current_window_reconstruction_edge_occurrences": current_target_edges,
         "historical_context_edge_occurrences_excluded_from_targets": historical_context_edges,
         "future_or_out_of_window_edge_occurrences": future_or_out_of_window_edges,
+        "current_window_context_only_edge_occurrences_excluded_from_targets": current_context_only_edges,
+        "current_window_context_only_relation_distribution": distribution(current_context_only_relations, EDGE_RELATIONS),
         "empty_target_window_count": empty_target_windows,
         "all_graph_relation_distribution": distribution(all_relations, EDGE_RELATIONS),
         "all_graph_confidence_distribution": distribution(all_confidences, CONFIDENCES),
@@ -215,10 +230,12 @@ def main() -> None:
         print("Historical context edges:",
               f"{item['historical_context_edge_occurrences_excluded_from_targets']:,}")
         print("Future/out-of-window edges:", item["future_or_out_of_window_edge_occurrences"])
+        print("Current-window context-only edges:", item["current_window_context_only_edge_occurrences_excluded_from_targets"])
         print("Windows without current-window targets:", item["empty_target_window_count"])
         print_distribution("All graph relation distribution", item["all_graph_relation_distribution"])
         print_distribution("Historical context relation distribution", item["historical_context_relation_distribution"])
-        print_distribution("Current-window relation target distribution", item["relation_target_distribution"])
+        print_distribution("Current-window context-only relation distribution", item["current_window_context_only_relation_distribution"])
+        print_distribution("Approved current-window relation target distribution", item["relation_target_distribution"])
         print_distribution("All graph confidence distribution", item["all_graph_confidence_distribution"])
         print_distribution("Historical context confidence distribution", item["historical_context_confidence_distribution"])
         print_distribution("Current-window confidence target distribution", item["confidence_target_distribution"])
