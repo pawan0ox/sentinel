@@ -5,7 +5,7 @@ from sentinel.tpad.inference import TPADInferenceOutput, infer_window
 from sentinel.tpad.checkpoint import load_checkpoint
 from sentinel.tpad.training import TrainingConfig, train_tpad
 from sentinel.tpad.model_input import CONFIDENCES, EDGE_RELATIONS, GraphModelInput
-from test_tpad_training import _dataset, _objective, _sample
+from tests.test_tpad_training import _dataset, _objective, _sample
 
 
 def test_inference_reconstructs_graph_and_predicts_next_window_without_targets():
