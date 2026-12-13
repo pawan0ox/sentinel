@@ -155,20 +155,32 @@ class CombinedTPADObjective(nn.Module):
         )
 
         node_predictions = self.node_decoder(embeddings)
-        if edge_index.size(1):
-            relation_targets = edge_features[:, :len(EDGE_RELATIONS)].argmax(dim=1)
-            confidence_targets = edge_features[
+        # All historical context edges remain available to message passing,
+        # but only edges observed inside this window are reconstruction targets.
+        # Their offsets are in the half-open interval [0, window_duration).
+        window_duration = (graph.end - graph.start).total_seconds()
+        edge_time_offsets = edge_features[:, time_index]
+        target_edge_mask = (
+            (edge_time_offsets >= 0.0)
+            & (edge_time_offsets < window_duration)
+        )
+        target_edge_index = edge_index[:, target_edge_mask]
+        target_edge_features = edge_features[target_edge_mask]
+
+        if target_edge_index.size(1):
+            relation_targets = target_edge_features[:, :len(EDGE_RELATIONS)].argmax(dim=1)
+            confidence_targets = target_edge_features[
                 :, confidence_start:confidence_start + len(CONFIDENCES)
             ].argmax(dim=1)
-            time_targets = edge_features[:, time_index]
+            time_targets = target_edge_features[:, time_index]
         else:
             relation_targets = torch.empty((0,), dtype=torch.long, device=device)
             confidence_targets = torch.empty((0,), dtype=torch.long, device=device)
             time_targets = torch.empty((0,), dtype=dtype, device=device)
 
-        relation_logits = self.relation_decoder(embeddings, edge_index)
+        relation_logits = self.relation_decoder(embeddings, target_edge_index)
         confidence_logits, raw_time_predictions = self.edge_attribute_decoder(
-            embeddings, edge_index
+            embeddings, target_edge_index
         )
         # Edge offsets are defined relative to a fixed temporal window, so a
         # valid prediction must lie inside [0, edge_time_scale_seconds].
