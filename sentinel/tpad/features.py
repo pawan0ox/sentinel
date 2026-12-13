@@ -53,8 +53,9 @@ class TemporalFeatureExtractor:
         self._validate_window(window)
         duration = (window.end - window.start).total_seconds()
         system = self._feature_vector(
-            window.events, len(window.process_subgraphs), window.nodes,
-            window.edges, duration,
+            window.events,
+            sum(1 for node in window.nodes if node.kind == NodeKind.PROCESS.value),
+            window.nodes, window.edges, duration,
         )
         processes = {
             key: self._feature_vector(
