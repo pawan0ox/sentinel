@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Report TPAD relation, confidence, and edge-time target distributions.
+"""Report TPAD edge distributions for current targets and historical context.
 
-Rebuilds the same explicitly reviewed two-day system-mode development dataset
-used by scripts/train_tpad_development.py. Counts are edge occurrences across
-overlapping windows, not unique underlying events. Historical context edges
-are counted separately and are never included as reconstruction targets.
+Counts are edge occurrences across overlapping windows, not unique events.
+Historical context edges remain encoder inputs but are excluded from current
+window relation/confidence/time reconstruction targets.
 """
 from __future__ import annotations
 
@@ -49,12 +48,38 @@ def summarize_offsets(values: list[float]) -> dict[str, float | None]:
     }
 
 
+def class_name(row: tuple[float, ...], indices: list[int],
+               labels: tuple[str, ...], description: str) -> str:
+    values = [float(row[index]) for index in indices]
+    if not values or max(values) <= 0.0:
+        raise RuntimeError(f"Edge has no active {description} indicator")
+    if sum(value > 0.0 for value in values) != 1:
+        raise RuntimeError(f"Edge has multiple active {description} indicators")
+    return labels[values.index(max(values))]
+
+
+def distribution(counts: Counter[str], labels: tuple[str, ...]) -> dict[str, Any]:
+    total = sum(counts.values())
+    return {
+        label: {
+            "count": counts.get(label, 0),
+            "percentage": (100.0 * counts.get(label, 0) / total) if total else 0.0,
+        }
+        for label in labels
+    }
+
+
 def analyze_split(split: Any) -> dict[str, Any]:
-    relation_counts: Counter[str] = Counter()
-    confidence_counts: Counter[str] = Counter()
+    target_relations: Counter[str] = Counter()
+    target_confidences: Counter[str] = Counter()
+    historical_relations: Counter[str] = Counter()
+    historical_confidences: Counter[str] = Counter()
+    all_relations: Counter[str] = Counter()
+    all_confidences: Counter[str] = Counter()
     valid_offsets: list[float] = []
     historical_context_edges = 0
     current_target_edges = 0
+    future_or_out_of_window_edges = 0
     empty_target_windows = 0
     total_windows = 0
 
@@ -83,22 +108,22 @@ def analyze_split(split: Any) -> dict[str, Any]:
         window_targets = 0
         for row in graph.edge_features:
             offset = float(row[time_index])
+            relation = class_name(row, relation_indices, EDGE_RELATIONS, "relation")
+            confidence = class_name(row, confidence_indices, CONFIDENCES, "confidence")
+            all_relations[relation] += 1
+            all_confidences[confidence] += 1
+
             if offset < 0.0:
                 historical_context_edges += 1
+                historical_relations[relation] += 1
+                historical_confidences[confidence] += 1
                 continue
             if offset >= window_duration:
-                # Future/out-of-window rows are not valid targets either.
+                future_or_out_of_window_edges += 1
                 continue
 
-            relation_values = [float(row[index]) for index in relation_indices]
-            confidence_values = [float(row[index]) for index in confidence_indices]
-            if not relation_values or max(relation_values) <= 0.0:
-                raise RuntimeError("Current-window edge has no active relation indicator")
-            if not confidence_values or max(confidence_values) <= 0.0:
-                raise RuntimeError("Current-window edge has no active confidence indicator")
-
-            relation_counts[EDGE_RELATIONS[relation_values.index(max(relation_values))]] += 1
-            confidence_counts[CONFIDENCES[confidence_values.index(max(confidence_values))]] += 1
+            target_relations[relation] += 1
+            target_confidences[confidence] += 1
             valid_offsets.append(offset)
             current_target_edges += 1
             window_targets += 1
@@ -106,40 +131,38 @@ def analyze_split(split: Any) -> dict[str, Any]:
         if window_targets == 0:
             empty_target_windows += 1
 
-    def distribution(counts: Counter[str], labels: tuple[str, ...]) -> dict[str, Any]:
-        total = sum(counts.values())
-        return {
-            label: {
-                "count": counts.get(label, 0),
-                "percentage": (100.0 * counts.get(label, 0) / total) if total else 0.0,
-            }
-            for label in labels
-        }
-
-    relation_total = sum(relation_counts.values())
-    confidence_total = sum(confidence_counts.values())
-    if relation_total != current_target_edges or confidence_total != current_target_edges:
-        raise RuntimeError("Relation/confidence target totals do not match current-window edges")
+    if sum(target_relations.values()) != current_target_edges:
+        raise RuntimeError("Relation target total does not match current-window edge count")
+    if sum(target_confidences.values()) != current_target_edges:
+        raise RuntimeError("Confidence target total does not match current-window edge count")
+    if sum(historical_relations.values()) != historical_context_edges:
+        raise RuntimeError("Historical relation total does not match historical edge count")
+    if sum(historical_confidences.values()) != historical_context_edges:
+        raise RuntimeError("Historical confidence total does not match historical edge count")
 
     return {
         "window_count": total_windows,
+        "all_graph_edge_occurrences": sum(all_relations.values()),
         "current_window_reconstruction_edge_occurrences": current_target_edges,
         "historical_context_edge_occurrences_excluded_from_targets": historical_context_edges,
+        "future_or_out_of_window_edge_occurrences": future_or_out_of_window_edges,
         "empty_target_window_count": empty_target_windows,
-        "relation_target_count": relation_total,
-        "confidence_target_count": confidence_total,
-        "relation_distribution": distribution(relation_counts, EDGE_RELATIONS),
-        "confidence_distribution": distribution(confidence_counts, CONFIDENCES),
+        "all_graph_relation_distribution": distribution(all_relations, EDGE_RELATIONS),
+        "all_graph_confidence_distribution": distribution(all_confidences, CONFIDENCES),
+        "historical_context_relation_distribution": distribution(historical_relations, EDGE_RELATIONS),
+        "historical_context_confidence_distribution": distribution(historical_confidences, CONFIDENCES),
+        "relation_target_distribution": distribution(target_relations, EDGE_RELATIONS),
+        "confidence_target_distribution": distribution(target_confidences, CONFIDENCES),
         "valid_edge_time_offset_seconds": summarize_offsets(valid_offsets),
     }
 
 
-def print_distribution(title: str, distribution: dict[str, Any]) -> None:
+def print_distribution(title: str, values: dict[str, Any]) -> None:
     print(f"\n{title}")
     print(f"{'Class':<24} {'Count':>12} {'Percent':>12}")
     print("-" * 50)
-    for name, values in distribution.items():
-        print(f"{name:<24} {values['count']:>12,} {values['percentage']:>11.3f}%")
+    for name, item in values.items():
+        print(f"{name:<24} {item['count']:>12,} {item['percentage']:>11.3f}%")
 
 
 def main() -> None:
@@ -164,13 +187,11 @@ def main() -> None:
 
     results = {
         "status": "completed",
-        "diagnostic": "tpad_relation_confidence_distribution",
+        "diagnostic": "tpad_relation_confidence_distribution_v2",
         "mode": dataset.mode,
         "window_seconds": WINDOW_SECONDS,
         "stride_seconds": STRIDE_SECONDS,
-        "counting_unit": (
-            "edge occurrences across overlapping temporal windows; not unique events"
-        ),
+        "counting_unit": "edge occurrences across overlapping windows; not unique events",
         "target_definition": (
             "Only edges with 0 <= edge_time_offset_seconds < window duration "
             "are reconstruction targets. Historical context edges remain graph "
@@ -182,30 +203,33 @@ def main() -> None:
         "test_split_used_for_model_selection": False,
     }
 
-    print("\nTPAD RELATION / CONFIDENCE DISTRIBUTION DIAGNOSTICS")
-    print("Mode:", results["mode"])
-    print("Counting unit:", results["counting_unit"])
+    print("\nTPAD EDGE DISTRIBUTION DIAGNOSTICS (TARGETS VS CONTEXT)")
+    print("Mode:", dataset.mode)
     for split_name in ("train", "validation"):
-        split_result = results[split_name]
+        item = results[split_name]
         print(f"\n=== {split_name.upper()} ===")
-        print("Windows:", split_result["window_count"])
-        print("Current-window target edge occurrences:",
-              f"{split_result['current_window_reconstruction_edge_occurrences']:,}")
-        print("Historical context edges excluded from targets:",
-              f"{split_result['historical_context_edge_occurrences_excluded_from_targets']:,}")
-        print("Windows with no current-window edge targets:",
-              split_result["empty_target_window_count"])
-        print_distribution("Relation targets", split_result["relation_distribution"])
-        print_distribution("Confidence targets", split_result["confidence_distribution"])
-        print("Valid edge-time offsets (seconds):",
-              json.dumps(split_result["valid_edge_time_offset_seconds"], sort_keys=True))
+        print("Windows:", item["window_count"])
+        print("All graph edge occurrences:", f"{item['all_graph_edge_occurrences']:,}")
+        print("Current-window target edges:",
+              f"{item['current_window_reconstruction_edge_occurrences']:,}")
+        print("Historical context edges:",
+              f"{item['historical_context_edge_occurrences_excluded_from_targets']:,}")
+        print("Future/out-of-window edges:", item["future_or_out_of_window_edge_occurrences"])
+        print("Windows without current-window targets:", item["empty_target_window_count"])
+        print_distribution("All graph relation distribution", item["all_graph_relation_distribution"])
+        print_distribution("Historical context relation distribution", item["historical_context_relation_distribution"])
+        print_distribution("Current-window relation target distribution", item["relation_target_distribution"])
+        print_distribution("All graph confidence distribution", item["all_graph_confidence_distribution"])
+        print_distribution("Historical context confidence distribution", item["historical_context_confidence_distribution"])
+        print_distribution("Current-window confidence target distribution", item["confidence_target_distribution"])
+        print("Valid target edge-time offsets (seconds):",
+              json.dumps(item["valid_edge_time_offset_seconds"], sort_keys=True))
 
-    output = Path("artifacts/tpad/dev_distribution_diagnostics.json")
+    output = Path("artifacts/tpad/dev_distribution_diagnostics_v2.json")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print("\nJSON report:", output)
     print("Diagnostics completed. Counts are window-level occurrences, not unique events.")
 
 
-if __name__ == "__main__":
-    main()
+if __(eof) {}
