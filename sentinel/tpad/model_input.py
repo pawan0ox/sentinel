@@ -41,7 +41,7 @@ EDGE_RELATIONS = (
 
 @dataclass(frozen=True, slots=True)
 class GraphModelInput:
-    """Immutable tensor-ready data; node_keys are for evidence only."""
+    """Immutable tensor-ready data; node keys and edge target masks are evidence metadata."""
 
     start: datetime
     end: datetime
