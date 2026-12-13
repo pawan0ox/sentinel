@@ -162,10 +162,19 @@ class CombinedTPADObjective(nn.Module):
         # Their offsets are in the half-open interval [0, window_duration).
         window_duration = (graph.end - graph.start).total_seconds()
         edge_time_offsets = edge_features[:, time_index]
-        target_edge_mask = (
+        in_window_mask = (
             (edge_time_offsets >= 0.0)
             & (edge_time_offsets < window_duration)
         )
+        if graph.edge_target_mask is None:
+            # Compatibility for hand-built legacy inputs; production inputs
+            # always carry the explicit event-review-derived mask.
+            approved_edge_mask = torch.ones_like(in_window_mask)
+        else:
+            approved_edge_mask = torch.as_tensor(
+                graph.edge_target_mask, dtype=torch.bool, device=device
+            )
+        target_edge_mask = in_window_mask & approved_edge_mask
         target_edge_index = edge_index[:, target_edge_mask]
         target_edge_features = edge_features[target_edge_mask]
 
