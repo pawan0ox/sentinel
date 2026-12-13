@@ -121,6 +121,27 @@ def test_combined_objective_returns_graph_and_temporal_components(objective):
     assert torch.allclose(result["total"], expected)
 
 
+def test_encoder_receives_scaled_numeric_nodes_and_edge_time(objective):
+    objective.node_binary_mask = torch.tensor([True, False])
+    objective.node_numeric_scale = torch.tensor([1.0, 10.0])
+    captured = {}
+
+    def capture_inputs(module, args):
+        captured["nodes"] = args[0].detach().clone()
+        captured["edges"] = args[2].detach().clone()
+
+    handle = objective.encoder.register_forward_pre_hook(capture_inputs)
+    try:
+        result = objective(_sample())
+    finally:
+        handle.remove()
+
+    assert torch.allclose(captured["nodes"], torch.tensor([[1.0, 0.0], [0.0, 0.1]]))
+    assert captured["edges"][0, -1].item() == pytest.approx(12.0 / 60.0)
+    # Reconstruction still uses the original seconds-based edge target.
+    assert result["graph_edge_time"].item() >= 0.0
+
+
 def test_combined_objective_backpropagates_through_all_model_components(objective):
     result = objective(_sample())
     result["total"].backward()
