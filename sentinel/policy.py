@@ -52,13 +52,15 @@ class PolicyDecision:
     timestamp: datetime = field(default_factory=utcnow)
     decision_id: str = field(default_factory=lambda: uuid.uuid4().hex)
     evidence_review: dict | None = None
+    provenance: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {"decision_id": self.decision_id, "timestamp": self.timestamp.isoformat(), "incident_id": self.incident_id,
                 "action": self.action, "rule_name": self.rule_name, "reason": self.reason, "band": self.band,
                 "score": round(self.score, 2), "target_pid": self.target_pid, "mode": self.mode,
                 "executed": self.executed, "outcome": self.outcome,
-                **({"evidence_review": self.evidence_review} if self.evidence_review is not None else {})}
+                **({"evidence_review": self.evidence_review} if self.evidence_review is not None else {}),
+                **({"provenance": self.provenance} if self.provenance is not None else {})}
 
 
 class PolicyEngine:
@@ -100,18 +102,47 @@ class PolicyEngine:
                 return rule.action, rule.name, "matched " + (", ".join(c for c in conds if c) or "unconditional rule")
         return self.cfg.default_action, "default", "no policy rule matched"
 
+    def _synthetic_provenance(self, inc: Incident) -> dict[str, Any] | None:
+        """Summarize synthetic source runs represented in this incident's evidence."""
+        if self.incidents is None:
+            return None
+        runs: dict[str, dict[str, Any]] = {}
+        for event_id in inc.event_ids[-500:]:
+            event = self.incidents.ctx.get_event(event_id)
+            if event is None or not event.metadata.get("synthetic"):
+                continue
+            source = event.metadata.get("synthetic_provenance") or {}
+            run_id = source.get("run_id")
+            if not isinstance(run_id, str) or not run_id:
+                continue
+            run = runs.setdefault(run_id, {
+                "run_id": run_id, "profile": source.get("profile"),
+                "risk_category": source.get("risk_category"), "scenario_ids": [],
+            })
+            scenario_id = source.get("scenario_id")
+            if isinstance(scenario_id, str) and scenario_id not in run["scenario_ids"]:
+                run["scenario_ids"].append(scenario_id)
+        if not runs:
+            return None
+        return {"kind": "synthetic_integration", "runs": list(runs.values())}
+
     def evaluate(self, inc: Incident) -> PolicyDecision | None:
         if not inc.is_open:
             return None
         if self.cfg.evidence.enabled:
             return self._evaluate_contextual(inc)
+        provenance = self._synthetic_provenance(inc)
         action, rule_name, reason = self.select(inc)
         if self._last_action.get(inc.incident_id) == action:
             return None
         self._last_action[inc.incident_id] = action
+        effective_mode = "audit" if provenance is not None else self.cfg.enforcement.mode
         d = PolicyDecision(inc.incident_id, action, rule_name, reason, inc.band.value,
-                           inc.score.total if inc.score else 0.0, inc.anchor_pid, self.cfg.enforcement.mode)
-        if action == "BLOCK":
+                           inc.score.total if inc.score else 0.0, inc.anchor_pid, effective_mode,
+                           provenance=provenance)
+        if action == "BLOCK" and provenance is not None:
+            d.executed, d.outcome = False, "synthetic evidence: audit-only; response suppressed"
+        elif action == "BLOCK":
             out = self.responder.block(inc.anchor_pid, inc.process_name, anchor_starttime(inc.anchor_key))
             d.executed, d.outcome = out.executed, out.detail
             if out.executed and self.incidents is not None:
@@ -148,7 +179,7 @@ class PolicyEngine:
         d = PolicyDecision(inc.incident_id, action, "evidence-policy", reason, inc.band.value,
                            inc.score.total if inc.score else 0.0, inc.anchor_pid, "audit", True,
                            "logged" if action == "LOG" else "alert recorded", timestamp=now,
-                           evidence_review=review)
+                           evidence_review=review, provenance=self._synthetic_provenance(inc))
         return self._publish(d)
 
     def _publish(self, d: PolicyDecision) -> PolicyDecision:

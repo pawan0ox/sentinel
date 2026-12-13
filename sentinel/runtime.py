@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 import threading
+from pathlib import Path
 import time
 import uuid
 from typing import Any, Iterable
@@ -31,6 +32,8 @@ from .response_workflow import ResponseWorkflow
 from .schema import SecurityEvent, utcnow
 from .scoring import ThreatScorer
 from .storage import Storage
+from .synthetic_ingress import SyntheticIngressServer
+from .tpad.dataset import TpadDatasetRecorder
 from .tpad.worker import TpadWorker
 
 log = logging.getLogger("sentinel.runtime")
@@ -53,7 +56,7 @@ def build_collectors(cfg: SentinelConfig) -> list[Collector]:
     if c.process.enabled:
         out.append(ProcessCollector(c.process.proc_root, registry=registry))
     if c.file.enabled:
-        out.append(FileCollector(c.file.paths, c.file.access_paths, c.file.recursive, c.file.max_watches))
+        out.append(FileCollector(c.file.paths, c.file.access_paths, c.file.recursive, c.file.max_watches, backend=c.file.backend))
     if c.network.enabled:
         out.append(NetworkCollector(c.network.proc_root, tuple(c.network.protocols)))
     if c.usb.enabled:
@@ -67,6 +70,13 @@ class SentinelRuntime:
         self.cfg = cfg or SentinelConfig()
         self.fabric = EventFabric(self.cfg.fabric.max_buffer, self.cfg.fabric.quarantine_after)
         self.tpad = TpadWorker()
+        self.tpad_dataset_recorder: TpadDatasetRecorder | None = None
+        self.synthetic_ingress: SyntheticIngressServer | None = None
+        if self.cfg.synthetic_ingress.enabled:
+            self.synthetic_ingress = SyntheticIngressServer(
+                self.cfg.synthetic_ingress.socket_path, self._publish_synthetic_event,
+                max_event_bytes=self.cfg.synthetic_ingress.max_event_bytes,
+            )
         self.normalizer = Normalizer()
         self.context = ContextEngine(self.cfg.context.window_seconds, exited_retention_seconds=self.cfg.context.exited_retention_seconds,
                                      max_process_nodes=self.cfg.context.max_process_nodes,
@@ -110,6 +120,12 @@ class SentinelRuntime:
         self.incidents.add_listener(self._persist_incident)  # persist before policy so decisions reference stored incidents
         self.incidents.add_listener(self.policy.on_incident)
         self.policy.add_listener(self._persist_decision)
+
+    def _publish_synthetic_event(self, event: SecurityEvent) -> bool:
+        """Admit a validated, explicitly synthetic event to the normal USEF path."""
+        if not self.cfg.synthetic_ingress.enabled or self._stop.is_set():
+            return False
+        return self.fabric.publish(event)
 
     def _persist_incident(self, inc: Incident, change: str) -> None:
         self.storage.save_incident(inc.to_dict())
@@ -174,6 +190,33 @@ class SentinelRuntime:
         self.recover()
         if not self.tpad.diagnostics()["worker_running"]:
             self.tpad.start(self.fabric)
+        if self.synthetic_ingress is not None:
+            self.synthetic_ingress.start()
+
+        # A recorder is single-use; create a fresh instance for every runtime session.
+        self.tpad_dataset_recorder = None
+        if self.cfg.tpad_dataset.enabled:
+            dataset_cfg = self.cfg.tpad_dataset
+            session_id = (
+                f"{utcnow().strftime('%Y%m%dT%H%M%SZ')}-"
+                f"{uuid.uuid4().hex[:8]}"
+            )
+            base_dir = Path(dataset_cfg.directory).expanduser()
+            session_dir = base_dir / session_id
+            recorder = TpadDatasetRecorder(
+                session_dir,
+                queue_capacity=dataset_cfg.queue_capacity,
+                startup_timeout=dataset_cfg.startup_timeout_seconds,
+            )
+            # Keep the instance even on startup failure so status() exposes diagnostics.
+            self.tpad_dataset_recorder = recorder
+            try:
+                recorder.start(self.fabric)
+                log.info("TPAD dataset recording started: %s", session_dir)
+            except Exception:
+                self.tpad_dataset_recorder = None
+                log.exception("TPAD dataset recorder failed to start; Sentinel continues")
+
         for c in self.collectors:
             try:
                 c.start()
@@ -182,7 +225,40 @@ class SentinelRuntime:
                 c.health.errors += 1
                 log.exception("collector %s failed to start", c.name)
             log.info("collector %-8s %s - %s", c.name, c.health.status.value, c.health.detail)
+        if self.tpad_dataset_recorder is not None:
+            try:
+                self.tpad_dataset_recorder.set_process_diagnostics(
+                    phase="start", snapshot=self._process_collector_diagnostics())
+            except Exception:
+                log.exception("could not capture TPAD process diagnostics at session start")
         self.started_at = utcnow()
+
+    def _process_collector_diagnostics(self) -> dict[str, Any]:
+        """Return detached diagnostics from the existing process collectors and shared registry."""
+        result: dict[str, Any] = {"process_events": None, "procfs": None, "registry": None}
+        registry = None
+        for collector in self.collectors:
+            if isinstance(collector, ProcessEventCollector):
+                event_stats = collector.diagnostics()
+                result["process_events"] = {
+                    key: event_stats.get(key) for key in (
+                        "events_received", "fork", "exec", "exit", "threads_ignored",
+                        "duplicates_suppressed", "duplicate_kernel_events", "loss_events",
+                        "queue_dropped", "reconnects", "listener_errors", "tracked",
+                    )
+                }
+                registry = collector.registry or registry
+            elif isinstance(collector, ProcessCollector):
+                result["procfs"] = {
+                    "dedup_suppressed": collector.dedup_suppressed,
+                    "read_failures": dict(collector.read_failures),
+                    "last_unreadable": dict(collector.last_unreadable),
+                    "known_processes": len(collector._prev) if collector._prev is not None else None,
+                }
+                registry = collector.registry or registry
+        if registry is not None:
+            result["registry"] = registry.snapshot()
+        return result
 
     def ingest(self, events: Iterable[SecurityEvent]) -> int:
         """Publish already-normalized events (replay / tests) and process them."""
@@ -292,6 +368,12 @@ class SentinelRuntime:
     def _finish_shutdown_locked(self) -> None:
         failures = []
         unfinished = 0
+        if self.synthetic_ingress is not None:
+            try:
+                self.synthetic_ingress.stop()
+            except Exception:
+                failures.append("synthetic ingress shutdown failed")
+                log.exception("synthetic ingress shutdown failed")
         for collector in self.collectors:
             try:
                 collector.stop()
@@ -306,12 +388,39 @@ class SentinelRuntime:
                 log.exception("collector %s failed to stop", collector.name)
         try:
             self.fabric.dispatch(max_events=self.fabric.max_buffer)
+        except Exception:
+            failures.append("final USEF dispatch failed")
+            log.exception("runtime final dispatch failed")
+
+        try:
             if not self.tpad.stop(drain=True):
                 failures.append("TPAD worker did not stop")
+        except Exception:
+            failures.append("TPAD worker shutdown failed")
+            log.exception("TPAD worker shutdown failed")
+
+        if self.tpad_dataset_recorder is not None:
+            try:
+                self.tpad_dataset_recorder.set_process_diagnostics(
+                    phase="end", snapshot=self._process_collector_diagnostics())
+            except Exception:
+                failures.append("TPAD process diagnostics snapshot failed")
+                log.exception("could not capture TPAD process diagnostics at session end")
+            try:
+                if not self.tpad_dataset_recorder.stop(
+                    drain=True,
+                    timeout=self.cfg.tpad_dataset.shutdown_timeout_seconds,
+                ):
+                    failures.append("TPAD dataset recorder did not stop")
+            except Exception:
+                failures.append("TPAD dataset recorder shutdown failed")
+                log.exception("TPAD dataset recorder shutdown failed")
+
+        try:
             self.storage.flush()
         except Exception:
-            failures.append("dispatch, TPAD shutdown, or storage flush failed")
-            log.exception("runtime shutdown delivery failed")
+            failures.append("storage flush failed")
+            log.exception("runtime storage flush failed")
         pending = self.storage.delivery_status()["pending"]
         fabric_pending = self.fabric.pending
         self._shutdown_complete = not (failures or unfinished or pending or fabric_pending)
@@ -360,6 +469,22 @@ class SentinelRuntime:
             "delivery": dict(self.delivery), "shutdown": {**self.shutdown_status, "wait_timeouts": self.shutdown_wait_timeouts},
             "fabric": self.fabric.snapshot(),
             "tpad": self.tpad.diagnostics(),
+            "synthetic_ingress": (
+                self.synthetic_ingress.diagnostics() if self.synthetic_ingress is not None
+                else {"enabled": False}
+            ),
+            "process_telemetry": self._process_collector_diagnostics(),
+            "tpad_dataset": {
+                "enabled": self.cfg.tpad_dataset.enabled,
+                "directory": (
+                    str(self.tpad_dataset_recorder.directory)
+                    if self.tpad_dataset_recorder is not None else None
+                ),
+                "diagnostics": (
+                    self.tpad_dataset_recorder.diagnostics()
+                    if self.tpad_dataset_recorder is not None else None
+                ),
+            },
             "context": self.context.snapshot(),
             "detection": self.detection.snapshot(),
             "incidents": {**self.incidents.snapshot(), "listener_errors": self.incidents.listener_errors},

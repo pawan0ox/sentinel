@@ -1,0 +1,48 @@
+tpad_dataset:
+  enabled: true
+  directory: "~/sentinel-data/tpad"
+  queue_capacity: 10000
+  startup_timeout_seconds: 5
+  shutdown_timeout_seconds: 30
+
+synthetic_ingress:
+  enabled: true
+  socket_path: "~/.local/share/sentinel/synthetic-ingress.sock"
+  max_event_bytes: 65536
+
+storage:
+  path: "~/.local/share/sentinel/tpad-test.db"
+
+detection:
+  mass_modification_threshold: 4
+  mass_modification_window_seconds: 10
+
+policy:
+  enforcement:
+    mode: audit
+  rules:
+    - name: synthetic-SEN-004-audit-test
+      action: BLOCK
+      rule_ids:
+        - SEN-004
+
+collectors:
+  file:
+    enabled: true
+    paths:
+      - "~/.ssh"
+      - "~/sentinel-tpad-lab"
+    access_paths:
+      - "~/.ssh/config"
+    recursive: true
+    max_watches: 2048
+
+  network:
+    enabled: true
+    protocols:
+      - tcp
+      - tcp6
+      - udp
+      - udp6
+
+  poll_interval_seconds: 0.5

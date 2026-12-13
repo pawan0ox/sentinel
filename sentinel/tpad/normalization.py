@@ -1,14 +1,89 @@
-"""Training-only feature standardization for TPAD.
+"""Training-only feature preprocessing for TPAD.
 
-Fit separate instances for system-level and process-level feature vectors.
+Fit separate standardizers for system-level and process-level feature vectors.
 Only reviewed-benign training samples should be passed to fit().
 """
 from __future__ import annotations
 
-from math import isfinite, sqrt
+from math import isfinite, log1p, sqrt
 from typing import Sequence
 
 from .features import FeatureVector
+
+
+class TemporalFeatureTransformer:
+    """Apply a fixed log1p policy to nonnegative temporal count features.
+
+    This transform is stateless: it has no learned statistics and therefore
+    cannot leak validation/test information. It intentionally excludes
+    event_count_log1p, which is already transformed by the feature extractor.
+    Graph node and edge matrices are outside this transform's scope.
+    """
+
+    VERSION = 1
+    METHOD = "log1p_temporal_counts"
+
+    _EXACT_COUNT_FEATURES = frozenset({
+        "event_count",
+        "aggregate_count",
+        "coalesced_event_count",
+        "process_count",
+        "node_count",
+        "edge_count",
+        "unattributed_event_count",
+        "unique_file_target_count",
+        "unique_network_target_count",
+        "unique_source_count",
+    })
+    _COUNT_PREFIXES = (
+        "event_type_count__",
+        "category_count__",
+        "node_kind_count__",
+        "edge_confidence_count__",
+    )
+
+    def __init__(self) -> None:
+        pass
+
+    @classmethod
+    def transforms_feature(cls, name: str) -> bool:
+        """Return whether a feature belongs to the fixed count transform."""
+        return (
+            name in cls._EXACT_COUNT_FEATURES
+            or name.startswith(cls._COUNT_PREFIXES)
+        )
+
+    def transform(self, vector: FeatureVector) -> FeatureVector:
+        """Return a new vector with selected counts transformed by log1p."""
+        values: list[float] = []
+        for name, value in zip(vector.names, vector.values):
+            if self.transforms_feature(name):
+                if value < 0:
+                    raise ValueError(
+                        f"log1p count feature {name!r} must be nonnegative"
+                    )
+                values.append(log1p(value))
+            else:
+                values.append(value)
+        return FeatureVector(vector.names, tuple(values))
+
+    def to_dict(self) -> dict[str, object]:
+        """Return the fixed transformation policy as JSON-compatible data."""
+        return {
+            "version": self.VERSION,
+            "method": self.METHOD,
+            "exact_features": sorted(self._EXACT_COUNT_FEATURES),
+            "feature_prefixes": list(self._COUNT_PREFIXES),
+            "excluded_features": ["event_count_log1p"],
+        }
+
+    @classmethod
+    def from_dict(cls, state: dict[str, object]) -> TemporalFeatureTransformer:
+        """Restore only the supported, exact transformation policy."""
+        expected = cls().to_dict()
+        if state != expected:
+            raise ValueError("unsupported temporal feature transformation state")
+        return cls()
 
 
 class FeatureNormalizer:

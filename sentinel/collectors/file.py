@@ -1,13 +1,9 @@
-"""File Collector (inotify via ctypes; no third-party dependency).
+"""Linux file collector with fanotify-first attribution and inotify fallback.
 
-Watches configured files and directories (optionally recursively).
-
-Important, documented limitation: inotify reports *what* changed but not
-*who* changed it - there is no PID or UID in an inotify event. File events are
-therefore emitted with ``pid=None`` and ``attribution="none"``. Any link between
-a file event and a process made later by the Context/Detection engines is
-explicitly marked as temporal (low-confidence) evidence. fanotify (needs
-CAP_SYS_ADMIN) or eBPF LSM hooks would provide attribution and are planned.
+Fanotify provides kernel-reported PIDs for descriptor-backed open/access,
+modify and attribute events. Entry lifecycle events (create/delete/rename)
+remain available through the inotify backend and are not fabricated by
+fanotify. Inotify events explicitly carry no process attribution.
 """
 from __future__ import annotations
 
@@ -15,6 +11,7 @@ import ctypes
 import ctypes.util
 import errno
 import os
+import stat
 import struct
 import sys
 from pathlib import Path
@@ -85,6 +82,7 @@ class FileCollector(Collector):
         recursive: bool = True,
         max_watches: int = 2048,
         exclude_names: tuple[str, ...] = (".git", "__pycache__", "node_modules"),
+        backend: str = "inotify",
     ) -> None:
         super().__init__()
         self.paths = [str(Path(p).expanduser()) for p in paths]
@@ -92,6 +90,12 @@ class FileCollector(Collector):
         self.recursive = recursive
         self.max_watches = max_watches
         self.exclude_names = exclude_names
+        if backend not in ("auto", "fanotify", "inotify"):
+            raise ValueError("backend must be auto, fanotify, or inotify")
+        self.backend = backend
+        self.active_backend: str | None = None
+        self._fanotify_fd: int | None = None
+        self._fanotify_libc = None
         self._fd: int | None = None
         self._libc = None
         self._wd_path: dict[int, str] = {}
@@ -111,6 +115,17 @@ class FileCollector(Collector):
         return True, "inotify (no PID attribution)"
 
     def _start(self) -> None:
+        if self.backend in ("auto", "fanotify"):
+            try:
+                self._start_fanotify()
+                self.active_backend = "fanotify"
+                self.health.detail = "fanotify (kernel-reported PID attribution)"
+                return
+            except (OSError, RuntimeError) as exc:
+                self._close_fanotify()
+                if self.backend == "fanotify":
+                    raise
+                self.warn(f"fanotify unavailable; falling back to inotify: {exc}")
         fd = self._libc.inotify_init1(IN_NONBLOCK | IN_CLOEXEC)
         if fd < 0:
             e = ctypes.get_errno()
@@ -120,9 +135,12 @@ class FileCollector(Collector):
             self._add_tree(p, CHANGE_MASK)
         for p in self.access_paths:
             self._add_watch(p, CHANGE_MASK | ACCESS_MASK)
+        self.active_backend = "inotify"
         self.health.detail = f"inotify, {len(self._wd_path)} watches (no PID attribution)"
 
     def _stop(self) -> None:
+        self._close_fanotify()
+        self.active_backend = None
         if self._fd is not None:
             os.close(self._fd)
             self._fd = None
@@ -163,6 +181,8 @@ class FileCollector(Collector):
                         return
 
     def _poll(self) -> list[RawObservation]:
+        if self.active_backend == "fanotify":
+            return self._poll_fanotify()
         if self._fd is None:
             return []
         # re-arm watches for paths that were missing or replaced (e.g. editor rename-over)
@@ -219,3 +239,176 @@ class FileCollector(Collector):
     @property
     def watch_count(self) -> int:
         return len(self._wd_path)
+
+
+    # Descriptor-based fanotify notifications. Entry lifecycle events (create,
+    # delete, rename) require FAN_REPORT_FID and are intentionally not inferred.
+    FAN_ACCESS = 0x00000001
+    FAN_MODIFY = 0x00000002
+    FAN_ATTRIB = 0x00000004
+    FAN_CLOSE_WRITE = 0x00000008
+    FAN_OPEN = 0x00000020
+    FAN_Q_OVERFLOW = 0x00004000
+    FAN_EVENT_ON_CHILD = 0x08000000
+    FAN_CLOEXEC = 0x00000001
+    FAN_NONBLOCK = 0x00000002
+    FAN_CLASS_NOTIF = 0x00000000
+    FAN_MARK_ADD = 0x00000001
+    FANOTIFY_METADATA_VERSION = 3
+    FAN_EVENT = struct.Struct("=IBBHQii")
+    AT_FDCWD = -100
+
+    def _start_fanotify(self) -> None:
+        if not sys.platform.startswith("linux"):
+            raise RuntimeError("fanotify requires Linux")
+        lib = ctypes.util.find_library("c")
+        if not lib:
+            raise RuntimeError("libc not found")
+        libc = ctypes.CDLL(lib, use_errno=True)
+        if not hasattr(libc, "fanotify_init") or not hasattr(libc, "fanotify_mark"):
+            raise RuntimeError("fanotify_init/fanotify_mark unavailable")
+        libc.fanotify_init.argtypes = [ctypes.c_uint, ctypes.c_uint]
+        libc.fanotify_init.restype = ctypes.c_int
+        libc.fanotify_mark.argtypes = [ctypes.c_int, ctypes.c_uint, ctypes.c_uint64,
+                                       ctypes.c_int, ctypes.c_char_p]
+        libc.fanotify_mark.restype = ctypes.c_int
+        event_fd = libc.fanotify_init(self.FAN_CLASS_NOTIF | self.FAN_CLOEXEC | self.FAN_NONBLOCK,
+                                      os.O_RDONLY)
+        if event_fd < 0:
+            e = ctypes.get_errno()
+            raise OSError(e, os.strerror(e))
+        self._fanotify_fd = event_fd
+        self._fanotify_libc = libc
+        # Inode marks keep the kernel event source scoped to configured trees.
+        # Mount marks would enqueue descriptors for unrelated files on the same
+        # filesystem before the userspace path filter could discard them.
+        child_mask = (self.FAN_ACCESS | self.FAN_MODIFY |
+                      self.FAN_CLOSE_WRITE | self.FAN_OPEN | self.FAN_EVENT_ON_CHILD)
+        file_mask = self.FAN_ACCESS | self.FAN_MODIFY | self.FAN_CLOSE_WRITE | self.FAN_OPEN
+        roots = self.paths + self.access_paths
+        if not roots:
+            raise RuntimeError("no configured file paths")
+
+        marked_inodes: set[tuple[int, int]] = set()
+        marked = 0
+
+        def mark_path(path: str, *, is_dir: bool) -> None:
+            nonlocal marked
+            info = os.stat(path)
+            identity = (info.st_dev, info.st_ino)
+            if identity in marked_inodes:
+                return
+            if marked >= self.max_watches:
+                self.warn(f"fanotify inode mark limit {self.max_watches} reached; {path} not marked")
+                return
+            mask = child_mask if is_dir else file_mask
+            result = libc.fanotify_mark(event_fd, self.FAN_MARK_ADD, mask,
+                                        self.AT_FDCWD, os.fsencode(path))
+            if result < 0:
+                e = ctypes.get_errno()
+                raise OSError(e, os.strerror(e), path)
+            marked_inodes.add(identity)
+            marked += 1
+
+        for root in roots:
+            try:
+                if os.path.isdir(root):
+                    mark_path(root, is_dir=True)
+                    if self.recursive:
+                        for dirpath, dirnames, _ in os.walk(root, onerror=lambda exc: None):
+                            dirnames[:] = [name for name in dirnames if name not in self.exclude_names]
+                            for dirname in dirnames:
+                                child = os.path.join(dirpath, dirname)
+                                try:
+                                    mark_path(child, is_dir=True)
+                                except OSError as exc:
+                                    self.warn(f"fanotify cannot mark directory {child}: {exc}")
+                else:
+                    mark_path(root, is_dir=False)
+            except OSError as exc:
+                self.warn(f"fanotify cannot mark configured path {root}: {exc}")
+
+        if not marked:
+            raise RuntimeError("no configured path could be marked")
+        self.health.detail = f"fanotify, {marked} inode mark(s), kernel-reported PID"
+
+    def _close_fanotify(self) -> None:
+        if self._fanotify_fd is not None:
+            try:
+                os.close(self._fanotify_fd)
+            except OSError:
+                pass
+            self._fanotify_fd = None
+        self._fanotify_libc = None
+
+    def _within_configured_path(self, path: str) -> bool:
+        for root in self.paths + self.access_paths:
+            try:
+                root_abs = os.path.abspath(root)
+                if os.path.commonpath((root_abs, os.path.abspath(path))) == root_abs:
+                    return True
+            except (OSError, ValueError):
+                continue
+        return False
+
+    def _poll_fanotify(self) -> list[RawObservation]:
+        if self._fanotify_fd is None:
+            return []
+        chunks = []
+        while True:
+            try:
+                data = os.read(self._fanotify_fd, 65536)
+            except BlockingIOError:
+                break
+            if not data:
+                break
+            chunks.append(data)
+        buf = b"".join(chunks)
+        out: list[RawObservation] = []
+        seen: set[tuple[str, str, int]] = set()
+        offset = 0
+        while offset + self.FAN_EVENT.size <= len(buf):
+            event_len, version, _reserved, metadata_len, mask, event_fd, pid = self.FAN_EVENT.unpack_from(buf, offset)
+            if (event_len < self.FAN_EVENT.size or metadata_len < self.FAN_EVENT.size
+                    or metadata_len > event_len or offset + event_len > len(buf)):
+                self.warn("malformed fanotify record; remaining batch discarded")
+                break
+            offset += event_len
+            if mask & self.FAN_Q_OVERFLOW:
+                self.warn("fanotify queue overflow; some file events were lost")
+                continue
+            if version != self.FANOTIFY_METADATA_VERSION:
+                self.warn(f"unsupported fanotify metadata version {version}")
+                continue
+            if event_fd < 0:
+                continue
+            try:
+                path = os.readlink(f"/proc/self/fd/{event_fd}")
+                if path.endswith(" (deleted)") or not self._within_configured_path(path):
+                    continue
+                kind = ("modified" if mask & (self.FAN_MODIFY | self.FAN_CLOSE_WRITE)
+                        else "attrib" if mask & self.FAN_ATTRIB
+                        else "opened" if mask & (self.FAN_OPEN | self.FAN_ACCESS) else None)
+                if kind is None:
+                    continue
+                key = (path, kind, pid)
+                if key in seen:
+                    continue
+                seen.add(key)
+                try:
+                    is_dir = stat.S_ISDIR(os.stat(path).st_mode)
+                except OSError:
+                    is_dir = False
+                out.append(RawObservation("fs.event", {
+                    "path": path, "kind": kind, "is_dir": is_dir,
+                    "attribution": "kernel_pid", "attribution_confidence": "kernel_reported",
+                    "pid": pid if pid > 0 else None, "backend": "fanotify",
+                }))
+            except OSError:
+                continue
+            finally:
+                try:
+                    os.close(event_fd)
+                except OSError:
+                    pass
+        return out

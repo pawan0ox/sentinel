@@ -1,0 +1,31 @@
+tpad_dataset:
+  enabled: true
+  directory: "/home/alchemist/sentinel-data/tpad"
+  queue_capacity: 10000
+  startup_timeout_seconds: 5
+  shutdown_timeout_seconds: 30
+
+storage:
+  path: "/home/alchemist/.local/share/sentinel/tpad-test.db"
+
+collectors:
+  file:
+    enabled: true
+    backend: fanotify
+    paths:
+      - "/home/alchemist/.ssh"
+      - "/home/alchemist/sentinel-tpad-lab"
+    access_paths:
+      - "/home/alchemist/.ssh/config"
+    recursive: true
+    max_watches: 2048
+
+  network:
+    enabled: true
+    protocols:
+      - tcp
+      - tcp6
+      - udp
+      - udp6
+
+  poll_interval_seconds: 0.5

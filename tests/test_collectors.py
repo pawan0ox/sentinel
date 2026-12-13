@@ -32,6 +32,10 @@ def make_proc(root: Path, pid: int, ppid: int, comm: str, uid=1000, euid=None, s
     (d / "stat").write_text(f"{pid} ({comm}) " + " ".join(fields))
     (d / "status").write_text(f"Name:\t{comm}\nUid:\t{uid}\t{euid}\t{euid}\t{euid}\nGid:\t{uid}\t{uid}\t{uid}\t{uid}\n")
     (d / "cmdline").write_bytes(comm.encode() + b"\x00--flag\x00")
+    if exe is not None:
+        exe_link = d / "exe"
+        exe_link.unlink(missing_ok=True)
+        exe_link.symlink_to(exe)
     return d
 
 
@@ -91,12 +95,46 @@ def test_privilege_observations(fake_proc):
     assert [o.kind for o in c.poll()] == ["proc.exec", "priv.setuid_exec"]
 
 
-def test_exec_transition_detected(fake_proc):
+def test_process_name_change_with_empty_cmdline_is_not_exec_transition(fake_proc):
+    make_proc(fake_proc, 100, 1, "kworker/0:0-events", start=100, exe=None)
+    (fake_proc / "100" / "cmdline").write_bytes(b"")
     c = ProcessCollector(fake_proc)
     c.start(); c.poll()
-    make_proc(fake_proc, 100, 1, "curl", start=100)  # same (pid,start), new comm => execve
+
+    # Kernel workers can change comm while retaining an empty cmdline.
+    make_proc(fake_proc, 100, 1, "kworker/0:0-cgroup_free", start=100)
+    (fake_proc / "100" / "cmdline").write_bytes(b"")
     obs = c.poll()
-    assert obs[0].kind == "proc.exec" and obs[0].data["exec_transition"] and obs[0].data["previous_name"] == "bash"
+
+    assert not any(o.kind == "proc.exec" and o.data.get("exec_transition") for o in obs)
+
+
+def test_process_name_change_with_changed_nonempty_cmdline_is_exec_transition(fake_proc):
+    make_proc(fake_proc, 100, 1, "bash", start=100, exe=None)
+    c = ProcessCollector(fake_proc)
+    c.start(); c.poll()
+
+    make_proc(fake_proc, 100, 1, "passwd", start=100, exe=None)
+    obs = c.poll()
+
+    transitions = [o for o in obs if o.kind == "proc.exec" and o.data.get("exec_transition")]
+    assert len(transitions) == 1
+    assert transitions[0].data["previous_name"] == "bash"
+
+
+def test_exec_transition_detected_by_executable_path_change(fake_proc):
+    make_proc(fake_proc, 100, 1, "bash", start=100, exe="/usr/bin/bash")
+    c = ProcessCollector(fake_proc)
+    c.start(); c.poll()
+
+    make_proc(fake_proc, 100, 1, "curl", start=100, exe="/usr/bin/curl")
+    obs = c.poll()
+
+    transitions = [o for o in obs if o.kind == "proc.exec" and o.data.get("exec_transition")]
+    assert len(transitions) == 1
+    assert transitions[0].data["previous_name"] == "bash"
+    assert transitions[0].data["name"] == "curl"
+    assert transitions[0].data["exe"] == "/usr/bin/curl"
 
 
 # ---------- network parsing ----------------------------------------------------
@@ -134,6 +172,42 @@ def test_parse_tcp_table_and_collector_diff(tmp_path):
 
 
 # ---------- inotify parsing ----------------------------------------------------
+def test_file_collector_auto_falls_back_to_inotify(tmp_path, monkeypatch):
+    c = FileCollector([str(tmp_path)], backend="auto")
+
+    def unavailable():
+        raise PermissionError("fanotify mount marks require elevated capability")
+
+    monkeypatch.setattr(c, "_start_fanotify", unavailable)
+    c.start()
+
+    assert c.health.status is CollectorStatus.DEGRADED
+    assert c.active_backend == "inotify"
+    assert "falling back to inotify" in c.health.warnings[-1]
+    c.stop()
+
+
+def test_fanotify_file_pid_survives_normalization(tmp_path):
+    from sentinel.collectors.base import RawObservation
+
+    obs = RawObservation("fs.event", {
+        "path": str(tmp_path / "watched.txt"),
+        "kind": "modified",
+        "pid": 4321,
+        "attribution": "kernel_pid",
+        "attribution_confidence": "kernel_reported",
+        "backend": "fanotify",
+    }, collector="file")
+
+    event = Normalizer().translate(obs)
+
+    assert event.pid == 4321
+    assert event.process_name is None
+    assert event.uid is None
+    assert event.metadata["attribution"] == "kernel_pid"
+    assert event.metadata["attribution_confidence"] == "kernel_reported"
+
+
 def test_parse_inotify_buffer():
     import struct
     name = b"a.txt\x00\x00\x00"
@@ -225,3 +299,61 @@ def test_real_network_collector_attributes_own_socket():
         assert any(e.event_type is EventType.NETWORK_LISTEN for e in evs)
     finally:
         conn.close(); cli.close(); srv.close()
+
+
+def test_network_inode_owners_reports_permission_denied(tmp_path, monkeypatch):
+    import errno
+
+    root = tmp_path / "proc"
+    (root / "net").mkdir(parents=True)
+    (root / "123" / "fd").mkdir(parents=True)
+
+    c = NetworkCollector(root, protocols=("tcp",))
+
+    def denied(path):
+        raise PermissionError(errno.EACCES, "Permission denied")
+
+    monkeypatch.setattr("sentinel.collectors.network.os.listdir", denied)
+
+    owners = c.inode_owners()
+
+    assert owners == {}
+    assert "1 permission-restricted inspections" in c.health.detail
+    assert "attribution partial" in c.health.detail
+
+
+def test_network_inode_owners_reports_vanished_process(tmp_path, monkeypatch):
+    import errno
+
+    root = tmp_path / "proc"
+    (root / "net").mkdir(parents=True)
+    (root / "123" / "fd").mkdir(parents=True)
+
+    c = NetworkCollector(root, protocols=("tcp",))
+
+    def vanished(path):
+        raise FileNotFoundError(errno.ENOENT, "No such process")
+
+    monkeypatch.setattr("sentinel.collectors.network.os.listdir", vanished)
+
+    owners = c.inode_owners()
+
+    assert owners == {}
+    assert "1 vanished entries" in c.health.detail
+    assert "permission-restricted" not in c.health.detail
+
+
+def test_network_inode_owners_clears_stale_health_detail(tmp_path, monkeypatch):
+    root = tmp_path / "proc"
+    (root / "net").mkdir(parents=True)
+
+    c = NetworkCollector(root, protocols=("tcp",))
+    c.health.detail = "old permission warning"
+
+    monkeypatch.setattr(
+        "sentinel.collectors.network.os.listdir",
+        lambda path: [],
+    )
+
+    assert c.inode_owners() == {}
+    assert c.health.detail == "procfs sockets"

@@ -90,3 +90,46 @@ def test_fit_transform_does_not_mutate_original_vectors():
     FeatureNormalizer().fit_transform([original, vector(3, 5)])
 
     assert original.values == (1.0, 5.0)
+
+
+
+def test_temporal_transform_applies_log1p_only_to_selected_counts():
+    from math import log1p
+    from sentinel.tpad import TemporalFeatureTransformer
+
+    source = FeatureVector(
+        ("event_count", "event_count_log1p", "coalesced_ratio",
+         "event_type_count__file_accessed", "mean_inter_aggregate_seconds"),
+        (99.0, 4.605170185988092, 0.25, 9.0, 0.5),
+    )
+
+    transformed = TemporalFeatureTransformer().transform(source)
+
+    assert transformed.values == pytest.approx(
+        (log1p(99.0), 4.605170185988092, 0.25, log1p(9.0), 0.5)
+    )
+    assert source.values[0] == 99.0
+
+
+def test_temporal_transform_preserves_zero_and_rejects_negative_counts():
+    from sentinel.tpad import TemporalFeatureTransformer
+
+    transformer = TemporalFeatureTransformer()
+    zero = FeatureVector(("unique_network_target_count",), (0.0,))
+    assert transformer.transform(zero).values == (0.0,)
+
+    negative = FeatureVector(("node_count",), (-1.0,))
+    with pytest.raises(ValueError, match="nonnegative"):
+        transformer.transform(negative)
+
+
+def test_temporal_transform_policy_round_trips_and_rejects_changes():
+    from sentinel.tpad import TemporalFeatureTransformer
+
+    transformer = TemporalFeatureTransformer()
+    state = json.loads(json.dumps(transformer.to_dict()))
+
+    assert TemporalFeatureTransformer.from_dict(state).to_dict() == state
+    state["excluded_features"] = []
+    with pytest.raises(ValueError, match="unsupported"):
+        TemporalFeatureTransformer.from_dict(state)

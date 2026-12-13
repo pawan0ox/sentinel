@@ -42,6 +42,8 @@ class FileCollectorConfig(_Strict):
     access_paths: list[str] = Field(default_factory=list, description="Files watched for open() (IN_OPEN)")
     recursive: bool = True
     max_watches: int = Field(2048, ge=1)
+    backend: Literal["auto", "fanotify", "inotify"] = Field(
+        "auto", description="Prefer fanotify PID attribution and fall back to inotify")
 
 
 class NetworkCollectorConfig(_Strict):
@@ -206,6 +208,22 @@ class StorageConfig(_Strict):
     store_baseline_events: bool = False
 
 
+class TpadDatasetConfig(_Strict):
+    """Opt-in collection of normalized events for offline TPAD training."""
+    enabled: bool = False
+    directory: str = "~/.local/share/sentinel/tpad/datasets"
+    queue_capacity: int = Field(10_000, ge=1)
+    startup_timeout_seconds: float = Field(5.0, gt=0, le=60)
+    shutdown_timeout_seconds: float = Field(30.0, gt=0, le=300)
+
+
+class SyntheticIngressConfig(_Strict):
+    """Local-only ingress for explicitly marked synthetic integration events."""
+    enabled: bool = False
+    socket_path: str = "~/.local/share/sentinel/synthetic-ingress.sock"
+    max_event_bytes: int = Field(65_536, ge=1024, le=1_048_576)
+
+
 class ApiConfig(_Strict):
     host: str = "127.0.0.1"
     port: int = Field(8765, ge=1, le=65535)
@@ -221,6 +239,8 @@ class SentinelConfig(_Strict):
     policy: PolicyConfig = PolicyConfig()
     storage: StorageConfig = StorageConfig()
     api: ApiConfig = ApiConfig()
+    tpad_dataset: TpadDatasetConfig = Field(default_factory=TpadDatasetConfig)
+    synthetic_ingress: SyntheticIngressConfig = Field(default_factory=SyntheticIngressConfig)
 
     @model_validator(mode="after")
     def _behaviour_audit_only(self) -> "SentinelConfig":
@@ -230,6 +250,8 @@ class SentinelConfig(_Strict):
             raise ValueError("behaviour window must fit in the context evidence window")
         if self.policy.evidence.enabled and (self.policy.enforcement.mode != "audit" or not self.detection.behaviour.enabled):
             raise ValueError("evidence policy requires contextual detection and audit mode")
+        if self.synthetic_ingress.enabled and self.policy.enforcement.mode != "audit":
+            raise ValueError("synthetic ingress requires policy enforcement mode 'audit'")
         return self
 
 

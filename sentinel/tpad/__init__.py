@@ -3,7 +3,7 @@
 from .buffer import EventAggregate, TemporalBufferStats, TemporalEventBuffer
 from .features import FeatureVector, TemporalFeatureExtractor, TemporalWindowFeatures
 from .model_input import GraphInputBuilder, GraphModelInput
-from .normalization import FeatureNormalizer
+from .normalization import FeatureNormalizer, TemporalFeatureTransformer
 from .graph import (
     ProcessTemporalSubgraph,
     TemporalEventRecord,
@@ -22,6 +22,7 @@ __all__ = [
     "TemporalGraphWindow",
     "FeatureVector",
     "FeatureNormalizer",
+    "TemporalFeatureTransformer",
     "GraphInputBuilder",
     "GraphModelInput",
     "TemporalFeatureExtractor",

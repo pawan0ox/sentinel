@@ -1,0 +1,2 @@
+# Optional dependency for reading PIDSMaker Parquet tables (Python 3.14 compatible releases).
+pyarrow>=18

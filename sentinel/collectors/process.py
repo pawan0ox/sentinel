@@ -21,8 +21,10 @@ Robustness (Phase 3A):
   until it can be read.
 * An unreadable or vanished ``exe`` link (zombies, kernel threads, EACCES on other
   users' processes) keeps the last known path and is never treated as an execve.
-  An exec transition requires a changed ``comm``, or two *readable* and different
-  ``exe`` paths, on a process that is not a zombie.
+  Polling infers an exec transition from two *readable* and different ``exe``
+  paths, or from a changed process name accompanied by a changed, non-empty
+  command line. A name-only change with an unchanged/empty command line is not
+  sufficient: Linux tasks, including kernel workers, can rename themselves.
 * Zombies (stat state ``Z``) stay in the table until reaped; ``proc.exit`` is emitted
   once, when the entry disappears.
 * A parent is attributed only if it started no later than the child, so a reused
@@ -508,8 +510,16 @@ class ProcessCollector(Collector):
                 out.append(RawObservation("priv.cred_change", self._data(
                     new, from_uid=old.euid, to_uid=new.euid, from_ruid=old.ruid)))
             exe_changed = old.exe is not None and new.exe is not None and old.exe != new.exe
-            if new.state != "Z" and (exe_changed or old.name != new.name):
-                # fork() then execve() observed across two polls (a zombie cannot execve)
+            # When exe is unavailable, require corroboration from argv as well as comm.
+            # Kernel workers can change comm while retaining an empty cmdline.
+            name_and_cmdline_changed = (
+                old.name != new.name
+                and bool(new.cmdline)
+                and old.cmdline != new.cmdline
+            )
+            if new.state != "Z" and (exe_changed or name_and_cmdline_changed):
+                # Polling infers image transitions from executable-path changes, or
+                # corroborated name/argv changes when the executable path is unavailable.
                 parent = self._parent_of(new, by_pid)
                 observation = RawObservation("proc.exec", self._data(
                     new, exec_transition=True, previous_name=old.name, parent_name=parent.name if parent else None,
