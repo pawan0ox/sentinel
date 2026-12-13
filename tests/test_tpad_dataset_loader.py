@@ -70,7 +70,10 @@ def test_loader_builds_full_capture_windows_and_preserves_quiet_tail(tmp_path):
     assert loaded.windows[-1].end == START + timedelta(seconds=130)
     assert loaded.windows[-1].events == ()
     assert loaded.features[-1].system.as_dict()["event_count"] == 0
-    assert loaded.model_inputs[-1].node_features == ()
+    # Quiet windows retain the point-in-time context graph; no new event
+    # targets does not mean the system graph has become empty.
+    assert loaded.model_inputs[-1].node_features
+    assert loaded.model_inputs[-1].node_features == loaded.model_inputs[-2].node_features
 
 
 def test_loader_does_not_leak_future_process_attributes_into_earlier_windows(tmp_path):
