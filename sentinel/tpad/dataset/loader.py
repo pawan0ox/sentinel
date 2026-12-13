@@ -283,11 +283,17 @@ def load_session(
         start = end - timedelta(seconds=window_seconds)
         left = bisect_left(aggregate_times, start)
         right = bisect_left(aggregate_times, end)
+        window_target_event_ids = frozenset(
+            event.event_id for event in events
+            if event.event_id in approved_event_ids
+            and start <= event.timestamp < end
+        )
         window = builder.build_window(
             aggregates[left:right],
             context_snapshot,
             start=start,
             end=end,
+            target_event_ids=window_target_event_ids,
         )
         feature_set = extractor.extract(window)
         model_input = input_builder.build(window)
