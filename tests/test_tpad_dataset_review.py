@@ -245,12 +245,12 @@ def test_inode_attributed_network_events_are_context_only():
     from sentinel.tpad.dataset.review import _is_context_event
 
     attributed = SecurityEvent(event_type=EventType.NETWORK_CONNECTION, pid=4321,
-                               target="203.0.113.10:443", metadata={"attribution": "fd_inode"})
+                               source="network", target="203.0.113.10:443", metadata={"attribution": "fd_inode"})
     unresolved = SecurityEvent(event_type=EventType.NETWORK_CONNECTION, pid=None,
-                               target="203.0.113.10:443", metadata={"attribution": "unresolved"})
+                               source="network", target="203.0.113.10:443", metadata={"attribution": "unresolved"})
     weak = SecurityEvent(event_type=EventType.NETWORK_CONNECTION, pid=4321,
-                         target="203.0.113.10:443", metadata={"attribution": "none"})
-    process = SecurityEvent(event_type=EventType.PROCESS_CREATED, pid=4321, target="/usr/bin/curl")
+                         source="network", target="203.0.113.10:443", metadata={"attribution": "none"})
+    process = SecurityEvent(event_type=EventType.PROCESS_CREATED, pid=4321, source="process", target="/usr/bin/curl")
 
     assert _is_context_event(attributed)
     assert not _is_context_event(unresolved)
