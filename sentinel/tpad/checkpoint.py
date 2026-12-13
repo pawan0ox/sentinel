@@ -97,7 +97,16 @@ def load_checkpoint(
 
     expected_architecture = _architecture_signature(objective)
     architecture = payload.get("architecture")
-    if architecture != expected_architecture:
+    if not isinstance(architecture, dict) or any(
+        not isinstance(name, str) or not isinstance(shape, list)
+        or any(type(size) is not int or size < 0 for size in shape)
+        for name, shape in architecture.items()
+    ):
+        raise ValueError("checkpoint architecture metadata is invalid")
+    normalized_architecture = {
+        name: tuple(shape) for name, shape in architecture.items()
+    }
+    if normalized_architecture != expected_architecture:
         raise ValueError("checkpoint architecture is incompatible with the model")
 
     state = payload.get("model_state_dict")
@@ -128,10 +137,6 @@ def load_checkpoint(
     system, process, transformer = _restore_normalizers(
         payload.get("normalizer_state")
     )
-    objective.load_state_dict(state, strict=True)
-    objective.to(device)
-    objective.eval()
-
     epoch = payload.get("epoch")
     validation_loss = payload.get("best_validation_loss")
     if type(epoch) is not int or epoch < 1:
@@ -140,6 +145,10 @@ def load_checkpoint(
             or isinstance(validation_loss, bool)
             or not torch.isfinite(torch.tensor(validation_loss))):
         raise ValueError("checkpoint validation loss metadata is invalid")
+
+    objective.load_state_dict(state, strict=True)
+    objective.to(device)
+    objective.eval()
 
     return LoadedTPADCheckpoint(
         epoch=epoch,
