@@ -72,8 +72,16 @@ def test_loader_builds_full_capture_windows_and_preserves_quiet_tail(tmp_path):
     assert loaded.features[-1].system.as_dict()["event_count"] == 0
     # Quiet windows retain the point-in-time context graph; no new event
     # targets does not mean the system graph has become empty.
-    assert loaded.model_inputs[-1].node_features
-    assert loaded.model_inputs[-1].node_features == loaded.model_inputs[-2].node_features
+    quiet_input = loaded.model_inputs[-1]
+    previous_input = loaded.model_inputs[-2]
+    assert quiet_input.node_features
+    # The same context entities and topology persist, while age/time-offset
+    # features legitimately advance with the later window boundary.
+    assert quiet_input.node_keys == previous_input.node_keys
+    assert quiet_input.edge_index == previous_input.edge_index
+    assert len(quiet_input.node_features) == len(previous_input.node_features)
+    assert len(quiet_input.edge_features) == len(previous_input.edge_features)
+    assert quiet_input.node_features != previous_input.node_features
 
 
 def test_loader_does_not_leak_future_process_attributes_into_earlier_windows(tmp_path):
