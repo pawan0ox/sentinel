@@ -52,12 +52,17 @@ class GraphModelInput:
     edge_feature_names: tuple[str, ...]
     edge_features: tuple[tuple[float, ...], ...]
     process_node_indices: Mapping[str, int]
+    edge_target_mask: tuple[bool, ...] | None = None
 
     def __post_init__(self):
         if len(self.node_keys) != len(self.node_features):
             raise ValueError("node keys and node feature rows must align")
         if len(self.edge_index) != len(self.edge_features):
             raise ValueError("edge index and edge feature rows must align")
+        if self.edge_target_mask is not None and len(self.edge_target_mask) != len(self.edge_features):
+            raise ValueError("edge target mask and edge feature rows must align")
+        if self.edge_target_mask is not None and any(type(value) is not bool for value in self.edge_target_mask):
+            raise ValueError("edge target mask values must be bool")
         if any(len(row) != len(self.node_feature_names) for row in self.node_features):
             raise ValueError("node feature row has an invalid width")
         if any(len(row) != len(self.edge_feature_names) for row in self.edge_features):
@@ -114,6 +119,7 @@ class GraphInputBuilder:
         return GraphModelInput(
             window.start, window.end, keys, node_names, node_rows,
             edge_index, edge_names, edge_rows, MappingProxyType(process_indices),
+            tuple(edge.event_id in window.target_event_ids for edge in edges),
         )
 
     @staticmethod
