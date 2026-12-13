@@ -54,8 +54,8 @@ def _review_for(session: Path, reviews: Path) -> tuple[dict[str, Any] | None, st
     else:
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        return None, f"invalid review record: {type(exc).__name__}: {exc}"
+        except (OSError, json.JSONDecodeError) as exc:
+            return None, f"invalid review record: {type(exc).__name__}: {exc}"
     if not isinstance(record, dict):
         return None, "review record must be a JSON object"
     if record.get("session") != session.name:
