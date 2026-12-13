@@ -339,5 +339,5 @@ def test_system_mode_checkpoint_loads_without_process_normalizer(tmp_path):
 
     assert loaded.system_normalizer.feature_names == SYSTEM_NAMES
     assert loaded.process_normalizer is None
-    assert loaded.feature_schema["process"] == ()
+    assert loaded.feature_schema["process"] == PROCESS_NAMES
     assert restored.training is False
