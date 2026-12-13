@@ -52,6 +52,18 @@ def infer_window(
         raise ValueError("graph node feature schema has the wrong width")
     if len(graph.edge_feature_names) != objective.encoder.edge_input_dim:
         raise ValueError("graph edge feature schema has the wrong width")
+    from .model_input import CONFIDENCES, EDGE_RELATIONS
+
+    relation_names = tuple(f"relation__{name}" for name in EDGE_RELATIONS)
+    confidence_names = tuple(f"confidence__{name}" for name in CONFIDENCES)
+    relation_end = len(relation_names)
+    confidence_end = relation_end + len(confidence_names)
+    if tuple(graph.edge_feature_names[:relation_end]) != relation_names:
+        raise ValueError("graph relation feature order is incompatible")
+    if tuple(graph.edge_feature_names[relation_end:confidence_end]) != confidence_names:
+        raise ValueError("graph confidence feature order is incompatible")
+    if tuple(graph.edge_feature_names[confidence_end:]) != ("edge_time_offset_seconds",):
+        raise ValueError("graph time-offset feature schema is incompatible")
 
     nodes, edge_index, edge_features = graph_input_to_tensors(graph, device=device)
     embeddings = objective.encoder(nodes, edge_index, edge_features)
