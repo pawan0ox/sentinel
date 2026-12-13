@@ -446,7 +446,9 @@ class EventReviewSelection:
     quarantined_event_ids: frozenset[str]
 
 
-def load_event_review_selection(session_dir: str, sidecar_dir: str) -> EventReviewSelection:
+def load_event_review_selection(
+    session_dir: str, sidecar_dir: str, *, window_seconds: int = 60, stride_seconds: int = 10
+) -> EventReviewSelection:
     """Validate existing sidecars and select approved, context, and quarantined IDs."""
     import json
     from pathlib import Path
@@ -456,7 +458,9 @@ def load_event_review_selection(session_dir: str, sidecar_dir: str) -> EventRevi
     sidecar = Path(sidecar_dir).expanduser().resolve()
     # Reuse the strict legacy validator for hashes, line alignment, approvals,
     # and quarantine-manifest integrity. Its window result is not used here.
-    load_review_window_selection(str(directory), str(sidecar))
+    load_review_window_selection(
+        str(directory), str(sidecar), window_seconds=window_seconds, stride_seconds=stride_seconds
+    )
     events = _read_events(directory / "events.jsonl", 2_000_000)
     decisions = [json.loads(line) for line in (sidecar / f"{directory.name}-decisions.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
     approvals = json.loads((sidecar / "approvals.json").read_text(encoding="utf-8"))
