@@ -164,6 +164,65 @@ def test_edge_time_predictions_are_bounded_to_window(objective):
     assert torch.all(captured["time_targets"] <= objective.edge_time_scale_seconds)
 
 
+def test_historical_context_edges_are_not_reconstruction_targets(objective):
+    sample = _sample()
+    graph = sample.current_input
+    historical_row = (
+        tuple(float(name == "spawned") for name in EDGE_RELATIONS)
+        + tuple(float(name == "observed") for name in CONFIDENCES)
+        + (-15.0,)
+    )
+    current_row = graph.edge_features[0]
+    mixed_graph = GraphModelInput(
+        start=graph.start,
+        end=graph.end,
+        node_keys=graph.node_keys,
+        node_feature_names=graph.node_feature_names,
+        node_features=graph.node_features,
+        edge_index=((0, 1), (1, 0)),
+        edge_feature_names=graph.edge_feature_names,
+        edge_features=(historical_row, current_row),
+        process_node_indices=graph.process_node_indices,
+    )
+    mixed_sample = NormalizedSequenceSample(
+        session_name=sample.session_name,
+        split=sample.split,
+        current_features=sample.current_features,
+        target_features=sample.target_features,
+        current_input=mixed_graph,
+        target_input=mixed_graph,
+        current_start=sample.current_start,
+        current_end=sample.current_end,
+        target_start=sample.target_start,
+        target_end=sample.target_end,
+    )
+    captured = {}
+
+    def capture_encoder_inputs(module, args):
+        captured["context_edge_count"] = args[1].size(1)
+
+    def capture_loss_inputs(module, args, kwargs):
+        captured["target_count"] = kwargs["time_targets"].numel()
+        captured["time_targets"] = kwargs["time_targets"].detach().clone()
+
+    encoder_handle = objective.encoder.register_forward_pre_hook(capture_encoder_inputs)
+    loss_handle = objective.graph_loss.register_forward_pre_hook(
+        capture_loss_inputs, with_kwargs=True
+    )
+    try:
+        result = objective(mixed_sample)
+    finally:
+        encoder_handle.remove()
+        loss_handle.remove()
+
+    # Historical edges remain in the graph encoder's context.
+    assert captured["context_edge_count"] == 2
+    # Only the current-window edge is a reconstruction target.
+    assert captured["target_count"] == 1
+    assert captured["time_targets"].tolist() == pytest.approx([12.0])
+    assert torch.isfinite(result["total"])
+
+
 def test_combined_objective_backpropagates_through_all_model_components(objective):
     result = objective(_sample())
     result["total"].backward()
