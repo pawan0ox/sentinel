@@ -236,7 +236,10 @@ def build_training_dataset(
             )
 
         try:
-            selection = load_event_review_selection(str(session_path), str(review_root))
+            selection = load_event_review_selection(
+                str(session_path), str(review_root),
+                window_seconds=window_seconds, stride_seconds=stride_seconds,
+            )
         except (OSError, ValueError, KeyError, TypeError) as exc:
             raise TrainingDatasetError(
                 f"event-level review validation failed for session {name}: {exc}"
