@@ -76,7 +76,7 @@ def test_loader_builds_full_capture_windows_and_preserves_quiet_tail(tmp_path):
 def test_loader_does_not_leak_future_process_attributes_into_earlier_windows(tmp_path):
     events = sample_events() + [
         make_event(
-            EventType.PROCESS_CREATED, 70, pid=100, ppid=1, uid=1000,
+            EventType.PROCESS_CREATED, 75, pid=100, ppid=1, uid=1000,
             process_name="worker-updated", target="/opt/worker",
             metadata={
                 "starttime": 1000, "euid": 1000, "ruid": 1000,
