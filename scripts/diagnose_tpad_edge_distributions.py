@@ -232,4 +232,3 @@ def main() -> None:
     print("Diagnostics completed. Counts are window-level occurrences, not unique events.")
 
 
-if __(eof) {}
