@@ -40,7 +40,9 @@ class LoadedSession:
 
     @property
     def window_count(self) -> int:
-        return len(self.windows)
+        # Compact training loads omit heavy graph snapshots but retain one
+        # feature/model-input record per chronological window.
+        return len(self.features)
 
 
 def _parse_timestamp(value: Any, field: str) -> datetime:
