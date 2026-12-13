@@ -291,3 +291,44 @@ def test_objective_rejects_invalid_top_level_weights():
             graph_weight=0.0,
             temporal_weight=0.0,
         )
+
+
+def test_current_window_context_edge_is_not_a_reconstruction_target(objective):
+    sample = _sample()
+    graph = sample.current_input
+    row = graph.edge_features[0]
+    context_graph = GraphModelInput(
+        start=graph.start,
+        end=graph.end,
+        node_keys=graph.node_keys,
+        node_feature_names=graph.node_feature_names,
+        node_features=graph.node_features,
+        edge_index=graph.edge_index,
+        edge_feature_names=graph.edge_feature_names,
+        edge_features=(row,),
+        process_node_indices=graph.process_node_indices,
+        edge_target_mask=(False,),
+    )
+    context_sample = NormalizedSequenceSample(
+        session_name=sample.session_name,
+        split=sample.split,
+        current_features=sample.current_features,
+        target_features=sample.target_features,
+        current_input=context_graph,
+        target_input=context_graph,
+        current_start=sample.current_start,
+        current_end=sample.current_end,
+        target_start=sample.target_start,
+        target_end=sample.target_end,
+    )
+    captured = {}
+    handle = objective.graph_loss.register_forward_pre_hook(
+        lambda module, args, kwargs: captured.update(
+            target_count=kwargs["time_targets"].numel()
+        ), with_kwargs=True,
+    )
+    try:
+        objective(context_sample)
+    finally:
+        handle.remove()
+    assert captured["target_count"] == 0
