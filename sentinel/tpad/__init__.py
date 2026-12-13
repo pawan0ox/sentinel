@@ -11,6 +11,7 @@ from .graph import (
     TemporalGraphWindow,
 )
 from .worker import TpadWorker
+from .inference import TPADInferenceOutput, infer_window
 
 __all__ = [
     "EventAggregate",
@@ -28,4 +29,6 @@ __all__ = [
     "TemporalFeatureExtractor",
     "TemporalWindowFeatures",
     "TpadWorker",
+    "TPADInferenceOutput",
+    "infer_window",
 ]
