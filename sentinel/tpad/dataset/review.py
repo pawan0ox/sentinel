@@ -436,3 +436,38 @@ def load_review_window_selection(
         approved_event_count=len(approved_ids),
         unapproved_event_count=len(unapproved_event_ids),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class EventReviewSelection:
+    """Verified event-level allowlists for TPAD dataset construction."""
+    approved_event_ids: frozenset[str]
+    context_event_ids: frozenset[str]
+    quarantined_event_ids: frozenset[str]
+
+
+def load_event_review_selection(session_dir: str, sidecar_dir: str) -> EventReviewSelection:
+    """Validate existing sidecars and select approved, context, and quarantined IDs."""
+    import json
+    from pathlib import Path
+    from .loader import _read_events
+
+    directory = Path(session_dir).expanduser().resolve()
+    sidecar = Path(sidecar_dir).expanduser().resolve()
+    # Reuse the strict legacy validator for hashes, line alignment, approvals,
+    # and quarantine-manifest integrity. Its window result is not used here.
+    load_review_window_selection(str(directory), str(sidecar))
+    events = _read_events(directory / "events.jsonl", 2_000_000)
+    decisions = [json.loads(line) for line in (sidecar / f"{directory.name}-decisions.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    approvals = json.loads((sidecar / "approvals.json").read_text(encoding="utf-8"))
+    session = approvals.get("sessions", {}).get(directory.name, {})
+    approved = frozenset(session.get("approved_benign_event_ids", []))
+    status = {row["event_id"]: row["status"] for row in decisions}
+    quarantined = frozenset(event_id for event_id, value in status.items() if value == QUARANTINED)
+    source_ids = {event.event_id for event in events}
+    if not approved or not approved.issubset(source_ids):
+        raise ValueError(f"session {directory.name} has no valid explicit benign approvals")
+    if approved & quarantined:
+        raise ValueError(f"approved and quarantined IDs overlap for {directory.name}")
+    context = frozenset(event.event_id for event in events if event.event_id not in approved and event.event_id not in quarantined and event.event_type.value.startswith("process."))
+    return EventReviewSelection(approved, context, quarantined)
