@@ -193,18 +193,39 @@ def _save_best_checkpoint(
     epoch: int,
     validation_loss: float,
     config: TrainingConfig,
+    dataset: NormalizedDatasetBundle,
 ) -> None:
-    """Atomically write a self-contained best-model inference checkpoint."""
+    """Atomically write weights, feature schema, and fitted preprocessing state."""
+
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     state = {
         name: tensor.detach().cpu().clone()
         for name, tensor in objective.state_dict().items()
     }
+    if not dataset.train.samples:
+        raise ValueError("cannot checkpoint without training samples")
+    sample = dataset.train.samples[0]
+    graph = sample.current_input
+    feature_schema = {
+        "node": list(graph.node_feature_names),
+        "edge": list(graph.edge_feature_names),
+        "system": list(sample.current_features.system.names),
+        "process": list(next(iter(sample.current_features.processes.values())).names)
+            if sample.current_features.processes else [],
+    }
+    normalizer_state = None
+    if dataset.system_normalizer is not None and dataset.process_normalizer is not None:
+        normalizer_state = dataset.normalizer_state()
     payload = {
-        "format_version": 1,
+        "format_version": 2,
         "epoch": epoch,
         "best_validation_loss": validation_loss,
+        "architecture": {
+            name: list(tensor.shape) for name, tensor in objective.state_dict().items()
+        },
+        "feature_schema": feature_schema,
+        "normalizer_state": normalizer_state,
         "model_state_dict": state,
         "training_config": {
             key: str(value) if isinstance(value, Path) else value
@@ -291,6 +312,7 @@ def train_tpad(
                     epoch=epoch,
                     validation_loss=validation_loss,
                     config=config,
+                    dataset=dataset,
                 )
         else:
             epochs_without_improvement += 1
