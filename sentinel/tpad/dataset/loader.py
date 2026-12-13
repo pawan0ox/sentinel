@@ -174,7 +174,7 @@ def load_session(
 
     Without approval IDs, this remains an exploratory all-event loader.
     Training orchestration supplies verified event-level allowlists: approved
-    events enter the temporal buffer, process-only context events are replayed
+    events enter the temporal buffer, process lifecycle and inode-attributed network context events are replayed
     for identity, and quarantined events are excluded from both.
     """
     directory = Path(session_dir).expanduser().resolve()
