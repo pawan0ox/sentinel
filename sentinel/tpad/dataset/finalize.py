@@ -21,21 +21,22 @@ class FinalizedTrainingDataset:
 
 
 def _split_report(split) -> dict[str, Any]:
-    windows = [window for session in split.sessions for window in session.windows]
+    window_count = sum(len(session.features) for session in split.sessions)
     node_count = sum(len(sample.current_input.node_keys) for sample in split.samples)
     edge_count = sum(len(sample.current_input.edge_index) for sample in split.samples)
     attributed = sum(
-        1 for session in split.sessions
-        for window in session.windows for event in window.events
-        if event.process_key is not None
+        int(vector.as_dict()["aggregate_count"])
+        for session in split.sessions for feature in session.features
+        for vector in feature.processes.values()
     )
     approved_aggregates = sum(
-        len(window.events) for session in split.sessions for window in session.windows
+        int(feature.system.as_dict()["aggregate_count"])
+        for session in split.sessions for feature in session.features
     )
     return {
         "sessions": split.session_count,
         "sequence_samples": split.sample_count,
-        "windows": len(windows),
+        "windows": window_count,
         "approved_event_aggregates": approved_aggregates,
         "process_attributed_aggregates": attributed,
         "graph_nodes_in_current_samples": node_count,
@@ -70,6 +71,7 @@ def finalize_training_dataset(
         plan, review_sidecar_dir=review_sidecar_dir,
         window_seconds=window_seconds, stride_seconds=stride_seconds,
         max_events=max_events, max_windows=max_windows,
+        retain_graph_windows=False,
     )
     if not raw.train.samples:
         raise ValueError("finalization requires at least one training sequence sample")
