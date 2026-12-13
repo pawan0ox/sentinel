@@ -167,8 +167,15 @@ class CombinedTPADObjective(nn.Module):
             time_targets = torch.empty((0,), dtype=dtype, device=device)
 
         relation_logits = self.relation_decoder(embeddings, edge_index)
-        confidence_logits, time_predictions = self.edge_attribute_decoder(
+        confidence_logits, raw_time_predictions = self.edge_attribute_decoder(
             embeddings, edge_index
+        )
+        # Edge offsets are defined relative to a fixed temporal window, so a
+        # valid prediction must lie inside [0, edge_time_scale_seconds].
+        # An unconstrained linear head can otherwise predict offsets many
+        # windows outside the target range and dominate the reconstruction loss.
+        time_predictions = (
+            torch.sigmoid(raw_time_predictions) * self.edge_time_scale_seconds
         )
         graph_losses = self.graph_loss(
             node_predictions=node_predictions,
