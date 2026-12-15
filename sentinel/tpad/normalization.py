@@ -65,7 +65,7 @@ class TemporalFeatureTransformer:
                 values.append(log1p(value))
             else:
                 values.append(value)
-        return FeatureVector(vector.names, tuple(values))
+        return FeatureVector(vector.names, tuple(values), vector.target_mask)
 
     def to_dict(self) -> dict[str, object]:
         """Return the fixed transformation policy as JSON-compatible data."""
