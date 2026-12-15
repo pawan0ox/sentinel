@@ -18,16 +18,22 @@ from .graph import TemporalEventRecord, TemporalGraphWindow
 
 @dataclass(frozen=True, slots=True)
 class FeatureVector:
-    """A named, ordered numerical vector with a stable feature schema."""
+    """A named numerical vector with optional per-feature supervision eligibility."""
 
     names: tuple[str, ...]
     values: tuple[float, ...]
+    target_mask: tuple[bool, ...] | None = None
 
     def __post_init__(self) -> None:
         if len(self.names) != len(self.values):
             raise ValueError("feature names and values must have equal lengths")
         if len(set(self.names)) != len(self.names):
             raise ValueError("feature names must be unique")
+        if self.target_mask is not None:
+            if len(self.target_mask) != len(self.names):
+                raise ValueError("feature target mask must match feature width")
+            if any(type(value) is not bool for value in self.target_mask):
+                raise ValueError("feature target mask values must be bool")
 
     def as_dict(self) -> dict[str, float]:
         return dict(zip(self.names, self.values))
@@ -168,4 +174,24 @@ class TemporalFeatureExtractor:
             )
 
         names = tuple(values)
-        return FeatureVector(names, tuple(values[name] for name in names))
+        event_features = (
+            "event_count", "event_count_log1p", "aggregate_count",
+            "coalesced_event_count", "coalesced_ratio",
+            "unattributed_event_count", "unique_file_target_count",
+            "unique_network_target_count", "unique_source_count",
+            "event_rate_per_second", "mean_inter_aggregate_seconds",
+            "min_inter_aggregate_seconds", "max_inter_aggregate_seconds",
+            "mean_repeat_interval_seconds",
+        )
+        has_approved_events = total_events > 0
+        target_mask = tuple(
+            has_approved_events and (
+                name in event_features
+                or name.startswith("event_type_count__")
+                or name.startswith("category_count__")
+            )
+            for name in names
+        )
+        return FeatureVector(
+            names, tuple(values[name] for name in names), target_mask
+        )
