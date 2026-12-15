@@ -113,7 +113,8 @@ def test_combined_objective_returns_graph_and_temporal_components(objective):
         "total", "graph_reconstruction", "temporal_prediction",
         "temporal_system", "temporal_process", "graph_node",
         "graph_edge_relation", "graph_edge_confidence", "graph_edge_time",
-        "matched_process_count",
+        "matched_process_count", "node_target_count", "edge_target_count",
+        "system_target_count", "process_target_count", "supervision_target_count",
     } == set(result)
     assert all(torch.isfinite(value).all() for value in result.values())
     assert result["matched_process_count"].item() == 1
