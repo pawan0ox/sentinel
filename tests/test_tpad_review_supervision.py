@@ -63,6 +63,9 @@ def test_system_temporal_targets_exclude_context_graph_statistics():
     assert mask["event_count"] is True
     assert mask["event_type_count__file_modified"] is True
     assert mask["category_count__file"] is True
+    # No approved network events is not evidence that network activity was absent:
+    # those events may have been retained as context-only observations.
+    assert mask["category_count__network"] is False
     assert mask["process_count"] is False
     assert mask["node_count"] is False
     assert mask["edge_count"] is False
