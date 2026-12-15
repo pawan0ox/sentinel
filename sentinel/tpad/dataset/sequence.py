@@ -6,8 +6,9 @@ This module does not assign labels, splits, or training eligibility.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
+from types import MappingProxyType
 from typing import Literal
 
 from .loader import LoadedSession
@@ -110,6 +111,21 @@ def build_sequence_samples(
         ):
             if item.start != start or item.end != end:
                 raise ValueError(f"{label} timestamps do not match their feature window")
+
+        # The target graph is not an input to next-window feature prediction.
+        # For a quiet target window, expose an empty graph rather than carrying
+        # forward historical/context nodes as if they were new target activity.
+        if target_features.system.as_dict()["event_count"] == 0:
+            target_input = replace(
+                target_input,
+                node_keys=(),
+                node_features=(),
+                edge_index=(),
+                edge_features=(),
+                process_node_indices=MappingProxyType({}),
+                edge_target_mask=(),
+                node_target_mask=(),
+            )
 
         samples.append(TemporalSequenceSample(
             session_name=session.session_name,
