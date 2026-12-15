@@ -23,6 +23,7 @@ class AnomalyScore:
     graph_error: float
     temporal_error: float
     score: float
+    supervision_target_count: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,6 +92,9 @@ def score_sample(
             losses = objective(sample)
             graph_error = float(losses["graph_reconstruction"].detach().cpu().item())
             temporal_error = float(losses["temporal_prediction"].detach().cpu().item())
+            supervision_target_count = int(
+                losses["supervision_target_count"].detach().cpu().item()
+            )
     finally:
         objective.train(was_training)
 
@@ -98,6 +102,11 @@ def score_sample(
         raise FloatingPointError("graph reconstruction error must be finite and non-negative")
     if not torch.isfinite(torch.tensor(temporal_error)) or temporal_error < 0:
         raise FloatingPointError("temporal prediction error must be finite and non-negative")
+
+    if supervision_target_count <= 0:
+        raise ValueError(
+            "cannot score a sample without eligible reviewed supervision targets"
+        )
 
     combined_score = graph_weight * graph_error + temporal_weight * temporal_error
     if not torch.isfinite(torch.tensor(combined_score)):
@@ -110,6 +119,7 @@ def score_sample(
         graph_error=graph_error,
         temporal_error=temporal_error,
         score=combined_score,
+        supervision_target_count=supervision_target_count,
     )
 
 
@@ -121,14 +131,19 @@ def score_samples(
     temporal_weight: float = 1.0,
 ) -> tuple[AnomalyScore, ...]:
     """Score a collection of samples with consistent component weights."""
-    return tuple(
-        score_sample(
-            objective, sample,
-            graph_weight=graph_weight,
-            temporal_weight=temporal_weight,
-        )
-        for sample in samples
-    )
+    results = []
+    for sample in samples:
+        try:
+            results.append(score_sample(
+                objective, sample,
+                graph_weight=graph_weight,
+                temporal_weight=temporal_weight,
+            ))
+        except ValueError as exc:
+            if "without eligible reviewed supervision targets" not in str(exc):
+                raise
+            continue
+    return tuple(results)
 
 
 def calibrate_threshold(
@@ -171,6 +186,10 @@ def calibrate_threshold(
         graph_weight=graph_weight,
         temporal_weight=temporal_weight,
     )
+    if not scored:
+        raise ValueError(
+            "validation split contains no samples with eligible reviewed supervision targets"
+        )
     values = torch.tensor([item.score for item in scored], dtype=torch.float64)
     threshold = float(torch.quantile(
         values, percentile / 100.0, interpolation="linear"
