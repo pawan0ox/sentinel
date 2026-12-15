@@ -244,6 +244,7 @@ def build_training_dataset(
             )
         except (OSError, ValueError, KeyError, TypeError) as exc:
             raise TrainingDatasetError(
+                f"no windows whose contributing events are explicitly approved; "
                 f"event-level review validation failed for session {name}: {exc}"
             ) from exc
 
@@ -289,11 +290,21 @@ def build_training_dataset(
         sequence_report = build_sequence_samples(
             loaded, stride_seconds=float(stride_seconds), split=split
         )
-        if not sequence_report.samples:
+        # A sequence sample is eligible for training only when its current
+        # window contains at least one explicitly approved event. Its next
+        # window may be quiet: that is a valid temporal prediction target.
+        # Context-only observations remain in current graph inputs, but cannot
+        # make a window eligible or turn it into a benign training example.
+        eligible_samples = tuple(
+            sample for sample in sequence_report.samples
+            if sample.current_features.system.as_dict()["event_count"] > 0
+        )
+        if not eligible_samples:
             raise TrainingDatasetError(
-                f"session {name} has no adjacent-window sequence samples"
+                f"session {name} has no windows whose contributing events are "
+                "explicitly approved for training"
             )
-        grouped_samples[split].extend(sequence_report.samples)
+        grouped_samples[split].extend(eligible_samples)
 
         grouped_days[split].add(row["utc_date"])
 
