@@ -272,20 +272,14 @@ def build_training_dataset(
         approved_event_counts[split] += len(selection.approved_event_ids)
         context_event_counts[split] += len(selection.context_event_ids)
         quarantined_event_counts[split] += len(selection.quarantined_event_ids)
-        unapproved_event_counts[split] += (
-            loaded.event_count
-            - len(selection.approved_event_ids)
-            - len(selection.context_event_ids)
-            - len(selection.quarantined_event_ids)
-        )
+        unapproved_event_counts[split] += selection.unapproved_event_count
         # Keep all chronological windows, including quiet windows. Graph inputs
         # contain approved event edges only; process context never enters the
         # temporal event buffer or reconstruction targets.
-        approved_window_count = sum(
-            feature.system.as_dict()["event_count"] > 0 for feature in loaded.features
-        )
+        approved_window_indices = set(selection.approved_window_indices)
+        approved_window_count = len(approved_window_indices)
         reviewed_window_counts[split] += approved_window_count
-        excluded_window_counts[split] += len(loaded.features) - approved_window_count
+        excluded_window_counts[split] += len(selection.excluded_window_indices)
         grouped_sessions[split].append(loaded)
         sequence_report = build_sequence_samples(
             loaded, stride_seconds=float(stride_seconds), split=split
@@ -295,9 +289,15 @@ def build_training_dataset(
         # window may be quiet: that is a valid temporal prediction target.
         # Context-only observations remain in current graph inputs, but cannot
         # make a window eligible or turn it into a benign training example.
+        approved_window_starts = {
+            loaded.features[index].start
+            for index in approved_window_indices
+            if 0 <= index < len(loaded.features)
+        }
         eligible_samples = tuple(
             sample for sample in sequence_report.samples
-            if sample.current_features.system.as_dict()["event_count"] > 0
+            if sample.current_start in approved_window_starts
+            and sample.target_start in approved_window_starts
         )
         if not eligible_samples:
             raise TrainingDatasetError(
