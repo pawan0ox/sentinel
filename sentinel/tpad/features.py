@@ -174,21 +174,35 @@ class TemporalFeatureExtractor:
             )
 
         names = tuple(values)
-        event_features = (
+        always_supervised_event_features = {
             "event_count", "event_count_log1p", "aggregate_count",
             "coalesced_event_count", "coalesced_ratio",
-            "unattributed_event_count", "unique_file_target_count",
-            "unique_network_target_count", "unique_source_count",
-            "event_rate_per_second", "mean_inter_aggregate_seconds",
-            "min_inter_aggregate_seconds", "max_inter_aggregate_seconds",
-            "mean_repeat_interval_seconds",
-        )
+            "unattributed_event_count", "event_rate_per_second",
+            "unique_source_count",
+        }
         has_approved_events = total_events > 0
         target_mask = tuple(
             has_approved_events and (
-                name in event_features
-                or name.startswith("event_type_count__")
-                or name.startswith("category_count__")
+                name in always_supervised_event_features
+                or (
+                    name in {"mean_inter_aggregate_seconds",
+                             "min_inter_aggregate_seconds",
+                             "max_inter_aggregate_seconds"}
+                    and bool(intervals)
+                )
+                or (
+                    name == "mean_repeat_interval_seconds"
+                    and bool(repeat_intervals)
+                )
+                or (
+                    name in {"unique_file_target_count", "unique_network_target_count"}
+                    and values[name] > 0
+                )
+                or (
+                    (name.startswith("event_type_count__")
+                     or name.startswith("category_count__"))
+                    and values[name] > 0
+                )
             )
             for name in names
         )
