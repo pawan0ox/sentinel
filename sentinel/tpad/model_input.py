@@ -150,16 +150,21 @@ class GraphInputBuilder:
 
             node_events = events_by_node.get(node.key, ())
             if node_events:
-                # Event-derived columns are supervised only from approved
-                # event records associated with this entity.
+                # Only positive event-derived observations are targets.
+                # A zero could mean the event was context-only/unreviewed,
+                # not that the activity was absent or benign.
+                node_row = node_rows[indices[node.key]]
                 for index, name in enumerate(node_names):
                     if (
-                        name in {
-                            "window_privilege_change_count",
-                            "window_file_operation_count",
-                        }
-                        or name.startswith("event_category_count__")
-                        or name.startswith("event_type_count__")
+                        node_row[index] > 0
+                        and (
+                            name in {
+                                "window_privilege_change_count",
+                                "window_file_operation_count",
+                            }
+                            or name.startswith("event_category_count__")
+                            or name.startswith("event_type_count__")
+                        )
                     ):
                         mask[index] = True
 
