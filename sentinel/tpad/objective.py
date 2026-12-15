@@ -31,6 +31,27 @@ def _feature_target(vector: FeatureVector, expected_names: tuple[str, ...],
     return result
 
 
+def _masked_smooth_l1(
+    prediction: torch.Tensor,
+    target: torch.Tensor,
+    mask: tuple[bool, ...] | None,
+    *,
+    label: str,
+) -> tuple[torch.Tensor, int]:
+    if prediction.shape != target.shape or prediction.ndim != 1:
+        raise ValueError(f"{label} prediction and target shapes must match [F]")
+    if mask is None:
+        selected = torch.ones_like(target, dtype=torch.bool)
+    else:
+        if len(mask) != target.numel() or any(type(value) is not bool for value in mask):
+            raise ValueError(f"{label} target mask must contain one bool per feature")
+        selected = torch.as_tensor(mask, dtype=torch.bool, device=target.device)
+    count = int(selected.sum().item())
+    if count == 0:
+        return prediction.sum() * 0.0, 0
+    return F.smooth_l1_loss(prediction[selected], target[selected]), count
+
+
 class CombinedTPADObjective(nn.Module):
     """Compute weighted graph reconstruction plus temporal prediction loss.
 
@@ -200,11 +221,16 @@ class CombinedTPADObjective(nn.Module):
         time_predictions = (
             torch.sigmoid(raw_time_predictions) * self.edge_time_scale_seconds
         )
+        node_target_mask = (
+            None if graph.node_target_mask is None else
+            torch.as_tensor(graph.node_target_mask, dtype=torch.bool, device=device)
+        )
         graph_losses = self.graph_loss(
             node_predictions=node_predictions,
             node_targets=nodes,
             node_binary_mask=self.node_binary_mask,
             node_numeric_scale=self.node_numeric_scale,
+            node_target_mask=node_target_mask,
             relation_logits=relation_logits,
             relation_targets=relation_targets,
             confidence_logits=confidence_logits,
@@ -226,11 +252,15 @@ class CombinedTPADObjective(nn.Module):
         )
         if system_target.numel() != self.temporal_predictor.system_feature_dim:
             raise ValueError("target system feature width does not match temporal predictor")
-        system_loss = F.smooth_l1_loss(
-            temporal_prediction.system_features, system_target
+        system_loss, system_target_count = _masked_smooth_l1(
+            temporal_prediction.system_features,
+            system_target,
+            sample.target_features.system.target_mask,
+            label="system temporal",
         )
 
         process_losses = []
+        process_target_count = 0
         for process_key, prediction in temporal_prediction.process_features.items():
             target_vector = sample.target_features.processes.get(process_key)
             if target_vector is None:
@@ -246,7 +276,15 @@ class CombinedTPADObjective(nn.Module):
             )
             if target.numel() != self.temporal_predictor.process_feature_dim:
                 raise ValueError("target process feature width does not match temporal predictor")
-            process_losses.append(F.smooth_l1_loss(prediction, target))
+            process_loss_value, matched_target_count = _masked_smooth_l1(
+                prediction,
+                target,
+                target_vector.target_mask,
+                label=f"process temporal {process_key}",
+            )
+            if matched_target_count:
+                process_losses.append(process_loss_value)
+                process_target_count += matched_target_count
 
         zero = system_loss * 0.0
         process_loss = torch.stack(process_losses).mean() if process_losses else zero
@@ -267,5 +305,25 @@ class CombinedTPADObjective(nn.Module):
             "graph_edge_time": graph_losses["edge_time"],
             "matched_process_count": torch.tensor(
                 len(process_losses), dtype=dtype, device=device
+            ),
+            "node_target_count": torch.tensor(
+                int(node_target_mask.sum().item()) if node_target_mask is not None
+                else nodes.numel(), dtype=dtype, device=device
+            ),
+            "edge_target_count": torch.tensor(
+                int(target_edge_mask.sum().item()), dtype=dtype, device=device
+            ),
+            "system_target_count": torch.tensor(
+                system_target_count, dtype=dtype, device=device
+            ),
+            "process_target_count": torch.tensor(
+                process_target_count, dtype=dtype, device=device
+            ),
+            "supervision_target_count": torch.tensor(
+                (int(node_target_mask.sum().item()) if node_target_mask is not None
+                 else nodes.numel())
+                + int(target_edge_mask.sum().item())
+                + system_target_count + process_target_count,
+                dtype=dtype, device=device
             ),
         }
