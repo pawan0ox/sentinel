@@ -50,7 +50,10 @@ def _review_for(session: Path, reviews: Path) -> tuple[dict[str, Any] | None, st
                 ),
             }
         except (OSError, ValueError, KeyError, TypeError) as exc:
-            return None, f"no valid event-level human-review record: {exc}"
+            return None, (
+                "no external human-review record and no valid event-level "
+                f"human-review record: {exc}"
+            )
     else:
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
