@@ -452,10 +452,13 @@ def _is_context_event(event: Any) -> bool:
 
 @dataclass(frozen=True, slots=True)
 class EventReviewSelection:
-    """Verified event-level allowlists for TPAD dataset construction."""
+    """Verified event and window allowlists for TPAD dataset construction."""
     approved_event_ids: frozenset[str]
     context_event_ids: frozenset[str]
     quarantined_event_ids: frozenset[str]
+    approved_window_indices: tuple[int, ...]
+    excluded_window_indices: tuple[int, ...]
+    unapproved_event_count: int
 
 
 def load_event_review_selection(
@@ -470,7 +473,7 @@ def load_event_review_selection(
     sidecar = Path(sidecar_dir).expanduser().resolve()
     # Reuse the strict legacy validator for hashes, line alignment, approvals,
     # and quarantine-manifest integrity. Its window result is not used here.
-    load_review_window_selection(
+    window_selection = load_review_window_selection(
         str(directory), str(sidecar), window_seconds=window_seconds, stride_seconds=stride_seconds
     )
     events = _read_events(directory / "events.jsonl", 2_000_000)
@@ -492,4 +495,11 @@ def load_event_review_selection(
         and event.event_id not in quarantined
         and _is_context_event(event)
     )
-    return EventReviewSelection(approved, context, quarantined)
+    return EventReviewSelection(
+        approved_event_ids=approved,
+        context_event_ids=context,
+        quarantined_event_ids=quarantined,
+        approved_window_indices=window_selection.approved_window_indices,
+        excluded_window_indices=window_selection.excluded_window_indices,
+        unapproved_event_count=window_selection.unapproved_event_count,
+    )
