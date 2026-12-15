@@ -159,7 +159,7 @@ class FeatureNormalizer:
                 vector.values, self._means, self._scales
             )
         )
-        return FeatureVector(self._names, values)
+        return FeatureVector(self._names, values, vector.target_mask)
 
     def fit_transform(
         self, vectors: Sequence[FeatureVector]
