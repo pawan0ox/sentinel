@@ -139,6 +139,17 @@ def load_checkpoint(
     required_schema = {"node", "edge", "system", "process"}
     if set(schema) != required_schema:
         raise ValueError("checkpoint feature schema has unexpected fields")
+    normalized_schema = {key: tuple(value) for key, value in schema.items()}
+    if any(not names or len(set(names)) != len(names) for key, names in normalized_schema.items() if key != "process"):
+        raise ValueError("checkpoint feature schema contains empty or duplicate feature names")
+    if len(normalized_schema["node"]) != objective.encoder.node_input_dim:
+        raise ValueError("checkpoint node feature schema width is incompatible with the model")
+    if len(normalized_schema["edge"]) != objective.encoder.edge_input_dim:
+        raise ValueError("checkpoint edge feature schema width is incompatible with the model")
+    if len(normalized_schema["system"]) != objective.temporal_predictor.system_feature_dim:
+        raise ValueError("checkpoint system feature schema width is incompatible with the model")
+    if normalized_schema["process"] and len(normalized_schema["process"]) != objective.temporal_predictor.process_feature_dim:
+        raise ValueError("checkpoint process feature schema width is incompatible with the model")
 
     system, process, transformer = _restore_normalizers(
         payload.get("normalizer_state")
@@ -153,6 +164,7 @@ def load_checkpoint(
         raise ValueError("checkpoint validation loss metadata is invalid")
 
     objective.load_state_dict(state, strict=True)
+    objective.expected_feature_schema = normalized_schema
     objective.to(device)
     objective.eval()
 
@@ -163,5 +175,5 @@ def load_checkpoint(
         system_normalizer=system,
         process_normalizer=process,
         feature_transformer=transformer,
-        feature_schema={key: tuple(value) for key, value in schema.items()},
+        feature_schema=normalized_schema,
     )
