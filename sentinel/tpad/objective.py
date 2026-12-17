@@ -217,9 +217,9 @@ class CombinedTPADObjective(nn.Module):
             & (edge_time_offsets < window_duration)
         )
         if graph.edge_target_mask is None:
-            # Compatibility for hand-built legacy inputs; production inputs
-            # always carry the explicit event-review-derived mask.
-            approved_edge_mask = torch.ones_like(in_window_mask)
+            # Missing review metadata is never implicit approval. Keep these
+            # edges as encoder context, but exclude them from reconstruction.
+            approved_edge_mask = torch.zeros_like(in_window_mask)
         else:
             approved_edge_mask = torch.as_tensor(
                 graph.edge_target_mask, dtype=torch.bool, device=device
@@ -250,9 +250,12 @@ class CombinedTPADObjective(nn.Module):
         time_predictions = (
             torch.sigmoid(raw_time_predictions) * self.edge_time_scale_seconds
         )
+        # Match inference: absent review metadata means no approved node
+        # reconstruction targets, not an all-true compatibility fallback.
         node_target_mask = (
-            None if graph.node_target_mask is None else
             torch.as_tensor(graph.node_target_mask, dtype=torch.bool, device=device)
+            if graph.node_target_mask is not None
+            else torch.zeros_like(node_predictions, dtype=torch.bool)
         )
         graph_losses = self.graph_loss(
             node_predictions=node_predictions,
@@ -336,8 +339,7 @@ class CombinedTPADObjective(nn.Module):
                 len(process_losses), dtype=dtype, device=device
             ),
             "node_target_count": torch.tensor(
-                int(node_target_mask.sum().item()) if node_target_mask is not None
-                else nodes.numel(), dtype=dtype, device=device
+                int(node_target_mask.sum().item()), dtype=dtype, device=device
             ),
             "edge_target_count": torch.tensor(
                 int(target_edge_mask.sum().item()), dtype=dtype, device=device
@@ -349,8 +351,7 @@ class CombinedTPADObjective(nn.Module):
                 process_target_count, dtype=dtype, device=device
             ),
             "supervision_target_count": torch.tensor(
-                (int(node_target_mask.sum().item()) if node_target_mask is not None
-                 else nodes.numel())
+                int(node_target_mask.sum().item())
                 + int(target_edge_mask.sum().item())
                 + system_target_count + process_target_count,
                 dtype=dtype, device=device
