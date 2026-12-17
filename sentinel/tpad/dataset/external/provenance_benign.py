@@ -389,9 +389,12 @@ def _load_provenance_benign_parquet(
         entity_times[dst].append(timestamp)
         # Preserve the upstream source -> destination direction exactly.
         event_id = str(row["event_uuid"])
+        # Use the same namespaced identifier as the corresponding
+        # SecurityEvent so GraphInputBuilder can match approved events to
+        # their graph edges. Keep the upstream UUID separately in metadata.
         graph_edges.append(Edge(
             _node_key(src, src_kind), _node_key(dst, dst_kind), relation,
-            timestamp, Confidence.OBSERVED, event_id,
+            timestamp, Confidence.OBSERVED, f"pidsmaker-{event_id}",
             f"PIDSMaker PROVENANCE_BENIGN; original_relation={row['operation']}",
         ))
 
