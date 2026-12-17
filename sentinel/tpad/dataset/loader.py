@@ -266,6 +266,10 @@ def load_session(
     features: list[TemporalWindowFeatures] = []
     model_inputs: list[GraphModelInput] = []
     event_index = 0
+    # Sliding event bounds keep per-window target selection proportional to
+    # event-window overlap, rather than rescanning the full session per window.
+    window_left = 0
+    window_right = 0
 
     for end in ends:
         # Advance the isolated context only through events strictly before
