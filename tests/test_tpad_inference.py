@@ -41,6 +41,48 @@ def test_inference_reconstructs_graph_and_predicts_next_window_without_targets()
     assert objective.training is False
 
 
+def test_inference_uses_exact_training_encoder_preprocessing():
+    objective = _objective()
+    objective.node_binary_mask = torch.tensor([True, False])
+    objective.node_numeric_scale = torch.tensor([1.0, 10.0])
+    objective.edge_time_scale_seconds = 30.0
+    sample = _sample("test")
+    captured = []
+
+    handle = objective.encoder.register_forward_pre_hook(
+        lambda module, args: captured.append(
+            (args[0].detach().clone(), args[2].detach().clone())
+        )
+    )
+    try:
+        objective(sample)
+        training_nodes, training_edges = captured[-1]
+        infer_window(objective, sample.current_input)
+        inference_nodes, inference_edges = captured[-1]
+    finally:
+        handle.remove()
+
+    assert torch.equal(inference_nodes, training_nodes)
+    assert torch.equal(inference_edges, training_edges)
+    raw_nodes = torch.tensor(sample.current_input.node_features, dtype=torch.float32)
+    assert torch.equal(training_nodes[:, 0], raw_nodes[:, 0])
+    assert torch.allclose(training_nodes[:, 1], raw_nodes[:, 1] / 10.0)
+    raw_edge_time = torch.tensor(
+        [row[-1] for row in sample.current_input.edge_features],
+        dtype=torch.float32,
+    )
+    assert torch.allclose(training_edges[:, -1], raw_edge_time / 30.0)
+
+
+def test_inference_edge_time_offsets_are_bounded_to_configured_window():
+    objective = _objective()
+    objective.edge_time_scale_seconds = 30.0
+    result = infer_window(objective, _sample("test").current_input)
+
+    assert torch.all(result.edge_time_offsets >= 0.0)
+    assert torch.all(result.edge_time_offsets <= 30.0)
+
+
 def test_inference_handles_empty_edge_graph():
     objective = _objective()
     graph = _sample("test").current_input
