@@ -23,7 +23,7 @@ class FinalizedTrainingDataset:
 def _split_report(split) -> dict[str, Any]:
     window_count = sum(len(session.features) for session in split.sessions)
     node_count = sum(len(sample.current_input.node_keys) for sample in split.samples)
-    edge_count = sum(len(sample.current_input.edge_index) for sample in split.samples)
+    edge_count = sum(len(sample.current_input.edge_features) for sample in split.samples)
     attributed = sum(
         int(vector.as_dict()["aggregate_count"])
         for session in split.sessions for feature in session.features
