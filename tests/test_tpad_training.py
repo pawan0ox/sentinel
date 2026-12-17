@@ -63,9 +63,9 @@ def _sample(split, offset=0):
         return NormalizedWindowFeatures(
             start=start,
             end=end,
-            system=FeatureVector(SYSTEM_NAMES, (a, b)),
+            system=FeatureVector(SYSTEM_NAMES, (a, b), (True, True)),
             processes=MappingProxyType({
-                "process:10:100": FeatureVector(PROCESS_NAMES, (a / 2, b / 2))
+                "process:10:100": FeatureVector(PROCESS_NAMES, (a / 2, b / 2), (True, True))
             }),
         )
 
