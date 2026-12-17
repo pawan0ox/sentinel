@@ -180,3 +180,14 @@ summary { cursor: pointer; font-weight: 650; }
 .tpad-list li:last-child { border:0; }
 @media(max-width:1000px){.tpad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tpad-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.tpad-flow article:nth-child(2)::after{display:none}}
 @media(max-width:700px){.tpad-two{grid-template-columns:1fr;gap:0}.tpad-hero{display:block}.tpad-grid{gap:8px}.tpad-flow{grid-template-columns:1fr}.tpad-flow article::after{display:none!important}}
+
+
+/* Three-level presentation of existing backend threat-score bands. */
+.tone-risk-low { color: #a7f6d8; border-color: #355c50; background: #1a352f; }
+.tone-risk-medium { color: #ffe0a8; border-color: #674c38; background: #3b2f24; }
+.tone-risk-high { color: #ffc0c4; border-color: #794452; background: #3e2532; }
+.tone-risk-unknown { color: #d0daea; border-color: #465369; background: #252f3e; }
+.risk-assessment { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap; padding:12px 0 15px; }
+.risk-assessment > div { display:grid; gap:8px; justify-items:start; }
+.risk-score strong { font-size:2rem; line-height:1.1; }
+.risk-score small { font-size:.8rem; }
