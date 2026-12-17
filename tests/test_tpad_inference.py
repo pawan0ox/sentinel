@@ -27,8 +27,18 @@ def test_inference_reconstructs_graph_and_predicts_next_window_without_targets()
     assert result.edge_time_offsets.shape == (1, 1)
     assert result.node_target_mask.shape == (2, 2)
     assert result.edge_target_mask.shape == (1,)
-    assert torch.equal(result.node_target_mask, torch.tensor(sample.current_input.node_target_mask))
-    assert torch.equal(result.edge_target_mask, torch.tensor(sample.current_input.edge_target_mask))
+    expected_node_mask = (
+        torch.tensor(sample.current_input.node_target_mask, dtype=torch.bool)
+        if sample.current_input.node_target_mask is not None
+        else torch.zeros_like(result.node_target_mask)
+    )
+    expected_edge_mask = (
+        torch.tensor(sample.current_input.edge_target_mask, dtype=torch.bool)
+        if sample.current_input.edge_target_mask is not None
+        else torch.zeros_like(result.edge_target_mask)
+    )
+    assert torch.equal(result.node_target_mask, expected_node_mask)
+    assert torch.equal(result.edge_target_mask, expected_edge_mask)
     assert result.temporal_prediction.system_features.shape == (2,)
     assert set(result.temporal_prediction.process_features) == {"process:10:100"}
     assert result.temporal_prediction.process_features["process:10:100"].shape == (2,)
