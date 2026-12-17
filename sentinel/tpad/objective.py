@@ -128,6 +128,9 @@ class CombinedTPADObjective(nn.Module):
         self.graph_weight = float(graph_weight)
         self.temporal_weight = float(temporal_weight)
         self.process_temporal_weight = float(process_temporal_weight)
+        # Populated by load_checkpoint(); binds inference inputs to the exact
+        # ordered feature schema used to train the restored weights.
+        self.expected_feature_schema: dict[str, tuple[str, ...]] | None = None
         self.graph_loss = GraphReconstructionLoss(
             edge_time_scale_seconds=edge_time_scale_seconds
         )
@@ -153,6 +156,12 @@ class CombinedTPADObjective(nn.Module):
             raise ValueError("graph node feature schema has the wrong width")
         if len(graph.edge_feature_names) != self.encoder.edge_input_dim:
             raise ValueError("graph edge feature schema has the wrong width")
+        expected_schema = self.expected_feature_schema
+        if expected_schema is not None:
+            if tuple(graph.node_feature_names) != expected_schema["node"]:
+                raise ValueError("graph node feature schema does not match the loaded checkpoint")
+            if tuple(graph.edge_feature_names) != expected_schema["edge"]:
+                raise ValueError("graph edge feature schema does not match the loaded checkpoint")
         if tuple(graph.edge_feature_names[:len(EDGE_RELATIONS)]) != tuple(
             f"relation__{name}" for name in EDGE_RELATIONS
         ):
