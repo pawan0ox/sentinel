@@ -55,13 +55,19 @@ class TemporalWindowFeatures:
 class TemporalFeatureExtractor:
     """Extract fixed-schema system and process features from a graph window."""
 
-    def extract(self, window: TemporalGraphWindow) -> TemporalWindowFeatures:
+    def extract(
+        self,
+        window: TemporalGraphWindow,
+        *,
+        supervise_empty_event_counts: bool = False,
+    ) -> TemporalWindowFeatures:
         self._validate_window(window)
         duration = (window.end - window.start).total_seconds()
         system = self._feature_vector(
             window.events,
             sum(1 for node in window.nodes if node.kind == NodeKind.PROCESS.value),
             window.nodes, window.edges, duration,
+            supervise_empty_event_counts=supervise_empty_event_counts,
         )
         processes = {
             key: self._feature_vector(
@@ -95,6 +101,8 @@ class TemporalFeatureExtractor:
         nodes,
         edges,
         window_duration: float,
+        *,
+        supervise_empty_event_counts: bool = False,
     ) -> FeatureVector:
         total_events = sum(record.count for record in events)
         aggregate_count = len(events)
@@ -180,12 +188,10 @@ class TemporalFeatureExtractor:
             "unattributed_event_count", "event_rate_per_second",
             "unique_source_count",
         }
-        # Event-derived count features are observable even in a quiet,
-        # fully captured window: their correct target is zero. Training
-        # orchestration separately gates windows through human review and
-        # quarantine selection, so this mask does not approve events.
+        has_approved_events = total_events > 0
+        has_event_count_supervision = has_approved_events or supervise_empty_event_counts
         target_mask = tuple(
-            (
+            has_event_count_supervision and (
                 name in always_supervised_event_features
                 or (
                     name in {"mean_inter_aggregate_seconds",
@@ -197,9 +203,15 @@ class TemporalFeatureExtractor:
                     name == "mean_repeat_interval_seconds"
                     and bool(repeat_intervals)
                 )
-                or name in {"unique_file_target_count", "unique_network_target_count"}
-                or name.startswith("event_type_count__")
-                or name.startswith("category_count__")
+                or (
+                    name in {"unique_file_target_count", "unique_network_target_count"}
+                    and (values[name] > 0 or supervise_empty_event_counts)
+                )
+                or (
+                    (name.startswith("event_type_count__")
+                     or name.startswith("category_count__"))
+                    and (values[name] > 0 or supervise_empty_event_counts)
+                )
             )
             for name in names
         )
