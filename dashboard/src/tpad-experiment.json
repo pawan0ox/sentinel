@@ -1,0 +1,194 @@
+{
+  "title": "TPAD temporal-system development experiment",
+  "run_date": "2026-12-17",
+  "status": "completed",
+  "experiment_type": "bounded_temporal_system_development",
+  "mode": "system",
+  "device": "CPU",
+  "seed": 42,
+  "train_samples_available": 462,
+  "validation_samples_available": 275,
+  "test_samples_available": 0,
+  "train_samples_used": 128,
+  "validation_samples_used": 64,
+  "max_epochs": 30,
+  "epochs_completed": 30,
+  "patience": 5,
+  "best_epoch": 26,
+  "best_validation_loss": 1.523577131561961e-7,
+  "elapsed_seconds": 53.58,
+  "model_parameters": 38626,
+  "graph_schema": {
+    "node_features": 36,
+    "edge_features": 16
+  },
+  "system_feature_dimensions": 45,
+  "checkpoint": "artifacts/tpad/dev_temporal_30ep.pt",
+  "metrics_report": "artifacts/tpad/dev_temporal_30ep_metrics.json",
+  "test_split_used": false,
+  "supervision": {
+    "active_objective": "temporal_system_prediction",
+    "system_target_count": 30,
+    "node_target_count": 0,
+    "edge_target_count": 0,
+    "process_target_count": 0,
+    "graph_reconstruction": 0,
+    "graph_edge_relation": 0,
+    "graph_edge_confidence": 0,
+    "graph_edge_time": 0,
+    "temporal_process": 0
+  },
+  "epochs": [
+    [
+      1,
+      0.013152,
+      0.000424
+    ],
+    [
+      2,
+      0.000236,
+      0.000193
+    ],
+    [
+      3,
+      0.000107,
+      0.000114
+    ],
+    [
+      4,
+      0.00008,
+      0.000063
+    ],
+    [
+      5,
+      0.000059,
+      0.000061
+    ],
+    [
+      6,
+      0.000052,
+      0.000045
+    ],
+    [
+      7,
+      0.000033,
+      0.000015
+    ],
+    [
+      8,
+      0.000027,
+      0.000031
+    ],
+    [
+      9,
+      0.000025,
+      0.000023
+    ],
+    [
+      10,
+      0.000012,
+      0.000007
+    ],
+    [
+      11,
+      0.000014,
+      0.000008
+    ],
+    [
+      12,
+      0.000011,
+      0.000005
+    ],
+    [
+      13,
+      0.000007,
+      0.00001
+    ],
+    [
+      14,
+      0.000008,
+      0.000007
+    ],
+    [
+      15,
+      0.000006,
+      0.000006
+    ],
+    [
+      16,
+      0.000004,
+      0.000006
+    ],
+    [
+      17,
+      0.000003,
+      0.000002
+    ],
+    [
+      18,
+      0.000004,
+      0.000004
+    ],
+    [
+      19,
+      0.000002,
+      0.000002
+    ],
+    [
+      20,
+      0.000002,
+      0.000001
+    ],
+    [
+      21,
+      0.000001,
+      0.000001
+    ],
+    [
+      22,
+      0.000001,
+      0.000001
+    ],
+    [
+      23,
+      0.000001,
+      0
+    ],
+    [
+      24,
+      0,
+      0
+    ],
+    [
+      25,
+      0,
+      0
+    ],
+    [
+      26,
+      0,
+      0
+    ],
+    [
+      27,
+      0,
+      0
+    ],
+    [
+      28,
+      0,
+      0
+    ],
+    [
+      29,
+      0,
+      0
+    ],
+    [
+      30,
+      0,
+      0
+    ]
+  ],
+  "interpretation": "Development experiment only. The reported objective was temporal-system prediction; graph, edge, and process target counts were zero. No held-out test split was available. This is not a detection-performance or generalization result."
+}
