@@ -47,6 +47,8 @@ def _graph(with_edge=True):
         edge_feature_names=EDGE_NAMES,
         edge_features=(edge_row,) if with_edge else (),
         process_node_indices=MappingProxyType({"process:10:100": 0}),
+        edge_target_mask=(True,) if with_edge else (),
+        node_target_mask=((True, True), (True, True)),
     )
 
 
@@ -122,6 +124,36 @@ def test_combined_objective_returns_graph_and_temporal_components(objective):
     assert torch.allclose(result["total"], expected)
 
 
+def test_missing_review_masks_disable_graph_reconstruction_targets(objective):
+    sample = _sample()
+    unreviewed_graph = replace(sample.current_input, node_target_mask=None, edge_target_mask=None)
+    unreviewed_sample = NormalizedSequenceSample(
+        session_name=sample.session_name,
+        split=sample.split,
+        current_features=sample.current_features,
+        target_features=sample.target_features,
+        current_input=unreviewed_graph,
+        target_input=unreviewed_graph,
+        current_start=sample.current_start,
+        current_end=sample.current_end,
+        target_start=sample.target_start,
+        target_end=sample.target_end,
+    )
+
+    result = objective(unreviewed_sample)
+
+    assert result["node_target_count"].item() == 0
+    assert result["edge_target_count"].item() == 0
+    assert result["graph_node"].item() == 0.0
+    assert result["graph_edge_relation"].item() == 0.0
+    assert result["graph_edge_confidence"].item() == 0.0
+    assert result["graph_edge_time"].item() == 0.0
+    # Independently reviewed next-window temporal targets remain usable.
+    assert result["system_target_count"].item() == 2
+    assert result["process_target_count"].item() == 2
+    assert result["supervision_target_count"].item() == 4
+
+
 def test_encoder_receives_scaled_numeric_nodes_and_edge_time(objective):
     objective.node_binary_mask = torch.tensor([True, False])
     objective.node_numeric_scale = torch.tensor([1.0, 10.0])
@@ -184,6 +216,8 @@ def test_historical_context_edges_are_not_reconstruction_targets(objective):
         edge_feature_names=graph.edge_feature_names,
         edge_features=(historical_row, current_row),
         process_node_indices=graph.process_node_indices,
+        edge_target_mask=(False, True),
+        node_target_mask=graph.node_target_mask,
     )
     mixed_sample = NormalizedSequenceSample(
         session_name=sample.session_name,
