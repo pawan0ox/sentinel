@@ -3,7 +3,6 @@ import { api } from './api.js'
 import experiment from './tpad-experiment.json'
 
 const fmt = value => value == null ? '—' : Number(value).toLocaleString()
-const pct = (part, whole) => whole > 0 ? Math.round(part / whole * 100) : 0
 
 const Pill = ({ kind = 'neutral', children }) =>
   <span className={'pill tone-' + kind}>{children ?? kind.replaceAll('_', ' ')}</span>
