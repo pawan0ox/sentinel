@@ -85,9 +85,12 @@ def infer_window(
             graph.edge_target_mask, dtype=torch.bool, device=device
         )
     edge_time_index = len(EDGE_RELATIONS) + len(CONFIDENCES)
-    raw_edge_times = torch.as_tensor(
-        graph.edge_features, dtype=torch.float32, device=device
-    )[:, edge_time_index]
+    edge_feature_tensor = (
+        torch.as_tensor(graph.edge_features, dtype=torch.float32, device=device)
+        if graph.edge_features
+        else torch.empty((0, len(graph.edge_feature_names)), dtype=torch.float32, device=device)
+    )
+    raw_edge_times = edge_feature_tensor[:, edge_time_index]
     window_seconds = (graph.end - graph.start).total_seconds()
     edge_target_mask = approved_edge_mask & (raw_edge_times >= 0.0) & (raw_edge_times < window_seconds)
 
