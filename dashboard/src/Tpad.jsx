@@ -4,6 +4,15 @@ import experiment from './tpad-experiment.json'
 
 const fmt = value => value == null ? '—' : Number(value).toLocaleString()
 const pct = (part, whole) => whole > 0 ? Math.round(part / whole * 100) : 0
+
+const Pill = ({ kind = 'neutral', children }) =>
+  <span className={'pill tone-' + kind}>{children ?? kind.replaceAll('_', ' ')}</span>
+const Details = ({ entries }) =>
+  <dl className="details">{entries.map(([key, val]) =>
+    <div key={key}><dt>{key}</dt><dd>{val == null ? '—' : val}</dd></div>)}</dl>
+const Table = ({ headers, children }) =>
+  <div className="scroll-table"><table><thead><tr>{headers.map(header =>
+    <th key={header} scope="col">{header}</th>)}</tr></thead><tbody>{children}</tbody></table></div>
 const Metric = ({ label, value, note }) => <div className="tpad-stat"><span>{label}</span><strong>{value}</strong><small>{note}</small></div>
 
 function LossChart() {
