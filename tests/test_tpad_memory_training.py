@@ -27,8 +27,11 @@ def _without_eligible_supervision(sample):
     )
     graph = replace(
         sample.current_input,
-        node_target_mask=(False,) * len(sample.current_input.node_keys),
-        edge_target_mask=(False,) * len(sample.current_input.edge_index),
+        node_target_mask=tuple(
+            (False,) * len(sample.current_input.node_feature_names)
+            for _ in sample.current_input.node_features
+        ),
+        edge_target_mask=(False,) * len(sample.current_input.edge_features),
     )
     return replace(
         sample,
