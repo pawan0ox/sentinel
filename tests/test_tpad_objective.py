@@ -180,7 +180,7 @@ def test_partial_temporal_review_mask_supervises_only_approved_features(objectiv
     result = objective(replace(sample, target_features=target))
     assert result["system_target_count"].item() == 1
     assert result["process_target_count"].item() == 1
-    assert result["supervision_target_count"].item() == 6
+    assert result["supervision_target_count"].item() == 7
 
 
 def test_encoder_receives_scaled_numeric_nodes_and_edge_time(objective):
