@@ -41,7 +41,9 @@ def _masked_smooth_l1(
     if prediction.shape != target.shape or prediction.ndim != 1:
         raise ValueError(f"{label} prediction and target shapes must match [F]")
     if mask is None:
-        selected = torch.ones_like(target, dtype=torch.bool)
+        # Missing review metadata is not implicit approval. Temporal targets
+        # must be explicitly eligible just like graph reconstruction targets.
+        selected = torch.zeros_like(target, dtype=torch.bool)
     else:
         if len(mask) != target.numel() or any(type(value) is not bool for value in mask):
             raise ValueError(f"{label} target mask must contain one bool per feature")
