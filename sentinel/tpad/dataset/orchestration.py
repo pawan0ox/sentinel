@@ -284,11 +284,11 @@ def build_training_dataset(
         sequence_report = build_sequence_samples(
             loaded, stride_seconds=float(stride_seconds), split=split
         )
-        # A sequence sample is eligible for training only when its current
-        # window contains at least one explicitly approved event. Its next
-        # window may be quiet: that is a valid temporal prediction target.
-        # Context-only observations remain in current graph inputs, but cannot
-        # make a window eligible or turn it into a benign training example.
+        # Both windows must be review-eligible. A quiet window is eligible
+        # only when the recorder captured it completely, it contains no
+        # unreviewed events, and it does not overlap quarantine. Its event
+        # count targets are supervised as zero; context-only observations
+        # cannot make a window eligible or become reconstruction targets.
         approved_window_starts = {
             loaded.features[index].start
             for index in approved_window_indices
