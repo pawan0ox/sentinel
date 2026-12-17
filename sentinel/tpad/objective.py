@@ -132,35 +132,43 @@ class CombinedTPADObjective(nn.Module):
             edge_time_scale_seconds=edge_time_scale_seconds
         )
 
-    def forward(self, sample: NormalizedSequenceSample) -> dict[str, torch.Tensor]:
-        if not isinstance(sample.current_input, GraphModelInput):
-            raise TypeError("sample.current_input must be a GraphModelInput")
-        graph = sample.current_input
+    def prepare_encoder_inputs(
+        self, graph: GraphModelInput, *, device: torch.device | str | None = None
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Return raw targets and the exact scaled tensors used by training.
+
+        Inference calls this same method so graph encoder inputs cannot drift
+        from the training preprocessing policy.
+        """
+        if not isinstance(graph, GraphModelInput):
+            raise TypeError("graph must be a GraphModelInput")
         parameter = next(self.encoder.parameters())
-        device, dtype = parameter.device, parameter.dtype
+        model_device, dtype = parameter.device, parameter.dtype
         if dtype != torch.float32:
             raise ValueError("TPAD graph inputs currently require float32 model parameters")
+        target_device = model_device if device is None else torch.device(device)
+        if target_device != model_device:
+            raise ValueError("graph input device must match the model device")
         if len(graph.node_feature_names) != self.encoder.node_input_dim:
-            raise ValueError("current graph node feature schema has the wrong width")
+            raise ValueError("graph node feature schema has the wrong width")
         if len(graph.edge_feature_names) != self.encoder.edge_input_dim:
-            raise ValueError("current graph edge feature schema has the wrong width")
+            raise ValueError("graph edge feature schema has the wrong width")
         if tuple(graph.edge_feature_names[:len(EDGE_RELATIONS)]) != tuple(
             f"relation__{name}" for name in EDGE_RELATIONS
         ):
-            raise ValueError("current graph relation feature order is incompatible")
+            raise ValueError("graph relation feature order is incompatible")
         confidence_start = len(EDGE_RELATIONS)
         if tuple(graph.edge_feature_names[confidence_start:confidence_start + len(CONFIDENCES)]) != tuple(
             f"confidence__{name}" for name in CONFIDENCES
         ):
-            raise ValueError("current graph confidence feature order is incompatible")
+            raise ValueError("graph confidence feature order is incompatible")
         time_index = confidence_start + len(CONFIDENCES)
         if graph.edge_feature_names[time_index:] != ("edge_time_offset_seconds",):
-            raise ValueError("current graph time-offset feature schema is incompatible")
+            raise ValueError("graph time-offset feature schema is incompatible")
 
-        nodes, edge_index, edge_features = graph_input_to_tensors(graph, device=device)
-
-        # Keep raw tensors as reconstruction targets, but prevent large count
-        # values and second-based offsets from dominating message passing.
+        nodes, edge_index, edge_features = graph_input_to_tensors(
+            graph, device=target_device
+        )
         encoder_nodes = nodes.clone()
         numeric_mask = ~self.node_binary_mask
         if numeric_mask.any():
@@ -168,11 +176,22 @@ class CombinedTPADObjective(nn.Module):
                 encoder_nodes[:, numeric_mask]
                 / self.node_numeric_scale[numeric_mask]
             )
-
         encoder_edge_features = edge_features.clone()
         encoder_edge_features[:, time_index] = (
             encoder_edge_features[:, time_index] / self.edge_time_scale_seconds
         )
+        return nodes, edge_index, edge_features, encoder_nodes, encoder_edge_features
+
+    def forward(self, sample: NormalizedSequenceSample) -> dict[str, torch.Tensor]:
+        if not isinstance(sample.current_input, GraphModelInput):
+            raise TypeError("sample.current_input must be a GraphModelInput")
+        graph = sample.current_input
+        nodes, edge_index, edge_features, encoder_nodes, encoder_edge_features = (
+            self.prepare_encoder_inputs(graph)
+        )
+        device = encoder_nodes.device
+        confidence_start = len(EDGE_RELATIONS)
+        time_index = confidence_start + len(CONFIDENCES)
         embeddings = self.encoder(
             encoder_nodes, edge_index, encoder_edge_features
         )
