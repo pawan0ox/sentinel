@@ -49,6 +49,17 @@ def graph(value: dict | None) -> dict | None:
 
 def status(stored: dict) -> dict:
     result = pick(stored, "started_at running stale loops loop_errors last_loop_ms delivery shutdown normalizer fabric context policy")
+    # Expose bounded TPAD worker/recorder counters without host paths or error strings.
+    tpad = stored.get("tpad", {})
+    result["tpad"] = pick(tpad, "events_enqueued queue_dropped events_processed processing_errors shutdown_discarded queue_depth queue_capacity worker_running")
+    recorder = stored.get("tpad_dataset", {})
+    result["tpad_dataset"] = {
+        "enabled": bool(recorder.get("enabled", False)),
+        "diagnostics": pick(
+            recorder.get("diagnostics") or {},
+            "enqueued written queue_dropped invalid_events write_errors shutdown_discarded queue_depth queue_capacity writer_failed",
+        ),
+    }
     source = stored.get("storage", {})
     result["storage"] = pick(source, "events incidents detections policy_decisions delivery")
     # Project diagnostics explicitly so health exposes availability and counters without host-specific detail.
