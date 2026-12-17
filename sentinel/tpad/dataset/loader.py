@@ -305,7 +305,14 @@ def load_session(
             end=end,
             target_event_ids=window_target_event_ids,
         )
-        feature_set = extractor.extract(window)
+        # Only a truly empty raw-event interval is a verified quiet
+        # observation. A window with context-only/unapproved events is not
+        # treated as benign absence merely because its approved event buffer
+        # is empty.
+        feature_set = extractor.extract(
+            window,
+            supervise_empty_event_counts=(window_left == window_right),
+        )
         model_input = input_builder.build(window)
         if retain_graph_windows:
             windows.append(window)
