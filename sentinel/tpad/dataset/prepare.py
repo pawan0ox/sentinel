@@ -27,7 +27,9 @@ def _aware_timestamp(value: Any) -> datetime | None:
     return parsed.astimezone(timezone.utc)
 
 
-def _review_for(session: Path, reviews: Path) -> tuple[dict[str, Any] | None, str | None]:
+def _review_for(
+    session: Path, reviews: Path
+) -> tuple[dict[str, Any] | None, str | tuple[str, ...] | None]:
     path = reviews / f"{session.name}.json"
     if not path.is_file():
         # Event-level review is sufficient to admit a session to the dataset
@@ -51,8 +53,8 @@ def _review_for(session: Path, reviews: Path) -> tuple[dict[str, Any] | None, st
             }
         except (OSError, ValueError, KeyError, TypeError) as exc:
             return None, (
-                "no external human-review record and no valid event-level "
-                f"human-review record: {exc}"
+                "no external human-review record",
+                f"no valid event-level human-review record: {exc}",
             )
     else:
         try:
@@ -215,7 +217,10 @@ def prepare_dataset(
         if collection.get("training_partition") != "benign_candidate_pending_review":
             blockers.append("collection is not labelled as a benign candidate")
         if review_error:
-            blockers.append(review_error)
+            if isinstance(review_error, tuple):
+                blockers.extend(review_error)
+            else:
+                blockers.append(review_error)
         date = report.get("utc_date")
         if not date:
             blockers.append("UTC collection date is unavailable")
