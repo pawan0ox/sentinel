@@ -57,9 +57,9 @@ def _window_features(system, process):
     return NormalizedWindowFeatures(
         start=datetime(2026, 12, 1, tzinfo=timezone.utc),
         end=datetime(2026, 12, 1, tzinfo=timezone.utc) + timedelta(seconds=60),
-        system=FeatureVector(SYSTEM_NAMES, tuple(system)),
+        system=FeatureVector(SYSTEM_NAMES, tuple(system), (True, True)),
         processes=MappingProxyType({
-            "process:10:100": FeatureVector(PROCESS_NAMES, tuple(process))
+            "process:10:100": FeatureVector(PROCESS_NAMES, tuple(process), (True, True))
         }),
     )
 
@@ -153,6 +153,34 @@ def test_missing_review_masks_disable_graph_reconstruction_targets(objective):
     assert result["system_target_count"].item() == 2
     assert result["process_target_count"].item() == 2
     assert result["supervision_target_count"].item() == 4
+
+
+def test_missing_temporal_review_masks_disable_temporal_supervision(objective):
+    sample = _sample()
+    unreviewed_graph = replace(sample.current_input, node_target_mask=None, edge_target_mask=None)
+    unreviewed_system = replace(sample.target_features.system, target_mask=None)
+    unreviewed_process = replace(sample.target_features.processes["process:10:100"], target_mask=None)
+    unreviewed_target = replace(sample.target_features, system=unreviewed_system, processes=MappingProxyType({"process:10:100": unreviewed_process}))
+    unreviewed_sample = replace(sample, current_input=unreviewed_graph, target_input=unreviewed_graph, target_features=unreviewed_target)
+    result = objective(unreviewed_sample)
+    assert result["node_target_count"].item() == 0
+    assert result["edge_target_count"].item() == 0
+    assert result["system_target_count"].item() == 0
+    assert result["process_target_count"].item() == 0
+    assert result["supervision_target_count"].item() == 0
+    assert result["temporal_system"].item() == 0.0
+    assert result["temporal_process"].item() == 0.0
+
+
+def test_partial_temporal_review_mask_supervises_only_approved_features(objective):
+    sample = _sample()
+    system = replace(sample.target_features.system, target_mask=(True, False))
+    process = replace(sample.target_features.processes["process:10:100"], target_mask=(False, True))
+    target = replace(sample.target_features, system=system, processes=MappingProxyType({"process:10:100": process}))
+    result = objective(replace(sample, target_features=target))
+    assert result["system_target_count"].item() == 1
+    assert result["process_target_count"].item() == 1
+    assert result["supervision_target_count"].item() == 6
 
 
 def test_encoder_receives_scaled_numeric_nodes_and_edge_time(objective):
