@@ -55,6 +55,8 @@ def _sample(split, offset=0):
         edge_feature_names=EDGE_NAMES,
         edge_features=(edge_row,),
         process_node_indices=MappingProxyType({"process:10:100": 0}),
+        edge_target_mask=(True,),
+        node_target_mask=((True, True), (True, True)),
     )
 
     def features(a, b):
