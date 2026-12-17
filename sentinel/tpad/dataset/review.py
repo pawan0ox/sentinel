@@ -223,9 +223,11 @@ def load_review_window_selection(
     """Validate a review sidecar and select windows with explicit event approval.
 
     Human approvals live in sidecar_dir/approvals.json, separate from the
-    generated decisions and raw collection. A window is eligible only when
-    every event in its [start, end) interval is explicitly approved_benign.
-    Any window overlapping a verified quarantine interval is excluded.
+    generated decisions and raw collection. A non-empty window is eligible
+    only when every event in its [start, end) interval is explicitly
+    approved_benign. A fully captured empty window is eligible as a negative
+    observation because no unreviewed event occurred in that interval. Any
+    window overlapping a verified quarantine interval is excluded.
     """
     import hashlib
     import json
