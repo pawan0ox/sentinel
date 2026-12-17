@@ -195,13 +195,23 @@ def test_approved_import_contains_only_sidecar_approved_events(tmp_path):
     imported_ids = {
         edge.event_id for window in result.session.windows for edge in window.edges
     }
-    # The importer keeps only fully captured, epoch-aligned windows.
-    # Event "4" falls outside the final complete window; events "2" and "3"
-    # are represented. No unapproved UUID may enter any graph window.
-    assert imported_ids == {"2", "3"}
-    assert imported_ids.issubset({"2", "3", "4"})
-    assert "1" not in imported_ids
-    assert "5" not in imported_ids
+    # Edge IDs share the SecurityEvent namespace, while the original source
+    # UUID remains available in event metadata.
+    assert imported_ids == {"pidsmaker-2", "pidsmaker-3"}
+    assert imported_ids.issubset({"pidsmaker-2", "pidsmaker-3", "pidsmaker-4"})
+    assert "pidsmaker-1" not in imported_ids
+    assert "pidsmaker-5" not in imported_ids
+
+    # Regression: approved source events must actually supervise their graph
+    # edges, not merely appear in the imported context graph.
+    assert any(
+        any(model_input.edge_target_mask or ())
+        for model_input in result.session.model_inputs
+    )
+    assert all(
+        len(model_input.edge_target_mask or ()) == len(model_input.edge_index)
+        for model_input in result.session.model_inputs
+    )
     assert result.timestamp_start < result.timestamp_end
 
 
