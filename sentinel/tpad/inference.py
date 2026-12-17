@@ -6,8 +6,7 @@ from datetime import datetime
 
 import torch
 
-from .encoder import graph_input_to_tensors
-from .model_input import GraphModelInput
+from .model_input import GraphModelInput, CONFIDENCES, EDGE_RELATIONS
 from .objective import CombinedTPADObjective
 from .temporal import TemporalPrediction
 
@@ -48,30 +47,20 @@ def infer_window(
     device, dtype = parameter.device, parameter.dtype
     if dtype != torch.float32:
         raise ValueError("TPAD graph inputs currently require float32 model parameters")
-    if len(graph.node_feature_names) != objective.encoder.node_input_dim:
-        raise ValueError("graph node feature schema has the wrong width")
-    if len(graph.edge_feature_names) != objective.encoder.edge_input_dim:
-        raise ValueError("graph edge feature schema has the wrong width")
-    from .model_input import CONFIDENCES, EDGE_RELATIONS
-
-    relation_names = tuple(f"relation__{name}" for name in EDGE_RELATIONS)
-    confidence_names = tuple(f"confidence__{name}" for name in CONFIDENCES)
-    relation_end = len(relation_names)
-    confidence_end = relation_end + len(confidence_names)
-    if tuple(graph.edge_feature_names[:relation_end]) != relation_names:
-        raise ValueError("graph relation feature order is incompatible")
-    if tuple(graph.edge_feature_names[relation_end:confidence_end]) != confidence_names:
-        raise ValueError("graph confidence feature order is incompatible")
-    if tuple(graph.edge_feature_names[confidence_end:]) != ("edge_time_offset_seconds",):
-        raise ValueError("graph time-offset feature schema is incompatible")
-
-    nodes, edge_index, edge_features = graph_input_to_tensors(graph, device=device)
-    embeddings = objective.encoder(nodes, edge_index, edge_features)
+    _, edge_index, _, encoder_nodes, encoder_edge_features = (
+        objective.prepare_encoder_inputs(graph, device=device)
+    )
+    embeddings = objective.encoder(
+        encoder_nodes, edge_index, encoder_edge_features
+    )
 
     node_reconstruction = objective.node_decoder(embeddings)
     edge_relation_logits = objective.relation_decoder(embeddings, edge_index)
-    edge_confidence_logits, edge_time_offsets = objective.edge_attribute_decoder(
+    edge_confidence_logits, raw_edge_time_offsets = objective.edge_attribute_decoder(
         embeddings, edge_index
+    )
+    edge_time_offsets = (
+        torch.sigmoid(raw_edge_time_offsets) * objective.edge_time_scale_seconds
     )
     temporal_prediction = objective.temporal_predictor(
         embeddings, graph.process_node_indices
