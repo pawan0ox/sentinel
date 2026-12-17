@@ -70,6 +70,12 @@ def test_loader_builds_full_capture_windows_and_preserves_quiet_tail(tmp_path):
     assert loaded.windows[-1].end == START + timedelta(seconds=130)
     assert loaded.windows[-1].events == ()
     assert loaded.features[-1].system.as_dict()["event_count"] == 0
+    quiet_mask = dict(zip(
+        loaded.features[-1].system.names,
+        loaded.features[-1].system.target_mask,
+    ))
+    assert quiet_mask["event_count"] is True
+    assert quiet_mask["category_count__network"] is True
     # Quiet windows retain the point-in-time context graph; no new event
     # targets does not mean the system graph has become empty.
     quiet_input = loaded.model_inputs[-1]
