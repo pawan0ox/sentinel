@@ -68,6 +68,7 @@ class GraphReconstructionLoss(nn.Module):
         node_targets: torch.Tensor,
         node_binary_mask: torch.Tensor,
         node_numeric_scale: torch.Tensor,
+        node_target_mask: torch.Tensor | None = None,
         relation_logits: torch.Tensor | None = None,
         relation_targets: torch.Tensor | None = None,
         confidence_logits: torch.Tensor | None = None,
@@ -98,24 +99,37 @@ class GraphReconstructionLoss(nn.Module):
         numeric_mask = ~node_binary_mask
         if numeric_mask.any() and (node_numeric_scale[numeric_mask] <= 0).any():
             raise ValueError("numeric feature scales must be positive")
-        binary_targets = node_targets[:, node_binary_mask]
+        if node_target_mask is None:
+            target_mask = torch.ones_like(node_targets, dtype=torch.bool)
+        else:
+            if node_target_mask.shape != node_targets.shape or node_target_mask.dtype != torch.bool:
+                raise ValueError("node_target_mask must be bool with shape [N, F]")
+            if node_target_mask.device != node_predictions.device:
+                raise ValueError("node_target_mask must be on the same device")
+            target_mask = node_target_mask
+
+        binary_mask = node_binary_mask.unsqueeze(0).expand_as(node_targets) & target_mask
+        numeric_feature_mask = numeric_mask.unsqueeze(0).expand_as(node_targets) & target_mask
+        binary_targets = node_targets[binary_mask]
         if binary_targets.numel() and ((binary_targets < 0) | (binary_targets > 1)).any():
             raise ValueError("binary node targets must be in [0, 1]")
 
         zero = node_predictions.sum() * 0.0
         node_parts = []
-        if node_binary_mask.any() and node_predictions.size(0):
+        if binary_mask.any():
             node_parts.append(F.binary_cross_entropy_with_logits(
-                node_predictions[:, node_binary_mask],
+                node_predictions[binary_mask],
                 binary_targets,
             ))
-        if numeric_mask.any() and node_predictions.size(0):
+        if numeric_feature_mask.any():
             normalized_residual = (
-                node_predictions[:, numeric_mask] - node_targets[:, numeric_mask]
-            ) / node_numeric_scale[numeric_mask]
+                (node_predictions - node_targets)
+                / node_numeric_scale.unsqueeze(0)
+            )
+            selected_residual = normalized_residual[numeric_feature_mask]
             node_parts.append(F.smooth_l1_loss(
-                normalized_residual,
-                torch.zeros_like(normalized_residual),
+                selected_residual,
+                torch.zeros_like(selected_residual),
             ))
         node_loss = torch.stack(node_parts).mean() if node_parts else zero
 

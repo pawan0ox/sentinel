@@ -27,14 +27,40 @@ def _aware_timestamp(value: Any) -> datetime | None:
     return parsed.astimezone(timezone.utc)
 
 
-def _review_for(session: Path, reviews: Path) -> tuple[dict[str, Any] | None, str | None]:
+def _review_for(
+    session: Path, reviews: Path
+) -> tuple[dict[str, Any] | None, str | tuple[str, ...] | None]:
     path = reviews / f"{session.name}.json"
     if not path.is_file():
-        return None, "no external human-review record"
-    try:
-        record = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        return None, f"invalid review record: {type(exc).__name__}: {exc}"
+        # Event-level review is sufficient to admit a session to the dataset
+        # plan: this is acceptance for event-level review, NOT whole-session
+        # benign approval. The training loader still uses exact approved IDs.
+        try:
+            from .review import load_event_review_selection
+            selection = load_event_review_selection(str(session), str(reviews))
+            approval_doc = json.loads((reviews / "approvals.json").read_text(encoding="utf-8"))
+            approval = approval_doc["sessions"][session.name]
+            record = {
+                "session": session.name,
+                "decision": "accepted_for_event_review",
+                "reviewer": approval.get("reviewer"),
+                "reviewed_at": approval.get("reviewed_at"),
+                "notes": (
+                    f"Event-level approvals validated: {len(selection.approved_event_ids)} "
+                    "explicit benign event IDs; unapproved events remain excluded from "
+                    "reconstruction targets."
+                ),
+            }
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            return None, (
+                "no external human-review record",
+                f"no valid event-level human-review record: {exc}",
+            )
+    else:
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            return None, f"invalid review record: {type(exc).__name__}: {exc}"
     if not isinstance(record, dict):
         return None, "review record must be a JSON object"
     if record.get("session") != session.name:
@@ -191,7 +217,10 @@ def prepare_dataset(
         if collection.get("training_partition") != "benign_candidate_pending_review":
             blockers.append("collection is not labelled as a benign candidate")
         if review_error:
-            blockers.append(review_error)
+            if isinstance(review_error, tuple):
+                blockers.extend(review_error)
+            else:
+                blockers.append(review_error)
         date = report.get("utc_date")
         if not date:
             blockers.append("UTC collection date is unavailable")

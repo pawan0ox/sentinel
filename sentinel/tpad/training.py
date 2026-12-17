@@ -147,29 +147,38 @@ def _run_training_epoch(
         random.Random(seed + epoch).shuffle(indices)
 
     totals: dict[str, float] = {}
+    active_sample_count = 0
     for offset in range(0, len(indices), batch_size):
         batch_indices = indices[offset:offset + batch_size]
-        optimizer.zero_grad(set_to_none=True)
-        batch_total = None
+        active_losses = []
         batch_metrics: list[dict[str, float]] = []
 
         for index in batch_indices:
             losses = objective(samples[index])
             values = _loss_values(losses)
+            if values.get("supervision_target_count", 1.0) <= 0:
+                continue
+            active_losses.append(losses["total"])
             batch_metrics.append(values)
-            scaled_loss = losses["total"] / len(batch_indices)
-            batch_total = scaled_loss if batch_total is None else batch_total + scaled_loss
 
-        if batch_total is None:
+        if not active_losses:
             continue
+        optimizer.zero_grad(set_to_none=True)
+        batch_total = sum(active_losses) / len(active_losses)
         batch_total.backward()
         optimizer.step()
+        active_sample_count += len(batch_metrics)
 
         for values in batch_metrics:
             for name, value in values.items():
                 totals[name] = totals.get(name, 0.0) + value
 
-    return _mean_metrics(totals, len(samples))
+    if active_sample_count == 0:
+        raise ValueError("training split contains no samples with eligible supervision targets")
+    metrics = _mean_metrics(totals, active_sample_count)
+    metrics["active_sample_count"] = float(active_sample_count)
+    metrics["skipped_unreviewed_sample_count"] = float(len(samples) - active_sample_count)
+    return metrics
 
 
 @torch.no_grad()
@@ -179,11 +188,20 @@ def _run_validation_epoch(
 ) -> dict[str, float]:
     objective.eval()
     totals: dict[str, float] = {}
+    active_sample_count = 0
     for sample in samples:
         values = _loss_values(objective(sample))
+        if values.get("supervision_target_count", 1.0) <= 0:
+            continue
+        active_sample_count += 1
         for name, value in values.items():
             totals[name] = totals.get(name, 0.0) + value
-    return _mean_metrics(totals, len(samples))
+    if active_sample_count == 0:
+        raise ValueError("validation split contains no samples with eligible supervision targets")
+    metrics = _mean_metrics(totals, active_sample_count)
+    metrics["active_sample_count"] = float(active_sample_count)
+    metrics["skipped_unreviewed_sample_count"] = float(len(samples) - active_sample_count)
+    return metrics
 
 
 def _save_best_checkpoint(
@@ -193,18 +211,41 @@ def _save_best_checkpoint(
     epoch: int,
     validation_loss: float,
     config: TrainingConfig,
+    dataset: NormalizedDatasetBundle,
 ) -> None:
-    """Atomically write a self-contained best-model inference checkpoint."""
+    """Atomically write weights, feature schema, and fitted preprocessing state."""
+
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     state = {
         name: tensor.detach().cpu().clone()
         for name, tensor in objective.state_dict().items()
     }
+    if not dataset.train.samples:
+        raise ValueError("cannot checkpoint without training samples")
+    sample = dataset.train.samples[0]
+    graph = sample.current_input
+    feature_schema = {
+        "node": list(graph.node_feature_names),
+        "edge": list(graph.edge_feature_names),
+        "system": list(sample.current_features.system.names),
+        "process": list(next(iter(sample.current_features.processes.values())).names)
+            if sample.current_features.processes else [],
+    }
+    normalizer_state = None
+    if dataset.system_normalizer is not None and (
+        dataset.mode == "system" or dataset.process_normalizer is not None
+    ):
+        normalizer_state = dataset.normalizer_state()
     payload = {
-        "format_version": 1,
+        "format_version": 2,
         "epoch": epoch,
         "best_validation_loss": validation_loss,
+        "architecture": {
+            name: list(tensor.shape) for name, tensor in objective.state_dict().items()
+        },
+        "feature_schema": feature_schema,
+        "normalizer_state": normalizer_state,
         "model_state_dict": state,
         "training_config": {
             key: str(value) if isinstance(value, Path) else value
@@ -291,6 +332,7 @@ def train_tpad(
                     epoch=epoch,
                     validation_loss=validation_loss,
                     config=config,
+                    dataset=dataset,
                 )
         else:
             epochs_without_improvement += 1

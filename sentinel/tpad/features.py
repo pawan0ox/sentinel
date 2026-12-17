@@ -18,16 +18,22 @@ from .graph import TemporalEventRecord, TemporalGraphWindow
 
 @dataclass(frozen=True, slots=True)
 class FeatureVector:
-    """A named, ordered numerical vector with a stable feature schema."""
+    """A named numerical vector with optional per-feature supervision eligibility."""
 
     names: tuple[str, ...]
     values: tuple[float, ...]
+    target_mask: tuple[bool, ...] | None = None
 
     def __post_init__(self) -> None:
         if len(self.names) != len(self.values):
             raise ValueError("feature names and values must have equal lengths")
         if len(set(self.names)) != len(self.names):
             raise ValueError("feature names must be unique")
+        if self.target_mask is not None:
+            if len(self.target_mask) != len(self.names):
+                raise ValueError("feature target mask must match feature width")
+            if any(type(value) is not bool for value in self.target_mask):
+                raise ValueError("feature target mask values must be bool")
 
     def as_dict(self) -> dict[str, float]:
         return dict(zip(self.names, self.values))
@@ -49,12 +55,19 @@ class TemporalWindowFeatures:
 class TemporalFeatureExtractor:
     """Extract fixed-schema system and process features from a graph window."""
 
-    def extract(self, window: TemporalGraphWindow) -> TemporalWindowFeatures:
+    def extract(
+        self,
+        window: TemporalGraphWindow,
+        *,
+        supervise_empty_event_counts: bool = False,
+    ) -> TemporalWindowFeatures:
         self._validate_window(window)
         duration = (window.end - window.start).total_seconds()
         system = self._feature_vector(
-            window.events, len(window.process_subgraphs), window.nodes,
-            window.edges, duration,
+            window.events,
+            sum(1 for node in window.nodes if node.kind == NodeKind.PROCESS.value),
+            window.nodes, window.edges, duration,
+            supervise_empty_event_counts=supervise_empty_event_counts,
         )
         processes = {
             key: self._feature_vector(
@@ -88,6 +101,8 @@ class TemporalFeatureExtractor:
         nodes,
         edges,
         window_duration: float,
+        *,
+        supervise_empty_event_counts: bool = False,
     ) -> FeatureVector:
         total_events = sum(record.count for record in events)
         aggregate_count = len(events)
@@ -167,4 +182,39 @@ class TemporalFeatureExtractor:
             )
 
         names = tuple(values)
-        return FeatureVector(names, tuple(values[name] for name in names))
+        always_supervised_event_features = {
+            "event_count", "event_count_log1p", "aggregate_count",
+            "coalesced_event_count", "coalesced_ratio",
+            "unattributed_event_count", "event_rate_per_second",
+            "unique_source_count",
+        }
+        has_approved_events = total_events > 0
+        has_event_count_supervision = has_approved_events or supervise_empty_event_counts
+        target_mask = tuple(
+            has_event_count_supervision and (
+                name in always_supervised_event_features
+                or (
+                    name in {"mean_inter_aggregate_seconds",
+                             "min_inter_aggregate_seconds",
+                             "max_inter_aggregate_seconds"}
+                    and bool(intervals)
+                )
+                or (
+                    name == "mean_repeat_interval_seconds"
+                    and bool(repeat_intervals)
+                )
+                or (
+                    name in {"unique_file_target_count", "unique_network_target_count"}
+                    and (values[name] > 0 or supervise_empty_event_counts)
+                )
+                or (
+                    (name.startswith("event_type_count__")
+                     or name.startswith("category_count__"))
+                    and (values[name] > 0 or supervise_empty_event_counts)
+                )
+            )
+            for name in names
+        )
+        return FeatureVector(
+            names, tuple(values[name] for name in names), target_mask
+        )

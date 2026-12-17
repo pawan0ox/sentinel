@@ -17,6 +17,21 @@ from ..schema import EventCategory, EventType
 NODE_KINDS = tuple(kind.value for kind in NodeKind)
 EVENT_CATEGORIES = tuple(category.value for category in EventCategory)
 EVENT_TYPES = tuple(item.value.replace(".", "_") for item in EventType)
+
+
+def node_binary_feature_mask(feature_names: tuple[str, ...]) -> tuple[bool, ...]:
+    """Identify one-hot node-kind columns for binary reconstruction loss.
+
+    All other current node features are numeric counts, measurements, or
+    temporal values. In particular, in/out edge-confidence columns count
+    incident edges and may exceed one; they must not use binary cross entropy.
+    """
+    names = tuple(feature_names)
+    if any(not isinstance(name, str) or not name for name in names):
+        raise ValueError("node feature names must be non-empty strings")
+    if len(set(names)) != len(names):
+        raise ValueError("node feature names must be unique")
+    return tuple(name.startswith("node_kind__") for name in names)
 CONFIDENCES = ("observed", "inferred", "temporal")
 EDGE_RELATIONS = (
     "accessed", "changed_attrs", "changed_uid_to", "connected_to", "created",
@@ -26,7 +41,7 @@ EDGE_RELATIONS = (
 
 @dataclass(frozen=True, slots=True)
 class GraphModelInput:
-    """Immutable tensor-ready data; node_keys are for evidence only."""
+    """Immutable tensor-ready data; node keys and edge target masks are evidence metadata."""
 
     start: datetime
     end: datetime
@@ -37,12 +52,25 @@ class GraphModelInput:
     edge_feature_names: tuple[str, ...]
     edge_features: tuple[tuple[float, ...], ...]
     process_node_indices: Mapping[str, int]
+    edge_target_mask: tuple[bool, ...] | None = None
+    node_target_mask: tuple[tuple[bool, ...], ...] | None = None
 
     def __post_init__(self):
         if len(self.node_keys) != len(self.node_features):
             raise ValueError("node keys and node feature rows must align")
         if len(self.edge_index) != len(self.edge_features):
             raise ValueError("edge index and edge feature rows must align")
+        if self.edge_target_mask is not None and len(self.edge_target_mask) != len(self.edge_features):
+            raise ValueError("edge target mask and edge feature rows must align")
+        if self.edge_target_mask is not None and any(type(value) is not bool for value in self.edge_target_mask):
+            raise ValueError("edge target mask values must be bool")
+        if self.node_target_mask is not None:
+            if len(self.node_target_mask) != len(self.node_features):
+                raise ValueError("node target mask and node rows must align")
+            if any(len(row) != len(self.node_feature_names) for row in self.node_target_mask):
+                raise ValueError("node target mask rows must match node feature width")
+            if any(type(value) is not bool for row in self.node_target_mask for value in row):
+                raise ValueError("node target mask values must be bool")
         if any(len(row) != len(self.node_feature_names) for row in self.node_features):
             raise ValueError("node feature row has an invalid width")
         if any(len(row) != len(self.edge_feature_names) for row in self.edge_features):
@@ -79,16 +107,81 @@ class GraphInputBuilder:
             outgoing[edge.src].append(edge)
             incoming[edge.dst].append(edge)
 
-        events_by_process = {}
+        events_by_node = {}
         for record in window.events:
+            event = record.event
+            candidate_keys = []
             if record.process_key is not None:
-                events_by_process.setdefault(record.process_key, []).append(record)
+                candidate_keys.append(record.process_key)
+            if event.category is EventCategory.FILE and event.target:
+                candidate_keys.append(f"file:{event.target}")
+            elif event.category is EventCategory.NETWORK and event.target:
+                candidate_keys.append(
+                    f"net:{event.metadata.get('proto', '?')}:{event.target}"
+                )
+            elif event.category is EventCategory.DEVICE and event.target:
+                candidate_keys.append(event.target)
+            for key in candidate_keys:
+                if key in indices:
+                    events_by_node.setdefault(key, []).append(record)
 
         node_names = self._node_names()
         node_rows = tuple(self._node_row(
             node, window, incoming[node.key], outgoing[node.key],
-            events_by_process.get(node.key, ()),
+            events_by_node.get(node.key, ()),
         ) for node in nodes)
+
+        approved_edges = tuple(
+            edge for edge in edges
+            if edge.event_id in window.target_event_ids
+            and window.start <= edge.timestamp < window.end
+        )
+        eligible_node_keys = set(events_by_node)
+        for edge in approved_edges:
+            eligible_node_keys.update((edge.src, edge.dst))
+        node_target_rows = []
+        for node in nodes:
+            mask = [False] * len(node_names)
+            if node.key in eligible_node_keys:
+                # Node kind is safe only for entities tied to explicitly
+                # approved event evidence.
+                for index in range(len(NODE_KINDS)):
+                    mask[index] = True
+
+            node_events = events_by_node.get(node.key, ())
+            if node_events:
+                # Only positive event-derived observations are targets.
+                # A zero could mean the event was context-only/unreviewed,
+                # not that the activity was absent or benign.
+                node_row = node_rows[indices[node.key]]
+                for index, name in enumerate(node_names):
+                    if (
+                        node_row[index] > 0
+                        and (
+                            name in {
+                                "window_privilege_change_count",
+                                "window_file_operation_count",
+                            }
+                            or name.startswith("event_category_count__")
+                            or name.startswith("event_type_count__")
+                        )
+                    ):
+                        mask[index] = True
+
+            incident = (*incoming[node.key], *outgoing[node.key])
+            if incident and all(
+                edge.event_id in window.target_event_ids
+                and window.start <= edge.timestamp < window.end
+                for edge in incident
+            ):
+                # Topology/count features are safe only when every incident
+                # edge is itself an approved in-window observation.
+                for index, name in enumerate(node_names):
+                    if name in {"in_degree", "out_degree"} or name.startswith(
+                        ("in_edge_confidence__", "out_edge_confidence__")
+                    ):
+                        mask[index] = True
+            node_target_rows.append(tuple(mask))
         edge_names = self._edge_names()
         edge_index = tuple((indices[e.src], indices[e.dst]) for e in edges)
         edge_rows = tuple(self._edge_row(edge, window) for edge in edges)
@@ -99,6 +192,8 @@ class GraphInputBuilder:
         return GraphModelInput(
             window.start, window.end, keys, node_names, node_rows,
             edge_index, edge_names, edge_rows, MappingProxyType(process_indices),
+            tuple(edge.event_id in window.target_event_ids for edge in edges),
+            tuple(node_target_rows),
         )
 
     @staticmethod

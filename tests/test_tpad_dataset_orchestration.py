@@ -146,10 +146,17 @@ def test_orchestrator_builds_three_disjoint_split_datasets(tmp_path):
     assert bundle.train.session_count == 1
     assert bundle.validation.session_count == 1
     assert bundle.test.session_count == 1
-    # The final window has no events and is correctly excluded by review gating.
-    assert bundle.train.sample_count == 6
-    assert bundle.validation.sample_count == 6
-    assert bundle.test.sample_count == 6
+    # The final fully captured quiet window is a valid negative prediction
+    # target, so all seven adjacent-window pairs are retained.
+    assert bundle.train.sample_count == 7
+    assert bundle.validation.sample_count == 7
+    assert bundle.test.sample_count == 7
+    quiet_target = bundle.train.samples[-1].target_features.system
+    quiet_mask = dict(zip(quiet_target.names, quiet_target.target_mask))
+    quiet_values = quiet_target.as_dict()
+    assert quiet_values["event_count"] == 0
+    assert quiet_mask["event_count"] is True
+    assert quiet_mask["category_count__network"] is True
     assert bundle.train.samples[0].split == "train"
     assert bundle.validation.samples[0].split == "validation"
     assert bundle.test.samples[0].split == "test"

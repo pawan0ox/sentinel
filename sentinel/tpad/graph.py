@@ -51,6 +51,7 @@ class TemporalGraphWindow:
     edges: tuple[Edge, ...]
     events: tuple[TemporalEventRecord, ...]
     process_subgraphs: Mapping[str, ProcessTemporalSubgraph]
+    target_event_ids: frozenset[str] = frozenset()
 
 
 class TemporalGraphBuilder:
@@ -120,6 +121,7 @@ class TemporalGraphBuilder:
         *,
         start: datetime,
         end: datetime,
+        target_event_ids: frozenset[str] | set[str] | None = None,
     ) -> TemporalGraphWindow:
         """Build one explicit [start, end) window without changing scheduler state."""
         if start.tzinfo is None or end.tzinfo is None or end <= start:
@@ -145,22 +147,17 @@ class TemporalGraphBuilder:
         )
         actor_keys = {record.process_key for record in records if record.process_key in node_by_key}
 
-        # Include direct neighbours of active processes, but never expand through
-        # user nodes: a shared UID must not connect otherwise unrelated processes.
-        # Edges are immutable observations with their own event time. Exclude
-        # future edges and any edge whose endpoint did not yet exist at window end.
+        # Preserve the complete point-in-time context graph for system-level
+        # learning, including process observations that are not reconstruction
+        # targets. Only approved events enter window.events; context-only events contribute
+        # graph structure. target_event_ids separately gates edge supervision.
         relevant_edges = tuple(
             edge for edge in context.edges
             if edge.timestamp < end
             and edge.src in node_by_key
             and edge.dst in node_by_key
-            and (edge.src in actor_keys or edge.dst in actor_keys)
         )
-        relevant_keys = set(actor_keys)
-        for edge in relevant_edges:
-            relevant_keys.add(edge.src)
-            relevant_keys.add(edge.dst)
-        nodes = tuple(node_by_key[key] for key in sorted(relevant_keys) if key in node_by_key)
+        nodes = tuple(node_by_key[key] for key in sorted(node_by_key))
 
         subgraphs: dict[str, ProcessTemporalSubgraph] = {}
         for process_key in sorted(actor_keys):
@@ -187,6 +184,11 @@ class TemporalGraphBuilder:
             edges=relevant_edges,
             events=records,
             process_subgraphs=MappingProxyType(subgraphs),
+            target_event_ids=(
+                frozenset(target_event_ids)
+                if target_event_ids is not None
+                else frozenset(record.event.event_id for record in records)
+            ),
         )
 
     @staticmethod

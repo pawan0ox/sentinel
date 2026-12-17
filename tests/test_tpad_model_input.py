@@ -98,3 +98,39 @@ def test_node_features_ignore_mutable_context_attributes_from_the_future():
     assert "is_placeholder" not in names
     assert "privilege_changes" not in names
     assert "file_operations" not in names
+
+
+
+def test_node_binary_feature_mask_only_marks_node_kind_indicators():
+    from sentinel.tpad.model_input import node_binary_feature_mask
+
+    names = (
+        "node_kind__process",
+        "node_kind__file",
+        "in_edge_confidence__observed",
+        "out_edge_confidence__inferred",
+        "in_degree",
+        "event_type_count__file_modified",
+    )
+
+    assert node_binary_feature_mask(names) == (
+        True, True, False, False, False, False,
+    )
+
+
+def test_node_binary_feature_mask_rejects_duplicate_or_invalid_names():
+    from sentinel.tpad.model_input import node_binary_feature_mask
+
+    with pytest.raises(ValueError, match="unique"):
+        node_binary_feature_mask(("node_kind__process", "node_kind__process"))
+    with pytest.raises(ValueError, match="non-empty"):
+        node_binary_feature_mask(("node_kind__process", ""))
+
+
+def test_context_edges_are_encoder_inputs_but_not_approved_targets():
+    graph = GraphInputBuilder().build(make_window())
+    assert len(graph.edge_target_mask) == len(graph.edge_features)
+    # make_window's ContextGraph edges come from process/file context events;
+    # its buffered events are not represented by those edge event IDs.
+    assert graph.edge_target_mask
+    assert not any(graph.edge_target_mask)

@@ -14,7 +14,7 @@ from typing import Any, Mapping
 
 from .loader import LoadedSession, load_session
 from .sequence import SplitName, TemporalSequenceSample, build_sequence_samples
-from .review import load_review_window_selection
+from .review import load_event_review_selection
 
 
 _SPLITS: tuple[SplitName, ...] = ("train", "validation", "test")
@@ -36,6 +36,8 @@ class SplitDataset:
     excluded_review_window_count: int = 0
     approved_event_count: int = 0
     unapproved_event_count: int = 0
+    context_event_count: int = 0
+    quarantined_event_count: int = 0
 
     @property
     def session_count(self) -> int:
@@ -188,15 +190,17 @@ def build_training_dataset(
     stride_seconds: int = 10,
     max_events: int = 2_000_000,
     max_windows: int = 100_000,
+    retain_graph_windows: bool = True,
 ) -> TrainingDatasetBundle:
     """Load the exact sessions in a ready plan and assemble split-safe samples.
 
     No session is discovered implicitly: only explicit plan rows are used.
-    Every event contributing to a training window must have an explicit
-    human approval in review_sidecar_dir/approvals.json. Quarantined windows
-    are excluded, and sequence samples are built only within contiguous runs
-    of approved windows. Raw sessions and generated decision sidecars are
-    read-only. This function does not fit normalizers or execute training.
+    Only event IDs explicitly approved in approvals.json enter the temporal
+    buffer and reconstruction targets. Non-quarantined process events may
+    establish process identity as context, while quarantined events are
+    excluded from both paths. Quiet windows are retained for next-window
+    prediction. Raw sessions and review sidecars remain read-only. This
+    function does not fit normalizers or execute training.
     """
     if not isinstance(plan, Mapping):
         raise TypeError("plan must be a mapping")
@@ -217,6 +221,8 @@ def build_training_dataset(
     excluded_window_counts = {name: 0 for name in _SPLITS}
     approved_event_counts = {name: 0 for name in _SPLITS}
     unapproved_event_counts = {name: 0 for name in _SPLITS}
+    context_event_counts = {name: 0 for name in _SPLITS}
+    quarantined_event_counts = {name: 0 for name in _SPLITS}
     seen_paths: set[Path] = set()
 
     for row in eligible_rows:
@@ -231,6 +237,17 @@ def build_training_dataset(
                 f"session directory name does not match plan entry {name}"
             )
 
+        try:
+            selection = load_event_review_selection(
+                str(session_path), str(review_root),
+                window_seconds=window_seconds, stride_seconds=stride_seconds,
+            )
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            raise TrainingDatasetError(
+                f"no windows whose contributing events are explicitly approved; "
+                f"event-level review validation failed for session {name}: {exc}"
+            ) from exc
+
         loaded = load_session(
             session_path,
             window_seconds=window_seconds,
@@ -238,6 +255,10 @@ def build_training_dataset(
             max_events=max_events,
             max_windows=max_windows,
             require_complete_quality=True,
+            approved_event_ids=selection.approved_event_ids,
+            context_event_ids=selection.context_event_ids,
+            quarantined_event_ids=selection.quarantined_event_ids,
+            retain_graph_windows=retain_graph_windows,
         )
         if loaded.started_at.date().isoformat() != row["utc_date"]:
             raise TrainingDatasetError(
@@ -248,60 +269,42 @@ def build_training_dataset(
                 f"session {name} spans UTC dates and cannot be assigned safely"
             )
 
-        try:
-            selection = load_review_window_selection(
-                str(session_path),
-                str(review_root),
-                window_seconds=window_seconds,
-                stride_seconds=stride_seconds,
-            )
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            raise TrainingDatasetError(
-                f"event-level review validation failed for session {name}: {exc}"
-            ) from exc
-
-        approved_indices = selection.approved_window_indices
-        reviewed_window_counts[split] += len(approved_indices)
-        excluded_window_counts[split] += len(selection.excluded_window_indices)
-        approved_event_counts[split] += selection.approved_event_count
+        approved_event_counts[split] += len(selection.approved_event_ids)
+        context_event_counts[split] += len(selection.context_event_ids)
+        quarantined_event_counts[split] += len(selection.quarantined_event_ids)
         unapproved_event_counts[split] += selection.unapproved_event_count
-        if not approved_indices:
+        # Keep all chronological windows, including quiet windows. Graph inputs
+        # contain approved event edges only; process context never enters the
+        # temporal event buffer or reconstruction targets.
+        approved_window_indices = set(selection.approved_window_indices)
+        approved_window_count = len(approved_window_indices)
+        reviewed_window_counts[split] += approved_window_count
+        excluded_window_counts[split] += len(selection.excluded_window_indices)
+        grouped_sessions[split].append(loaded)
+        sequence_report = build_sequence_samples(
+            loaded, stride_seconds=float(stride_seconds), split=split
+        )
+        # Both windows must be review-eligible. A quiet window is eligible
+        # only when the recorder captured it completely, it contains no
+        # unreviewed events, and it does not overlap quarantine. Its event
+        # count targets are supervised as zero; context-only observations
+        # cannot make a window eligible or become reconstruction targets.
+        approved_window_starts = {
+            loaded.features[index].start
+            for index in approved_window_indices
+            if 0 <= index < len(loaded.features)
+        }
+        eligible_samples = tuple(
+            sample for sample in sequence_report.samples
+            if sample.current_start in approved_window_starts
+            and sample.target_start in approved_window_starts
+        )
+        if not eligible_samples:
             raise TrainingDatasetError(
                 f"session {name} has no windows whose contributing events are "
-                "all explicitly approved_benign; pending/manual-review events "
-                "and quarantined windows are excluded"
+                "explicitly approved for training"
             )
-
-        reviewed = replace(
-            loaded,
-            windows=tuple(loaded.windows[i] for i in approved_indices),
-            features=tuple(loaded.features[i] for i in approved_indices),
-            model_inputs=tuple(loaded.model_inputs[i] for i in approved_indices),
-        )
-        grouped_sessions[split].append(reviewed)
-
-        # A removed window creates a temporal gap. Build samples separately
-        # within each contiguous run so the sequence builder never bridges it.
-        run_start = 0
-        while run_start < len(approved_indices):
-            run_end = run_start + 1
-            while (
-                run_end < len(approved_indices)
-                and approved_indices[run_end] == approved_indices[run_end - 1] + 1
-            ):
-                run_end += 1
-            if run_end - run_start >= 2:
-                segment = replace(
-                    loaded,
-                    windows=tuple(loaded.windows[i] for i in approved_indices[run_start:run_end]),
-                    features=tuple(loaded.features[i] for i in approved_indices[run_start:run_end]),
-                    model_inputs=tuple(loaded.model_inputs[i] for i in approved_indices[run_start:run_end]),
-                )
-                sequence_report = build_sequence_samples(
-                    segment, stride_seconds=float(stride_seconds), split=split
-                )
-                grouped_samples[split].extend(sequence_report.samples)
-            run_start = run_end
+        grouped_samples[split].extend(eligible_samples)
 
         grouped_days[split].add(row["utc_date"])
 
@@ -326,6 +329,8 @@ def build_training_dataset(
             excluded_review_window_count=excluded_window_counts[name],
             approved_event_count=approved_event_counts[name],
             unapproved_event_count=unapproved_event_counts[name],
+            context_event_count=context_event_counts[name],
+            quarantined_event_count=quarantined_event_counts[name],
         )
 
     return TrainingDatasetBundle(

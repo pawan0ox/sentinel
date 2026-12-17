@@ -70,7 +70,53 @@ def test_loader_builds_full_capture_windows_and_preserves_quiet_tail(tmp_path):
     assert loaded.windows[-1].end == START + timedelta(seconds=130)
     assert loaded.windows[-1].events == ()
     assert loaded.features[-1].system.as_dict()["event_count"] == 0
-    assert loaded.model_inputs[-1].node_features == ()
+    quiet_mask = dict(zip(
+        loaded.features[-1].system.names,
+        loaded.features[-1].system.target_mask,
+    ))
+    assert quiet_mask["event_count"] is True
+    assert quiet_mask["category_count__network"] is True
+    # Quiet windows retain the point-in-time context graph; no new event
+    # targets does not mean the system graph has become empty.
+    quiet_input = loaded.model_inputs[-1]
+    previous_input = loaded.model_inputs[-2]
+    assert quiet_input.node_features
+    # The same context entities and topology persist, while age/time-offset
+    # features legitimately advance with the later window boundary.
+    assert quiet_input.node_keys == previous_input.node_keys
+    assert quiet_input.edge_index == previous_input.edge_index
+    assert len(quiet_input.node_features) == len(previous_input.node_features)
+    assert len(quiet_input.edge_features) == len(previous_input.edge_features)
+    assert quiet_input.node_features != previous_input.node_features
+
+
+def test_loader_does_not_leak_future_process_attributes_into_earlier_windows(tmp_path):
+    events = sample_events() + [
+        make_event(
+            EventType.PROCESS_CREATED, 75, pid=100, ppid=1, uid=1000,
+            process_name="worker-updated", target="/opt/worker",
+            metadata={
+                "starttime": 1000, "euid": 1000, "ruid": 1000,
+                "exe": "/opt/worker", "cmdline": "worker --updated",
+            },
+        ),
+    ]
+    session = write_session(tmp_path, events, duration=130)
+    loaded = load_session(session)
+
+    first_process = next(
+        node for node in loaded.windows[0].nodes
+        if node.key == "process:100:1000"
+    )
+    later_process = next(
+        node for node in loaded.windows[2].nodes
+        if node.key == "process:100:1000"
+    )
+
+    assert first_process.label == "worker"
+    assert first_process.attrs["exe"] == "/usr/bin/worker"
+    assert later_process.label == "worker-updated"
+    assert later_process.attrs["exe"] == "/opt/worker"
 
 
 def test_loader_sorts_events_by_timestamp_before_replay(tmp_path):
@@ -134,3 +180,14 @@ def test_loader_does_not_modify_raw_session_files(tmp_path):
     load_session(session)
     after = {path.name: path.read_bytes() for path in session.iterdir()}
     assert after == before
+
+
+def test_loader_can_discard_heavy_graph_windows_while_retaining_training_inputs(tmp_path):
+    session = write_session(tmp_path, sample_events(), duration=130)
+    full = load_session(session)
+    compact = load_session(session, retain_graph_windows=False)
+
+    assert len(full.windows) == len(compact.features) == len(compact.model_inputs) == 8
+    assert compact.windows == ()
+    assert compact.features == full.features
+    assert compact.model_inputs == full.model_inputs

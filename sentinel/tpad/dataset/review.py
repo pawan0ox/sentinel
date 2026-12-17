@@ -223,9 +223,11 @@ def load_review_window_selection(
     """Validate a review sidecar and select windows with explicit event approval.
 
     Human approvals live in sidecar_dir/approvals.json, separate from the
-    generated decisions and raw collection. A window is eligible only when
-    every event in its [start, end) interval is explicitly approved_benign.
-    Any window overlapping a verified quarantine interval is excluded.
+    generated decisions and raw collection. A non-empty window is eligible
+    only when every event in its [start, end) interval is explicitly
+    approved_benign. A fully captured empty window is eligible as a negative
+    observation because no unreviewed event occurred in that interval. Any
+    window overlapping a verified quarantine interval is excluded.
     """
     import hashlib
     import json
@@ -405,22 +407,34 @@ def load_review_window_selection(
     if not matched_quarantine and decision_quarantine_ids:
         raise ValueError(f"quarantined decisions have no matching quarantine manifest for {session_name}")
 
+    # Sort valid timestamps once, then advance monotonic window bounds.
+    # This avoids rescanning every source event for every overlapping window.
+    timed_event_ids = sorted(
+        (occurred, event["event_id"])
+        for event in events
+        if (occurred := _timestamp(event.get("timestamp"))) is not None
+    )
+    window_left = 0
+    window_right = 0
     approved_windows: list[int] = []
     excluded_windows: list[int] = []
     unapproved_event_ids: set[str] = set()
     for index, end in enumerate(ends):
         start = end - timedelta(seconds=window_seconds)
-        window_events = []
-        for event in events:
-            occurred = _timestamp(event.get("timestamp"))
-            if occurred is not None and start <= occurred < end:
-                window_events.append(event["event_id"])
-        # Empty windows contain no evidence to approve.  Treat them as
-        # ineligible rather than allowing Python's all([]) semantics (or an
-        # equivalent "no unapproved events" check) to fail open.
+        while window_left < len(timed_event_ids) and timed_event_ids[window_left][0] < start:
+            window_left += 1
+        if window_right < window_left:
+            window_right = window_left
+        while window_right < len(timed_event_ids) and timed_event_ids[window_right][0] < end:
+            window_right += 1
+        window_events = [
+            event_id for _, event_id in timed_event_ids[window_left:window_right]
+        ]
+        # A fully captured quiet window is a valid negative observation:
+        # it contains no unreviewed event to admit. Quarantine still excludes
+        # it, and any observed unapproved event keeps the window ineligible.
         if (
             index in quarantine_windows
-            or not window_events
             or any(event_id not in approved_ids for event_id in window_events)
         ):
             excluded_windows.append(index)
@@ -435,4 +449,71 @@ def load_review_window_selection(
         excluded_window_indices=tuple(excluded_windows),
         approved_event_count=len(approved_ids),
         unapproved_event_count=len(unapproved_event_ids),
+    )
+
+
+def _is_context_event(event: Any) -> bool:
+    """Allow process lifecycle and inode-attributed network events as graph context."""
+    event_type = getattr(getattr(event, "event_type", None), "value", "")
+    if event_type.startswith("process."):
+        return True
+    return (
+        event_type.startswith("network.")
+        and getattr(event, "pid", None) is not None
+        and getattr(event, "metadata", {}).get("attribution") == "fd_inode"
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class EventReviewSelection:
+    """Verified event and window allowlists for TPAD dataset construction."""
+    approved_event_ids: frozenset[str]
+    context_event_ids: frozenset[str]
+    quarantined_event_ids: frozenset[str]
+    approved_window_indices: tuple[int, ...]
+    excluded_window_indices: tuple[int, ...]
+    unapproved_event_count: int
+
+
+def load_event_review_selection(
+    session_dir: str, sidecar_dir: str, *, window_seconds: int = 60, stride_seconds: int = 10
+) -> EventReviewSelection:
+    """Validate sidecars and select approved targets, graph context, and quarantined IDs."""
+    import json
+    from pathlib import Path
+    from .loader import _read_events
+
+    directory = Path(session_dir).expanduser().resolve()
+    sidecar = Path(sidecar_dir).expanduser().resolve()
+    # Reuse the strict legacy validator for hashes, line alignment, approvals,
+    # and quarantine-manifest integrity. Its window result is not used here.
+    window_selection = load_review_window_selection(
+        str(directory), str(sidecar), window_seconds=window_seconds, stride_seconds=stride_seconds
+    )
+    events = _read_events(directory / "events.jsonl", 2_000_000)
+    decisions = [json.loads(line) for line in (sidecar / f"{directory.name}-decisions.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    approvals = json.loads((sidecar / "approvals.json").read_text(encoding="utf-8"))
+    session = approvals.get("sessions", {}).get(directory.name, {})
+    approved = frozenset(session.get("approved_benign_event_ids", []))
+    status = {row["event_id"]: row["status"] for row in decisions}
+    quarantined = frozenset(event_id for event_id, value in status.items() if value == QUARANTINED)
+    source_ids = {event.event_id for event in events}
+    if not approved or not approved.issubset(source_ids):
+        raise ValueError(f"session {directory.name} has no valid explicit benign approvals")
+    if approved & quarantined:
+        raise ValueError(f"approved and quarantined IDs overlap for {directory.name}")
+    # Attributed network events enrich the graph but never become reconstruction targets.
+    context = frozenset(
+        event.event_id for event in events
+        if event.event_id not in approved
+        and event.event_id not in quarantined
+        and _is_context_event(event)
+    )
+    return EventReviewSelection(
+        approved_event_ids=approved,
+        context_event_ids=context,
+        quarantined_event_ids=quarantined,
+        approved_window_indices=window_selection.approved_window_indices,
+        excluded_window_indices=window_selection.excluded_window_indices,
+        unapproved_event_count=window_selection.unapproved_event_count,
     )

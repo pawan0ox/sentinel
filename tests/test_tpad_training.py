@@ -17,6 +17,8 @@ from sentinel.tpad.encoder import EdgeAwareGraphSAGEEncoder
 from sentinel.tpad.model_input import CONFIDENCES, EDGE_RELATIONS, GraphModelInput
 from sentinel.tpad.objective import CombinedTPADObjective
 from sentinel.tpad.temporal import TemporalFeaturePredictor
+from sentinel.tpad.checkpoint import load_checkpoint
+from sentinel.tpad.normalization import FeatureNormalizer
 from sentinel.tpad.training import (
     TrainingConfig,
     resolve_device,
@@ -53,15 +55,17 @@ def _sample(split, offset=0):
         edge_feature_names=EDGE_NAMES,
         edge_features=(edge_row,),
         process_node_indices=MappingProxyType({"process:10:100": 0}),
+        edge_target_mask=(True,),
+        node_target_mask=((True, True), (True, True)),
     )
 
     def features(a, b):
         return NormalizedWindowFeatures(
             start=start,
             end=end,
-            system=FeatureVector(SYSTEM_NAMES, (a, b)),
+            system=FeatureVector(SYSTEM_NAMES, (a, b), (True, True)),
             processes=MappingProxyType({
-                "process:10:100": FeatureVector(PROCESS_NAMES, (a / 2, b / 2))
+                "process:10:100": FeatureVector(PROCESS_NAMES, (a / 2, b / 2), (True, True))
             }),
         )
 
@@ -262,3 +266,80 @@ def test_training_can_disable_checkpoint_file_and_still_restore_best_weights(
     assert history.best_epoch == 2
     assert history.checkpoint_path is None
     assert objective.training is False
+
+
+
+def test_checkpoint_loader_restores_weights_and_fitted_normalizers(tmp_path):
+    from dataclasses import replace
+
+    dataset = _dataset()
+    system_normalizer = FeatureNormalizer().fit((
+        FeatureVector(SYSTEM_NAMES, (0.1, 0.2)),
+        FeatureVector(SYSTEM_NAMES, (0.2, 0.3)),
+    ))
+    process_normalizer = FeatureNormalizer().fit((
+        FeatureVector(PROCESS_NAMES, (0.05, 0.1)),
+        FeatureVector(PROCESS_NAMES, (0.1, 0.15)),
+    ))
+    dataset = replace(
+        dataset,
+        system_normalizer=system_normalizer,
+        process_normalizer=process_normalizer,
+    )
+    checkpoint = tmp_path / "inference.pt"
+    trained = _objective()
+    train_tpad(
+        trained,
+        dataset,
+        TrainingConfig(device="cpu", epochs=1, checkpoint_path=checkpoint),
+    )
+
+    restored = _objective()
+    loaded = load_checkpoint(checkpoint, restored)
+
+    assert loaded.device == "cpu"
+    assert loaded.epoch == 1
+    assert loaded.system_normalizer.feature_names == SYSTEM_NAMES
+    assert loaded.process_normalizer.feature_names == PROCESS_NAMES
+    assert loaded.feature_schema["node"] == ("kind_process", "kind_file")
+    assert restored.training is False
+    for name, tensor in restored.state_dict().items():
+        assert torch.equal(tensor.cpu(), trained.state_dict()[name].cpu())
+
+
+def test_checkpoint_loader_rejects_legacy_or_incomplete_checkpoint(tmp_path):
+    checkpoint = tmp_path / "legacy.pt"
+    torch.save({"format_version": 1}, checkpoint)
+    with pytest.raises(ValueError, match="format version"):
+        load_checkpoint(checkpoint, _objective())
+
+
+def test_system_mode_checkpoint_loads_without_process_normalizer(tmp_path):
+    from dataclasses import replace
+
+    dataset = _dataset()
+    system_normalizer = FeatureNormalizer().fit((
+        FeatureVector(SYSTEM_NAMES, (0.1, 0.2)),
+        FeatureVector(SYSTEM_NAMES, (0.2, 0.3)),
+    ))
+    dataset = replace(
+        dataset,
+        system_normalizer=system_normalizer,
+        process_normalizer=None,
+        mode="system",
+    )
+    checkpoint = tmp_path / "system-only.pt"
+    trained = _objective()
+    train_tpad(
+        trained,
+        dataset,
+        TrainingConfig(device="cpu", epochs=1, checkpoint_path=checkpoint),
+    )
+
+    restored = _objective()
+    loaded = load_checkpoint(checkpoint, restored)
+
+    assert loaded.system_normalizer.feature_names == SYSTEM_NAMES
+    assert loaded.process_normalizer is None
+    assert loaded.feature_schema["process"] == PROCESS_NAMES
+    assert restored.training is False

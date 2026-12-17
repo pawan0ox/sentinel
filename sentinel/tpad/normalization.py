@@ -65,7 +65,7 @@ class TemporalFeatureTransformer:
                 values.append(log1p(value))
             else:
                 values.append(value)
-        return FeatureVector(vector.names, tuple(values))
+        return FeatureVector(vector.names, tuple(values), vector.target_mask)
 
     def to_dict(self) -> dict[str, object]:
         """Return the fixed transformation policy as JSON-compatible data."""
@@ -159,7 +159,7 @@ class FeatureNormalizer:
                 vector.values, self._means, self._scales
             )
         )
-        return FeatureVector(self._names, values)
+        return FeatureVector(self._names, values, vector.target_mask)
 
     def fit_transform(
         self, vectors: Sequence[FeatureVector]

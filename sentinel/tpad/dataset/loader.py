@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from bisect import bisect_left
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from math import floor
 from pathlib import Path
@@ -40,7 +40,9 @@ class LoadedSession:
 
     @property
     def window_count(self) -> int:
-        return len(self.windows)
+        # Compact training loads omit heavy graph snapshots but retain one
+        # feature/model-input record per chronological window.
+        return len(self.features)
 
 
 def _parse_timestamp(value: Any, field: str) -> datetime:
@@ -163,11 +165,17 @@ def load_session(
     max_events: int = 2_000_000,
     max_windows: int = 100_000,
     require_complete_quality: bool = True,
+    approved_event_ids: frozenset[str] | set[str] | None = None,
+    context_event_ids: frozenset[str] | set[str] = frozenset(),
+    quarantined_event_ids: frozenset[str] | set[str] = frozenset(),
+    retain_graph_windows: bool = True,
 ) -> LoadedSession:
     """Load one session without changing any source files.
 
-    Parsing a session does not approve it as benign or establish training
-    eligibility. External review and dataset preparation remain mandatory.
+    Without approval IDs, this remains an exploratory all-event loader.
+    Training orchestration supplies verified event-level allowlists: approved
+    events enter the temporal buffer, process lifecycle and inode-attributed network context events are replayed
+    for identity, and quarantined events are excluded from both.
     """
     directory = Path(session_dir).expanduser().resolve()
     if not directory.is_dir():
@@ -194,6 +202,28 @@ def load_session(
             "one or more event timestamps fall outside the manifest capture interval"
         )
 
+    all_ids = {event.event_id for event in events}
+    if approved_event_ids is not None:
+        approved_event_ids = frozenset(approved_event_ids)
+        context_event_ids = frozenset(context_event_ids)
+        quarantined_event_ids = frozenset(quarantined_event_ids)
+        if approved_event_ids & quarantined_event_ids or context_event_ids & quarantined_event_ids:
+            raise SessionLoadError("quarantined IDs cannot enter approved or context selections")
+        if approved_event_ids & context_event_ids:
+            raise SessionLoadError("approved and context selections must be disjoint")
+        if not (approved_event_ids | context_event_ids | quarantined_event_ids).issubset(all_ids):
+            raise SessionLoadError("review selection contains event IDs absent from source")
+        if not approved_event_ids:
+            raise SessionLoadError("approval-aware load requires at least one approved event")
+    else:
+        if context_event_ids or quarantined_event_ids:
+            raise SessionLoadError(
+                "context/quarantine selections require an explicit approved_event_ids set"
+            )
+        approved_event_ids = frozenset(all_ids)
+        context_event_ids = frozenset()
+        quarantined_event_ids = frozenset()
+
     retention_seconds = (ended_at - started_at).total_seconds() + window_seconds + 1
     buffer = TemporalEventBuffer(
         max_records=max_events,
@@ -206,14 +236,13 @@ def load_session(
     )
 
     for sequence, event in enumerate(events):
-        context.handle(event)
-        if not buffer.add(event, sequence):
-            raise SessionLoadError(
-                "temporal event buffer rejected an event; refusing partial load"
-            )
+        if event.event_id in approved_event_ids:
+            if not buffer.add(event, sequence):
+                raise SessionLoadError(
+                    "temporal event buffer rejected an approved event; refusing partial load"
+                )
 
     aggregates = buffer.snapshot()
-    context_snapshot = context.graph_snapshot()
     builder = TemporalGraphBuilder(
         window_seconds=float(window_seconds),
         stride_seconds=float(stride_seconds),
@@ -236,20 +265,57 @@ def load_session(
     windows: list[TemporalGraphWindow] = []
     features: list[TemporalWindowFeatures] = []
     model_inputs: list[GraphModelInput] = []
+    event_index = 0
+    # Sliding event bounds keep per-window target selection proportional to
+    # event-window overlap, rather than rescanning the full session per window.
+    window_left = 0
+    window_right = 0
 
     for end in ends:
+        # Advance the isolated context only through events strictly before
+        # this window's end. A final-session snapshot would leak later node
+        # attributes into earlier windows even when future edges are filtered.
+        while event_index < len(events) and events[event_index].timestamp < end:
+            event = events[event_index]
+            if event.event_id in approved_event_ids or event.event_id in context_event_ids:
+                context.handle(event)
+            event_index += 1
+        context_snapshot = context.graph_snapshot()
+        # Context-only events may contribute point-in-time graph structure.
+        # They are never added to the approved event buffer, so they cannot
+        # become reconstruction targets or affect event-count labels.
         start = end - timedelta(seconds=window_seconds)
         left = bisect_left(aggregate_times, start)
         right = bisect_left(aggregate_times, end)
+        while window_left < len(events) and events[window_left].timestamp < start:
+            window_left += 1
+        if window_right < window_left:
+            window_right = window_left
+        while window_right < len(events) and events[window_right].timestamp < end:
+            window_right += 1
+        window_target_event_ids = frozenset(
+            event.event_id
+            for event in events[window_left:window_right]
+            if event.event_id in approved_event_ids
+        )
         window = builder.build_window(
             aggregates[left:right],
             context_snapshot,
             start=start,
             end=end,
+            target_event_ids=window_target_event_ids,
         )
-        feature_set = extractor.extract(window)
+        # Only a truly empty raw-event interval is a verified quiet
+        # observation. A window with context-only/unapproved events is not
+        # treated as benign absence merely because its approved event buffer
+        # is empty.
+        feature_set = extractor.extract(
+            window,
+            supervise_empty_event_counts=(window_left == window_right),
+        )
         model_input = input_builder.build(window)
-        windows.append(window)
+        if retain_graph_windows:
+            windows.append(window)
         features.append(feature_set)
         model_inputs.append(model_input)
 

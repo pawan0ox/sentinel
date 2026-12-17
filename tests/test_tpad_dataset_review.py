@@ -85,7 +85,7 @@ def test_quarantine_windows_match_loader_epoch_alignment():
     ]
 
 
-def test_empty_windows_are_not_approved_without_human_event_approvals(tmp_path):
+def test_fully_captured_quiet_windows_are_eligible_but_unreviewed_activity_is_not(tmp_path):
     import hashlib
     import json
     from pathlib import Path
@@ -110,8 +110,9 @@ def test_empty_windows_are_not_approved_without_human_event_approvals(tmp_path):
         encoding="utf-8",
     )
 
-    # This event appears in some overlapping windows, leaving other windows
-    # empty. With no approvals.json, neither kind of window is eligible.
+    # This unreviewed event appears in some overlapping windows. Truly quiet
+    # windows remain valid negative observations; windows containing this
+    # event must remain excluded.
     event = {
         "event_id": "event-1",
         "event_type": "process.created",
@@ -152,8 +153,8 @@ def test_empty_windows_are_not_approved_without_human_event_approvals(tmp_path):
 
     assert selection.approved_event_count == 0
     assert selection.unapproved_event_count == 1
-    assert selection.approved_window_indices == ()
-    assert selection.excluded_window_indices
+    assert selection.approved_window_indices == (0, 7)
+    assert selection.excluded_window_indices == (1, 2, 3, 4, 5, 6)
 
 
 
@@ -238,3 +239,21 @@ def test_approvals_reject_events_outside_benign_candidate_status(tmp_path):
                 window_seconds=60,
                 stride_seconds=10,
             )
+
+
+def test_inode_attributed_network_events_are_context_only():
+    from sentinel.schema import EventType, SecurityEvent
+    from sentinel.tpad.dataset.review import _is_context_event
+
+    attributed = SecurityEvent(event_type=EventType.NETWORK_CONNECTION, pid=4321,
+                               source="network", target="203.0.113.10:443", metadata={"attribution": "fd_inode"})
+    unresolved = SecurityEvent(event_type=EventType.NETWORK_CONNECTION, pid=None,
+                               source="network", target="203.0.113.10:443", metadata={"attribution": "unresolved"})
+    weak = SecurityEvent(event_type=EventType.NETWORK_CONNECTION, pid=4321,
+                         source="network", target="203.0.113.10:443", metadata={"attribution": "none"})
+    process = SecurityEvent(event_type=EventType.PROCESS_CREATED, pid=4321, source="process", target="/usr/bin/curl")
+
+    assert _is_context_event(attributed)
+    assert not _is_context_event(unresolved)
+    assert not _is_context_event(weak)
+    assert _is_context_event(process)

@@ -118,3 +118,25 @@ def test_historical_window_excludes_future_context_nodes_and_edges():
                    and edge.timestamp >= at(60) for edge in window.edges)
     assert all(node.first_seen < window.end for node in window.nodes)
     assert all(edge.timestamp < window.end for edge in window.edges)
+
+
+def test_system_window_retains_context_graph_without_attributed_approved_events():
+    context = ContextEngine(max_process_nodes=1000)
+    context.handle(proc(100, 1, "worker", t=1, starttime=1000))
+    context.handle(proc(101, 100, "child", t=2, starttime=2000))
+    snapshot = context.graph_snapshot()
+
+    # An approved file event with no PID is a valid system-level target,
+    # but it must not be assigned to either process.
+    buffer = TemporalEventBuffer()
+    buffer.add(ev(EventType.FILE_MODIFIED, 5, target="/tmp/report"), 1)
+    window = TemporalGraphBuilder().build_window(
+        buffer.snapshot(), snapshot, start=at(0), end=at(60)
+    )
+
+    keys = {node.key for node in window.nodes}
+    assert "process:100:1000" in keys
+    assert "process:101:2000" in keys
+    assert window.process_subgraphs == {}
+    assert window.events[0].process_key is None
+    assert any(edge.relation == "spawned" for edge in window.edges)
