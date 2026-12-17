@@ -20,6 +20,25 @@ const num = new Intl.NumberFormat('en-US')
 const value = x => x == null ? 'Unavailable' : typeof x === 'number' ? num.format(x) : x
 const time = stamp => stamp ? new Date(stamp).toLocaleTimeString([], { hour12: false }) : 'Unavailable'
 const titleCase = text => text?.replaceAll('_', ' ') ?? 'Unknown'
+
+// Map the backend's canonical scoring bands into three presentation levels.
+// This is display-only: it does not alter scoring, detections, or policy.
+function threatClassification(score) {
+  if (!score || typeof score.total !== 'number' || !Number.isFinite(score.total)) {
+    return { label: 'UNRATED', kind: 'risk-unknown' }
+  }
+  switch (score.band) {
+    case 'normal': return { label: 'LOW', kind: 'risk-low' }
+    case 'suspicious': return { label: 'MEDIUM', kind: 'risk-medium' }
+    case 'high_risk':
+    case 'critical': return { label: 'HIGH', kind: 'risk-high' }
+    default: return { label: 'UNRATED', kind: 'risk-unknown' }
+  }
+}
+function ThreatLevel({ score }) {
+  const risk = threatClassification(score)
+  return <Pill kind={risk.kind}>{risk.label}</Pill>
+}
 const linkIncident = id => '#/incident/' + encodeURIComponent(id)
 const exactKey = /^process:([1-9][0-9]*):([0-9]+)$/
 const eventKinds = ['process.created', 'process.observed', 'process.exited', 'privilege.change', 'file.created', 'file.modified',
@@ -101,10 +120,11 @@ function Identity({ identity, label }) {
 
 function IncidentsTable({ rows }) {
   if (!rows.length) return <Empty>No incidents in this view.</Empty>
-  return <Table headers={['Incident', 'Severity', 'Risk score', 'Status', 'Updated']}>
+  return <Table headers={['Incident', 'Threat level', 'Threat score', 'Status', 'Updated']}>
     {rows.map(row => <tr key={row.incident_id}>
       <td><a className="row-title" href={linkIncident(row.incident_id)}>{row.title}</a><small>{row.rule_ids.join(' · ')}</small></td>
-      <td><Pill kind={row.severity} /></td><td className="metric">{value(row.score?.total)}</td>
+      <td><ThreatLevel score={row.score} /></td>
+      <td className="metric">{row.score?.total == null ? 'Unavailable' : Number(row.score.total).toFixed(1)}</td>
       <td><Pill kind={row.status} /></td><td>{time(row.updated_at)}</td>
     </tr>)}
   </Table>
@@ -307,10 +327,17 @@ function Incident({ id, token, managed }) {
       <PageTitle title={i.title} description={'Incident ' + i.incident_id} action={<Pill kind={i.status} />} />
       <div className="split">
         <Panel title="Incident assessment">
-          <Details entries={[['Risk score', i.score?.total], ['Risk band', titleCase(i.score?.band)],
-            ['Rule severity', i.detections?.[0]?.severity], ['Evidence confidence', i.confidence == null ? null : i.confidence.toFixed(2)],
+          <div className="risk-assessment">
+            <div><span className="subtle">Threat classification</span><ThreatLevel score={i.score} /></div>
+            <div className="risk-score">
+              <span className="subtle">Threat score</span>
+              <strong className="metric">{i.score?.total == null ? 'Unavailable' : Number(i.score.total).toFixed(1)}</strong>
+              <small>Evidence-based score · backend band: {titleCase(i.score?.band)}</small>
+            </div>
+          </div>
+          <Details entries={[['Rule severity', i.detections?.[0]?.severity], ['Evidence confidence', i.confidence == null ? null : i.confidence.toFixed(2)],
             ['Exact anchor', <Identity identity={i.anchor_key} />], ['User ID', i.uid]]} />
-          <p className="subtle">Confidence describes supporting evidence. Risk scores are heuristic.</p>
+          <p className="subtle">LOW maps to the normal scoring band, MEDIUM to suspicious, and HIGH to high-risk or critical. The display mapping does not change the scorer or policy thresholds. Confidence describes supporting evidence; it is not the threat score.</p>
         </Panel>
         <Panel title="Context and evidence"><Graph graph={i.context_graph} root={i.anchor_key} /></Panel>
       </div>
