@@ -405,16 +405,29 @@ def load_review_window_selection(
     if not matched_quarantine and decision_quarantine_ids:
         raise ValueError(f"quarantined decisions have no matching quarantine manifest for {session_name}")
 
+    # Sort valid timestamps once, then advance monotonic window bounds.
+    # This avoids rescanning every source event for every overlapping window.
+    timed_event_ids = sorted(
+        (occurred, event["event_id"])
+        for event in events
+        if (occurred := _timestamp(event.get("timestamp"))) is not None
+    )
+    window_left = 0
+    window_right = 0
     approved_windows: list[int] = []
     excluded_windows: list[int] = []
     unapproved_event_ids: set[str] = set()
     for index, end in enumerate(ends):
         start = end - timedelta(seconds=window_seconds)
-        window_events = []
-        for event in events:
-            occurred = _timestamp(event.get("timestamp"))
-            if occurred is not None and start <= occurred < end:
-                window_events.append(event["event_id"])
+        while window_left < len(timed_event_ids) and timed_event_ids[window_left][0] < start:
+            window_left += 1
+        if window_right < window_left:
+            window_right = window_left
+        while window_right < len(timed_event_ids) and timed_event_ids[window_right][0] < end:
+            window_right += 1
+        window_events = [
+            event_id for _, event_id in timed_event_ids[window_left:window_right]
+        ]
         # A fully captured quiet window is a valid negative observation:
         # it contains no unreviewed event to admit. Quarantine still excludes
         # it, and any observed unapproved event keeps the window ineligible.
