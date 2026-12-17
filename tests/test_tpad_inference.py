@@ -55,6 +55,32 @@ def test_inference_reconstructs_graph_and_predicts_next_window_without_targets()
     assert objective.training is False
 
 
+def test_missing_review_masks_match_training_fail_closed_behavior():
+    objective = _objective()
+    sample = _sample("test")
+    unreviewed_graph = replace(
+        sample.current_input, node_target_mask=None, edge_target_mask=None
+    )
+    unreviewed_sample = replace(
+        sample,
+        current_input=unreviewed_graph,
+        target_input=unreviewed_graph,
+    )
+
+    training_result = objective(unreviewed_sample)
+    inference_result = infer_window(objective, unreviewed_graph)
+
+    assert training_result["node_target_count"].item() == 0
+    assert training_result["edge_target_count"].item() == 0
+    assert not inference_result.node_target_mask.any()
+    assert not inference_result.edge_target_mask.any()
+    assert inference_result.node_target_mask.shape == inference_result.node_reconstruction.shape
+    assert inference_result.edge_target_mask.shape == (len(inference_result.edge_index),)
+    # Both paths preserve temporal forecasting; only graph reconstruction is gated.
+    assert training_result["system_target_count"].item() > 0
+    assert torch.isfinite(inference_result.temporal_prediction.system_features).all()
+
+
 def test_inference_uses_exact_training_encoder_preprocessing():
     objective = _objective()
     objective.node_binary_mask = torch.tensor([True, False])
