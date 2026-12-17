@@ -180,9 +180,12 @@ class TemporalFeatureExtractor:
             "unattributed_event_count", "event_rate_per_second",
             "unique_source_count",
         }
-        has_approved_events = total_events > 0
+        # Event-derived count features are observable even in a quiet,
+        # fully captured window: their correct target is zero. Training
+        # orchestration separately gates windows through human review and
+        # quarantine selection, so this mask does not approve events.
         target_mask = tuple(
-            has_approved_events and (
+            (
                 name in always_supervised_event_features
                 or (
                     name in {"mean_inter_aggregate_seconds",
@@ -194,15 +197,9 @@ class TemporalFeatureExtractor:
                     name == "mean_repeat_interval_seconds"
                     and bool(repeat_intervals)
                 )
-                or (
-                    name in {"unique_file_target_count", "unique_network_target_count"}
-                    and values[name] > 0
-                )
-                or (
-                    (name.startswith("event_type_count__")
-                     or name.startswith("category_count__"))
-                    and values[name] > 0
-                )
+                or name in {"unique_file_target_count", "unique_network_target_count"}
+                or name.startswith("event_type_count__")
+                or name.startswith("category_count__")
             )
             for name in names
         )
