@@ -190,6 +190,7 @@ class CombinedTPADObjective(nn.Module):
             self.prepare_encoder_inputs(graph)
         )
         device = encoder_nodes.device
+        dtype = nodes.dtype
         confidence_start = len(EDGE_RELATIONS)
         time_index = confidence_start + len(CONFIDENCES)
         embeddings = self.encoder(
