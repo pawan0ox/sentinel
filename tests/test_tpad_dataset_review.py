@@ -85,7 +85,7 @@ def test_quarantine_windows_match_loader_epoch_alignment():
     ]
 
 
-def test_empty_windows_are_not_approved_without_human_event_approvals(tmp_path):
+def test_fully_captured_quiet_windows_are_eligible_but_unreviewed_activity_is_not(tmp_path):
     import hashlib
     import json
     from pathlib import Path
@@ -110,8 +110,9 @@ def test_empty_windows_are_not_approved_without_human_event_approvals(tmp_path):
         encoding="utf-8",
     )
 
-    # This event appears in some overlapping windows, leaving other windows
-    # empty. With no approvals.json, neither kind of window is eligible.
+    # This unreviewed event appears in some overlapping windows. Truly quiet
+    # windows remain valid negative observations; windows containing this
+    # event must remain excluded.
     event = {
         "event_id": "event-1",
         "event_type": "process.created",
@@ -152,8 +153,8 @@ def test_empty_windows_are_not_approved_without_human_event_approvals(tmp_path):
 
     assert selection.approved_event_count == 0
     assert selection.unapproved_event_count == 1
-    assert selection.approved_window_indices == ()
-    assert selection.excluded_window_indices
+    assert selection.approved_window_indices == (0, 7)
+    assert selection.excluded_window_indices == (1, 2, 3, 4, 5, 6)
 
 
 
