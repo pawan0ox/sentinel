@@ -1,6 +1,40 @@
+from dataclasses import replace
+from types import MappingProxyType
+
 import pytest
 
-from sentinel.tpad.memory_training import bounded_sample_indices
+from sentinel.tpad.memory_training import (
+    bounded_sample_indices,
+    train_tpad_memory_safe,
+)
+from sentinel.tpad.training import TrainingConfig
+from tests.test_tpad_training import _dataset, _objective
+
+
+def _without_eligible_supervision(sample):
+    target_system = replace(
+        sample.target_features.system,
+        target_mask=(False,) * len(sample.target_features.system.names),
+    )
+    target_processes = MappingProxyType({
+        key: replace(vector, target_mask=(False,) * len(vector.names))
+        for key, vector in sample.target_features.processes.items()
+    })
+    target_features = replace(
+        sample.target_features,
+        system=target_system,
+        processes=target_processes,
+    )
+    graph = replace(
+        sample.current_input,
+        node_target_mask=(False,) * len(sample.current_input.node_keys),
+        edge_target_mask=(False,) * len(sample.current_input.edge_index),
+    )
+    return replace(
+        sample,
+        target_features=target_features,
+        current_input=graph,
+    )
 
 
 def test_bounded_indices_returns_all_when_under_limit():
@@ -27,3 +61,35 @@ def test_bounded_indices_empty_split():
 def test_bounded_indices_rejects_invalid_limits(total, limit):
     with pytest.raises(ValueError):
         bounded_sample_indices(total, limit)
+
+
+def test_memory_safe_training_rejects_train_split_without_reviewed_targets():
+    dataset = _dataset()
+    train = replace(
+        dataset.train,
+        samples=tuple(_without_eligible_supervision(sample)
+                      for sample in dataset.train.samples),
+    )
+    invalid = replace(dataset, train=train)
+
+    with pytest.raises(ValueError, match="training split contains no samples"):
+        train_tpad_memory_safe(
+            _objective(), invalid,
+            TrainingConfig(device="cpu", epochs=1, checkpoint_path=None),
+        )
+
+
+def test_memory_safe_training_rejects_validation_split_without_reviewed_targets():
+    dataset = _dataset()
+    validation = replace(
+        dataset.validation,
+        samples=tuple(_without_eligible_supervision(sample)
+                      for sample in dataset.validation.samples),
+    )
+    invalid = replace(dataset, validation=validation)
+
+    with pytest.raises(ValueError, match="validation split contains no samples"):
+        train_tpad_memory_safe(
+            _objective(), invalid,
+            TrainingConfig(device="cpu", epochs=1, checkpoint_path=None),
+        )
