@@ -25,6 +25,10 @@ def test_inference_reconstructs_graph_and_predicts_next_window_without_targets()
     assert result.edge_relation_logits.shape == (1, len(EDGE_RELATIONS))
     assert result.edge_confidence_logits.shape == (1, len(CONFIDENCES))
     assert result.edge_time_offsets.shape == (1, 1)
+    assert result.node_target_mask.shape == (2, 2)
+    assert result.edge_target_mask.shape == (1,)
+    assert torch.equal(result.node_target_mask, torch.tensor(sample.current_input.node_target_mask))
+    assert torch.equal(result.edge_target_mask, torch.tensor(sample.current_input.edge_target_mask))
     assert result.temporal_prediction.system_features.shape == (2,)
     assert set(result.temporal_prediction.process_features) == {"process:10:100"}
     assert result.temporal_prediction.process_features["process:10:100"].shape == (2,)
@@ -104,6 +108,25 @@ def test_inference_handles_empty_edge_graph():
     assert result.edge_confidence_logits.shape == (0, len(CONFIDENCES))
     assert result.edge_time_offsets.shape == (0, 1)
     assert result.node_reconstruction.shape == (2, 2)
+    assert result.node_target_mask.shape == (2, 2)
+    assert result.edge_target_mask.shape == (0,)
+
+
+def test_inference_rejects_checkpoint_feature_order_mismatch():
+    objective = _objective()
+    graph = _sample("test").current_input
+    objective.expected_feature_schema = {
+        "node": tuple(graph.node_feature_names),
+        "edge": tuple(graph.edge_feature_names),
+        "system": ("feature_a", "feature_b"),
+        "process": ("process_a", "process_b"),
+    }
+    reordered = replace(
+        graph,
+        node_feature_names=tuple(reversed(graph.node_feature_names)),
+    )
+    with pytest.raises(ValueError, match="node feature schema does not match the loaded checkpoint"):
+        infer_window(objective, reordered)
 
 
 def test_inference_rejects_wrong_model_and_graph_types():
@@ -147,5 +170,6 @@ def test_saved_checkpoint_runs_end_to_end_inference(tmp_path):
     result = infer_window(restored, _sample("test").current_input)
 
     assert loaded.epoch == 1
+    assert restored.expected_feature_schema == loaded.feature_schema
     assert result.node_reconstruction.shape == (2, 2)
     assert result.temporal_prediction.system_features.shape == (2,)
