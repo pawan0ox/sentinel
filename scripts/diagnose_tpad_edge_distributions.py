@@ -127,9 +127,11 @@ def analyze_split(split: Any) -> dict[str, Any]:
                 future_or_out_of_window_edges += 1
                 continue
 
+            # Missing review metadata must never imply benign approval.
+            # Match the production objective's fail-closed supervision policy.
             is_target = (
                 explicit_target_mask[edge_index]
-                if explicit_target_mask is not None else True
+                if explicit_target_mask is not None else False
             )
             if not is_target:
                 current_context_only_edges += 1
