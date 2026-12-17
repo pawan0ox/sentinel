@@ -64,8 +64,10 @@ def train_tpad_memory_safe(
     """Train with one graph/autograd tape at a time and bounded split sampling.
 
     Set config.batch_size=1. The cap is applied deterministically across the
-    entire chronological split, avoiding a first-N-only time bias. Validation
-    is performed under no_grad. The test split is never accessed.
+    entire chronological split, avoiding a first-N-only time bias. Samples
+    without eligible reviewed supervision are skipped, matching the standard
+    trainer. Validation is performed under no_grad. The test split is never
+    accessed.
     """
     if not isinstance(objective, CombinedTPADObjective):
         raise TypeError("objective must be a CombinedTPADObjective")
@@ -120,25 +122,52 @@ def train_tpad_memory_safe(
             random.Random(config.seed + epoch).shuffle(epoch_indices)
 
         train_totals: dict[str, float] = {}
+        active_train_count = 0
         for index in epoch_indices:
             optimizer.zero_grad(set_to_none=True)
             losses = objective(train_samples[index])
             values = _loss_values(losses)
+            if values.get("supervision_target_count", 1.0) <= 0:
+                del losses
+                continue
             losses["total"].backward()
             optimizer.step()
             _accumulate(train_totals, values)
+            active_train_count += 1
             del losses
 
-        train_metrics = _mean_metrics(train_totals, len(epoch_indices))
+        if active_train_count == 0:
+            raise ValueError(
+                "training split contains no samples with eligible supervision targets"
+            )
+        train_metrics = _mean_metrics(train_totals, active_train_count)
+        train_metrics["active_sample_count"] = float(active_train_count)
+        train_metrics["skipped_unreviewed_sample_count"] = float(
+            len(epoch_indices) - active_train_count
+        )
 
         objective.eval()
         validation_totals: dict[str, float] = {}
+        active_validation_count = 0
         with torch.no_grad():
             for index in validation_indices:
                 values = _loss_values(objective(validation_samples[index]))
+                if values.get("supervision_target_count", 1.0) <= 0:
+                    continue
                 _accumulate(validation_totals, values)
+                active_validation_count += 1
 
-        validation_metrics = _mean_metrics(validation_totals, len(validation_indices))
+        if active_validation_count == 0:
+            raise ValueError(
+                "validation split contains no samples with eligible supervision targets"
+            )
+        validation_metrics = _mean_metrics(
+            validation_totals, active_validation_count
+        )
+        validation_metrics["active_sample_count"] = float(active_validation_count)
+        validation_metrics["skipped_unreviewed_sample_count"] = float(
+            len(validation_indices) - active_validation_count
+        )
         validation_loss = validation_metrics["total"]
         history.append(EpochMetrics(
             epoch=epoch,
