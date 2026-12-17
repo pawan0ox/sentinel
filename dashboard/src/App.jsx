@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { Tpad } from './Tpad.jsx'
 import { api } from './api.js'
 import { BehaviourEvidence } from './BehaviourEvidence.js'
 import { ResponseReview } from './ResponseReview.js'
@@ -6,7 +7,7 @@ import { ResponseReview } from './ResponseReview.js'
 const routes = [
   ['', 'Overview', 'tiles'], ['events', 'Live events', 'pulse'], ['incidents', 'Incidents', 'shield'],
   ['process', 'Process investigation', 'tree'], ['policy', 'Policy & response', 'file'],
-  ['health', 'Runtime health', 'heart'], ['configuration', 'Configuration', 'settings'],
+  ['health', 'Runtime health', 'heart'], ['tpad', 'TPAD analytics', 'tree'], ['configuration', 'Configuration', 'settings'],
 ]
 const icons = {
   tiles: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -489,7 +490,7 @@ export default function App() {
           '': <Overview token={token} />, events: <Events token={token} />, incidents: <Incidents token={token} />,
           incident: arg1 ? <Incident key={arg1} id={arg1} token={token} managed={secured} /> : <Empty>Select an incident.</Empty>,
           process: <Process key={String(arg1) + ':' + arg2} token={token} pid={arg1} start={arg2} />,
-          policy: <Policy token={token} />, health: <Health token={token} />,
+          policy: <Policy token={token} />, health: <Health token={token} />, tpad: <Tpad token={token} />,
           configuration: <Configuration token={token} health={health} />,
         }[route] || <Empty>View unavailable.</Empty>)}
       </main>
