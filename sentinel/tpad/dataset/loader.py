@@ -287,10 +287,16 @@ def load_session(
         start = end - timedelta(seconds=window_seconds)
         left = bisect_left(aggregate_times, start)
         right = bisect_left(aggregate_times, end)
+        while window_left < len(events) and events[window_left].timestamp < start:
+            window_left += 1
+        if window_right < window_left:
+            window_right = window_left
+        while window_right < len(events) and events[window_right].timestamp < end:
+            window_right += 1
         window_target_event_ids = frozenset(
-            event.event_id for event in events
+            event.event_id
+            for event in events[window_left:window_right]
             if event.event_id in approved_event_ids
-            and start <= event.timestamp < end
         )
         window = builder.build_window(
             aggregates[left:right],
