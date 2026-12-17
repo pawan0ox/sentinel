@@ -78,7 +78,7 @@ def test_memory_safe_training_rejects_train_split_without_reviewed_targets():
     with pytest.raises(ValueError, match="training split contains no samples"):
         train_tpad_memory_safe(
             _objective(), invalid,
-            TrainingConfig(device="cpu", epochs=1, checkpoint_path=None),
+            TrainingConfig(device="cpu", epochs=1, batch_size=1, checkpoint_path=None),
         )
 
 
@@ -94,5 +94,5 @@ def test_memory_safe_training_rejects_validation_split_without_reviewed_targets(
     with pytest.raises(ValueError, match="validation split contains no samples"):
         train_tpad_memory_safe(
             _objective(), invalid,
-            TrainingConfig(device="cpu", epochs=1, checkpoint_path=None),
+            TrainingConfig(device="cpu", epochs=1, batch_size=1, checkpoint_path=None),
         )
