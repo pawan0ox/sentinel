@@ -23,6 +23,8 @@ class TPADInferenceOutput:
     edge_relation_logits: torch.Tensor
     edge_confidence_logits: torch.Tensor
     edge_time_offsets: torch.Tensor
+    node_target_mask: torch.Tensor
+    edge_target_mask: torch.Tensor
     temporal_prediction: TemporalPrediction
 
 
@@ -66,6 +68,29 @@ def infer_window(
         embeddings, graph.process_node_indices
     )
 
+    # Masks are aligned row-for-row with the returned reconstruction tensors.
+    # Missing review metadata is treated conservatively as unsupervised, never
+    # as implicit approval. Edge evidence must also lie inside this window.
+    node_target_mask = (
+        torch.as_tensor(graph.node_target_mask, dtype=torch.bool, device=device)
+        if graph.node_target_mask is not None
+        else torch.zeros_like(node_reconstruction, dtype=torch.bool)
+    )
+    if graph.edge_target_mask is None:
+        approved_edge_mask = torch.zeros(
+            (len(graph.edge_index),), dtype=torch.bool, device=device
+        )
+    else:
+        approved_edge_mask = torch.as_tensor(
+            graph.edge_target_mask, dtype=torch.bool, device=device
+        )
+    edge_time_index = len(EDGE_RELATIONS) + len(CONFIDENCES)
+    raw_edge_times = torch.as_tensor(
+        graph.edge_features, dtype=torch.float32, device=device
+    )[:, edge_time_index]
+    window_seconds = (graph.end - graph.start).total_seconds()
+    edge_target_mask = approved_edge_mask & (raw_edge_times >= 0.0) & (raw_edge_times < window_seconds)
+
     outputs = (
         node_reconstruction,
         edge_relation_logits,
@@ -86,6 +111,8 @@ def infer_window(
         edge_relation_logits=edge_relation_logits.detach(),
         edge_confidence_logits=edge_confidence_logits.detach(),
         edge_time_offsets=edge_time_offsets.detach(),
+        node_target_mask=node_target_mask.detach(),
+        edge_target_mask=edge_target_mask.detach(),
         temporal_prediction=TemporalPrediction(
             system_features=temporal_prediction.system_features.detach(),
             process_features={
