@@ -28,9 +28,18 @@ REQUIRED_COLUMNS = {
 
 
 def _prefix(value: Any) -> str:
+    """Return a bounded identifier-format bucket, never a raw opaque ID."""
+    import re
+
     if not isinstance(value, str) or not value:
         return "<invalid>"
-    return value.split("_", 1)[0]
+    if re.fullmatch(r"[0-9a-fA-F]{64}", value):
+        return "64-char-hex"
+    if re.fullmatch(r"[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}", value):
+        return "uuid-like"
+    if "_" in value:
+        return "delimited:" + value.split("_", 1)[0][:40]
+    return "unclassified"
 
 
 def _iso_ns(value: int | None) -> str | None:
@@ -84,7 +93,7 @@ def audit(source: Path, *, batch_size: int, check_unique_ids: bool) -> dict[str,
         "limitations": [
             "This audit does not establish benign/malicious labels.",
             "This flattened edge export does not by itself provide complete process, file, and socket node attributes.",
-            "Node identifier prefixes are reported as observed strings; they are not treated as verified entity types.",
+            "Node identifier formats are summarized into bounded buckets; they are not treated as verified entity types.",
             "No PID, PPID, UID, executable path, or process attribution is fabricated.",
             "Passing this audit does not prove that every THEIA operation maps losslessly to Sentinel SecurityEvent semantics.",
         ],
