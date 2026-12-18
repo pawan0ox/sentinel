@@ -1,0 +1,28 @@
+# Isolated local incident-engine demonstration profile.
+# Synthetic ingress is enabled only for explicitly marked, same-user test events.
+# Enforcement remains audit-only; no process is blocked or modified.
+collectors:
+  poll_interval_seconds: 0.25
+  process_events:
+    enabled: true
+  file:
+    enabled: false
+detection:
+  behaviour:
+    enabled: true
+  include_loopback_as_external: true
+policy:
+  evidence:
+    enabled: false
+  enforcement:
+    mode: audit
+storage:
+  path: ~/.local/share/sentinel/sentinel.db
+  store_baseline_events: true
+api:
+  host: 127.0.0.1
+  port: 8765
+synthetic_ingress:
+  enabled: true
+  socket_path: ~/.local/share/sentinel/synthetic-ingress.sock
+  max_event_bytes: 65536
