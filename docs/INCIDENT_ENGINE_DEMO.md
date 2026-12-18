@@ -56,3 +56,23 @@ Policy remains `audit`. No containment action is performed. The demo profile
 uses the same SQLite database as `phase6-local.yaml`, so the incident appears
 in the existing dashboard. Do not run the demo script against an unrelated
 runtime profile.
+
+## Background and low-suspicion comparison
+
+Before the medium-suspicion SEN-105 chain, run one of these in Terminal 3:
+
+```bash
+python scripts/create_baseline_demo.py background
+```
+
+This submits one acceptable process event with a normal executable path.
+
+Then optionally run:
+
+```bash
+python scripts/create_baseline_demo.py low_suspicion
+```
+
+This submits one explicitly synthetic process event whose simulated executable path is under `/tmp`, but provides no correlated outbound connection, sensitive file writes, parent-service chain, or privilege change. The expected result is no incident: one weak indicator alone is not a behavioural chain.
+
+These are labelled synthetic scenarios. They do not prove the host actually executed that path. The script checks that no new incident appears after the single event. Existing incidents are not deleted or reset.
