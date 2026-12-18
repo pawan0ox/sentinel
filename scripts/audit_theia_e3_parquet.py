@@ -49,7 +49,14 @@ def audit(source: Path, *, batch_size: int, check_unique_ids: bool) -> dict[str,
             "pyarrow is required; install with: python -m pip install 'pyarrow>=18'"
         ) from exc
 
-    files = [source] if source.is_file() else sorted(source.rglob("*.parquet"))
+    if source.is_file():
+        files = [source]
+    else:
+        parquet_files = sorted(source.rglob("*.parquet"))
+        # The mirror contains several companion node/label tables. This
+        # preflight validates the flattened edge event table only.
+        event_tables = [path for path in parquet_files if path.name == "event_table.parquet"]
+        files = event_tables if event_tables else parquet_files
     files = [path for path in files if path.is_file() and path.suffix.lower() == ".parquet"]
     if not files:
         raise ValueError(f"no Parquet files found under: {source}")
