@@ -167,6 +167,19 @@ def audit(root: Path, memory_limit: str = "4GB", threads: int = 4) -> dict[str, 
                 SELECT 1 FROM events e WHERE UPPER(e.event_uuid) = UPPER(l.edge_uuid)
               )) AS matched_event_rows
             FROM edge_labels l GROUP BY 1 ORDER BY 1"""),
+        "unmatched_by_attack_chain": rows("""SELECT l.attack_chain, COUNT(*) AS unmatched_rows
+            FROM edge_labels l
+            WHERE NOT EXISTS (SELECT 1 FROM events e WHERE UPPER(e.event_uuid) = UPPER(l.edge_uuid))
+            GROUP BY 1 ORDER BY 1"""),
+        "unmatched_examples": rows("""SELECT l.attack_chain, l.edge_uuid, l.vertex_uuid, l.vertex_label
+            FROM edge_labels l
+            WHERE NOT EXISTS (SELECT 1 FROM events e WHERE UPPER(e.event_uuid) = UPPER(l.edge_uuid))
+            ORDER BY l.attack_chain, l.edge_uuid LIMIT 25"""),
+        "duplicate_chain_edge_examples": rows("""SELECT attack_chain, UPPER(edge_uuid) AS edge_uuid,
+                COUNT(*) AS rows, COUNT(DISTINCT UPPER(vertex_uuid)) AS distinct_vertices,
+                COUNT(DISTINCT vertex_label) AS distinct_vertex_labels
+            FROM edge_labels GROUP BY 1,2 HAVING COUNT(*) > 1
+            ORDER BY rows DESC, attack_chain, edge_uuid LIMIT 25"""),
     }
 
     report["mapping_status"] = "PASS" if (
