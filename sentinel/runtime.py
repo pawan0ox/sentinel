@@ -257,7 +257,13 @@ class SentinelRuntime:
                 }
                 registry = collector.registry or registry
         if registry is not None:
-            result["registry"] = registry.snapshot()
+            result["registry"] = {
+                **registry.snapshot(),
+                # Expose the generation used to qualify process identity in the live
+                # contextual detector. Synthetic integration clients must use this
+                # exact value rather than guessing across a reported continuity gap.
+                "continuity_generation": registry.continuity_generation(),
+            }
         return result
 
     def ingest(self, events: Iterable[SecurityEvent]) -> int:
