@@ -119,11 +119,15 @@ def main() -> int:
             "Start Sentinel with config/phase6-incident-demo.yaml."
         )
 
-    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
-        client.settimeout(3)
-        client.connect(str(SOCKET_PATH))
-        process_reply = send_event(client, process_event, provenance)
-        network_reply = send_event(client, network_event, provenance)
+    # The ingress server accepts exactly one newline-delimited event per connection.
+    def submit(event: dict) -> dict:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            client.settimeout(3)
+            client.connect(str(SOCKET_PATH))
+            return send_event(client, event, provenance)
+
+    process_reply = submit(process_event)
+    network_reply = submit(network_event)
 
     print("Accepted by synthetic ingress:")
     print("  process.created:", process_reply["event_id"])
