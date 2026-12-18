@@ -140,7 +140,13 @@ def main() -> int:
         for row in get_json("/api/incidents"):
             if RULE_ID in row.get("rule_ids", []):
                 detail = get_json(f"/api/incidents/{row['incident_id']}")
-                if run_id in json.dumps(detail):
+                evidence_ids = {event.get("event_id") for event in detail.get("events", [])}
+                synthetic_evidence = any(
+                    event.get("metadata", {}).get("synthetic") is True
+                    for event in detail.get("events", [])
+                )
+                if ({process_reply["event_id"], network_reply["event_id"]} <= evidence_ids
+                        and synthetic_evidence):
                     incident = detail
                     break
         if incident:
