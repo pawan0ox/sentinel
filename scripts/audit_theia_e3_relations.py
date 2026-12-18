@@ -36,9 +36,15 @@ def audit(root: Path, memory_limit: str = "4GB", threads: int = 4) -> dict[str, 
     if missing:
         raise FileNotFoundError("Missing THEIA E3 tables: " + ", ".join(missing))
 
+    import re
+    if not re.fullmatch(r"[1-9][0-9]*(?:KB|MB|GB|TB)", memory_limit, re.IGNORECASE):
+        raise ValueError("memory-limit must look like 4GB or 2048MB")
+    if threads < 1 or threads > 64:
+        raise ValueError("threads must be between 1 and 64")
+
     con = duckdb.connect()
-    con.execute("SET memory_limit = ?", [memory_limit])
-    con.execute("SET threads = ?", [threads])
+    con.execute(f"SET memory_limit = '{memory_limit}'")
+    con.execute(f"SET threads = {threads}")
     p = {key: sql_path(root / name) for key, name in FILES.items()}
 
     con.execute(f"CREATE VIEW events AS SELECT * FROM read_parquet({p['events']})")
