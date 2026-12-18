@@ -73,7 +73,16 @@ collector and not by replaying benchmark rows into the production event bus.
 ## What this commit adds
 
 `scripts/audit_theia_e3_parquet.py` is a read-only structural preflight for the
-flattened Parquet mirror. It streams row batches, reports schema, operation and
+flattened Parquet mirror. Opaque 64-character hexadecimal identifiers are
+summarized as a bounded `64-char-hex` bucket rather than emitted as millions of
+unique keys.
+
+`scripts/audit_theia_e3_relations.py` is a separate full-table identity and
+REAPr relationship audit. It uses DuckDB to query all six Parquet tables in
+place, checks event endpoint `hash_id`/`index_id` joins, entity identity
+collisions, and REAPr node/edge label joins. It reports join coverage without
+merging labels or creating runtime events. It may take time and temporary disk
+space on the 44.4M-row event table. It streams row batches, reports schema, operation and
 node-ID-prefix distributions, checks endpoint/index/timestamp/event-ID shape,
 and optionally checks global event UUID uniqueness with a temporary on-disk
 SQLite index. It does not modify source data, infer entity types, import events,
@@ -83,16 +92,29 @@ Example:
 
 ```bash
 source .venv/bin/activate
-python -m pip install 'pyarrow>=18'
+python -m pip install 'pyarrow>=18' 'duckdb>=1.2'
 python scripts/audit_theia_e3_parquet.py \
   --source ~/sentinel-data/external/THEIA_E3 \
   --check-unique-event-ids \
   --output ~/sentinel-data/external/THEIA_E3-audit.json
 ```
 
-Run this against the extracted Parquet directory. A successful structural
-audit is only the first gate; it does not certify runtime mapping or model
+Run this against the extracted Parquet directory. A successful structural audit is only the first gate; it does not certify runtime mapping or model
 training readiness.
+
+Run the complete entity/label relationship audit after the structural preflight:
+
+```bash
+python scripts/audit_theia_e3_relations.py \\
+  --source ~/sentinel-data/external/THEIA_E3 \\
+  --memory-limit 4GB --threads 4 \\
+  --output ~/sentinel-data/external/THEIA_E3-relations-audit.json
+```
+
+The relationship audit is read-only. It can be resource-intensive because it
+joins both endpoints for all events and checks REAPr annotations against the
+event/entity UUIDs. Its `mapping_status` is a structural join result, not a
+claim that all operation semantics or labels are valid.
 
 ## Recommendation for Sentinel
 
