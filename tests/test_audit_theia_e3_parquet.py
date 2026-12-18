@@ -63,3 +63,18 @@ def test_audit_reports_missing_required_columns(tmp_path):
         "src_index_id", "operation", "dst_node", "dst_index_id",
         "event_uuid", "timestamp_rec",
     })
+
+
+def test_directory_audit_selects_event_table_not_companion_tables(tmp_path):
+    event_table = tmp_path / "event_table.parquet"
+    _write_parquet(event_table)
+    # The node table intentionally has a different schema.
+    pq.write_table(pa.table({"node_id": ["proc_1"], "name": ["init"]}),
+                   tmp_path / "process_node_table.parquet")
+
+    result = audit(tmp_path, batch_size=1, check_unique_ids=True)
+
+    assert result["schema_compatible"] is True
+    assert result["structurally_valid"] is True
+    assert result["row_count"] == 2
+    assert [item["path"].rsplit("/", 1)[-1] for item in result["files"]] == ["event_table.parquet"]
