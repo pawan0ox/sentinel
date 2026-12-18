@@ -78,3 +78,27 @@ def test_directory_audit_selects_event_table_not_companion_tables(tmp_path):
     assert result["structurally_valid"] is True
     assert result["row_count"] == 2
     assert [item["path"].rsplit("/", 1)[-1] for item in result["files"]] == ["event_table.parquet"]
+
+
+
+def test_identifier_prefix_buckets_do_not_emit_raw_opaque_hashes(tmp_path):
+    source = tmp_path / "hashes.parquet"
+    hashes = ["a" * 64, "b" * 64]
+    table = pa.table({
+        "src_node": hashes,
+        "src_index_id": pa.array([1, 2], type=pa.int64()),
+        "operation": ["EVENT_READ", "EVENT_WRITE"],
+        "dst_node": hashes,
+        "dst_index_id": pa.array([2, 1], type=pa.int64()),
+        "event_uuid": ["event-1", "event-2"],
+        "timestamp_rec": pa.array([
+            int(datetime(2026, 3, 16, tzinfo=timezone.utc).timestamp()) * 1_000_000_000 + 1,
+            int(datetime(2026, 3, 16, tzinfo=timezone.utc).timestamp()) * 1_000_000_000 + 2,
+        ], type=pa.int64()),
+    })
+    pq.write_table(table, source)
+
+    result = audit(source, batch_size=1, check_unique_ids=False)
+
+    assert result["source_node_prefixes"] == {"64-char-hex": 2}
+    assert result["destination_node_prefixes"] == {"64-char-hex": 2}
