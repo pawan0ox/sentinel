@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from sentinel.api import create_app
+from sentinel.api import presentation
 from sentinel.config import SentinelConfig
 from sentinel.runtime import SentinelRuntime
 from sentinel.schema import EventType
@@ -77,3 +78,18 @@ def test_read_only_mode_without_runtime(tmp_path, rt):
     assert c.post("/api/incidents/x/transition", json={"to": "resolved", "actor": "a", "reason": "abc"},
                   headers={"X-Sentinel-Token": "t"}).status_code == 409
     assert c.get("/api/context/process/1").status_code == 409
+
+
+def test_status_projection_exposes_only_process_identity_generation(rt):
+    stored = rt.status()
+    stored["process_telemetry"] = {
+        "registry": {
+            "continuity_generation": 7,
+            "processes": [{"pid": 123, "cmdline": "private"}],
+            "host_path": "/private/host/path",
+        },
+    }
+    projected = presentation.status(stored)
+    assert projected["process_telemetry"] == {"registry": {"continuity_generation": 7}}
+    assert "processes" not in projected["process_telemetry"]["registry"]
+    assert "host_path" not in projected["process_telemetry"]["registry"]
