@@ -105,9 +105,9 @@ training readiness.
 Run the complete entity/label relationship audit after the structural preflight:
 
 ```bash
-python scripts/audit_theia_e3_relations.py \\
-  --source ~/sentinel-data/external/THEIA_E3 \\
-  --memory-limit 4GB --threads 4 \\
+python scripts/audit_theia_e3_relations.py \
+  --source ~/sentinel-data/external/THEIA_E3 \
+  --memory-limit 4GB --threads 4 \
   --output ~/sentinel-data/external/THEIA_E3-relations-audit.json
 ```
 
