@@ -48,7 +48,7 @@ REAPr label Parquet files. It does not place data inside the Git repository.
 Check that the files arrived:
 
 ```bash
-find ~/sentinel-data/external/THEIA_E3 -maxdepth 2 -type f -printf '%f (%s bytes)\\n'
+find ~/sentinel-data/external/THEIA_E3 -maxdepth 2 -type f -printf '%f (%s bytes)\n'
 du -sh ~/sentinel-data/external/THEIA_E3
 ```
 
