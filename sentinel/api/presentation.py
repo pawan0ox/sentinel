@@ -49,6 +49,13 @@ def graph(value: dict | None) -> dict | None:
 
 def status(stored: dict) -> dict:
     result = pick(stored, "started_at running stale loops loop_errors last_loop_ms delivery shutdown normalizer fabric context policy")
+    # Expose only the process identity generation required by the synthetic demo client.
+    # The full registry snapshot can contain host-specific process details and must stay private.
+    process_telemetry = stored.get("process_telemetry") or {}
+    registry = process_telemetry.get("registry") or {}
+    result["process_telemetry"] = {
+        "registry": pick(registry, "continuity_generation"),
+    }
     # Expose bounded TPAD worker/recorder counters without host paths or error strings.
     tpad = stored.get("tpad", {})
     result["tpad"] = pick(tpad, "events_enqueued queue_dropped events_processed processing_errors shutdown_discarded queue_depth queue_capacity worker_running")
