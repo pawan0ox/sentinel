@@ -182,12 +182,21 @@ def audit(root: Path, memory_limit: str = "4GB", threads: int = 4) -> dict[str, 
             ORDER BY rows DESC, attack_chain, edge_uuid LIMIT 25"""),
     }
 
+    # Fail closed: a PASS means endpoint identity joins and both REAPr
+    # relationship channels are structurally unambiguous. It still does not
+    # establish operation semantics, label quality, or training eligibility.
     report["mapping_status"] = "PASS" if (
         report["entity_identity"]["duplicate_hash_ids"] == 0
         and report["entity_identity"]["duplicate_index_ids"] == 0
+        and report["entity_identity"]["duplicate_node_uuids_case_insensitive"] == 0
+        and report["entity_identity"]["null_or_empty_identity_rows"] == 0
         and report["event_endpoint_mapping"]["unmatched_hash_ids"] == 0
+        and report["event_endpoint_mapping"]["ambiguous_hash_ids"] == 0
         and report["event_endpoint_mapping"]["index_id_mismatches"] == 0
+        and report["reapr_node_labels"]["unmatched_entity_uuids_case_insensitive"] == 0
+        and report["reapr_node_labels"]["ambiguous_entity_uuids_case_insensitive"] == 0
         and report["reapr_edge_labels"]["unmatched_event_uuids_case_insensitive"] == 0
+        and report["reapr_edge_labels"]["unmatched_vertex_uuids_case_insensitive"] == 0
     ) else "REQUIRES_REVIEW"
     report["training_eligibility"] = "NOT_ESTABLISHED"
     con.close()
