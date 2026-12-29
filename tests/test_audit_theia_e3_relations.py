@@ -77,6 +77,11 @@ def create_dataset(root, *, unmatched_edge=False, unmatched_node=False,
             ("chain-1", "node-n1", "contaminated", edge_uuid)
         )
 
+    elif duplicate_type == "incomplete":
+        edge_rows.append(
+            ("chain-1", None, "attack", edge_uuid)
+        )
+
     pq.write_table(
         pa.table({
             "attack_chain": [r[0] for r in edge_rows],
@@ -138,3 +143,13 @@ def test_conflicting_duplicate_annotation_is_reported(tmp_path):
     assert result["reapr_edge_labels"]["duplicate_chain_edge_pairs"] == 1
     assert duplicate["distinct_vertices"] == 2
     assert duplicate["distinct_vertex_labels"] == 2
+
+
+
+def test_incomplete_duplicate_annotation_requires_review(tmp_path):
+    create_dataset(tmp_path, duplicate_type="incomplete")
+
+    result = audit(tmp_path)
+
+    assert result["mapping_status"] == "REQUIRES_REVIEW"
+    assert result["reapr_edge_labels"]["incomplete_duplicate_chain_edge_pairs"] == 1
