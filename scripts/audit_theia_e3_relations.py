@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """Read-only full-table identity and REAPr label audit for THEIA E3.
 
@@ -446,8 +445,24 @@ def audit(
                 GROUP BY 1, 2
                 HAVING COUNT(*) > 1
                    AND (
-                       COUNT(DISTINCT UPPER(vertex_uuid)) > 1
-                       OR COUNT(DISTINCT vertex_label) > 1
+                       COUNT(DISTINCT COALESCE(UPPER(vertex_uuid), '<NULL>')) > 1
+                       OR COUNT(DISTINCT COALESCE(vertex_label, '<NULL>')) > 1
+                   )
+            )
+        """),
+
+        "incomplete_duplicate_chain_edge_pairs": one("""
+            SELECT COUNT(*)
+            FROM (
+                SELECT
+                    attack_chain,
+                    UPPER(edge_uuid)
+                FROM edge_labels
+                GROUP BY 1, 2
+                HAVING COUNT(*) > 1
+                   AND (
+                       COUNT(vertex_uuid) < COUNT(*)
+                       OR COUNT(vertex_label) < COUNT(*)
                    )
             )
         """),
@@ -550,6 +565,9 @@ def audit(
         ] == 0
         and report["reapr_edge_labels"][
             "conflicting_duplicate_chain_edge_pairs"
+        ] == 0
+        and report["reapr_edge_labels"][
+            "incomplete_duplicate_chain_edge_pairs"
         ] == 0
     ) else "REQUIRES_REVIEW"
 
