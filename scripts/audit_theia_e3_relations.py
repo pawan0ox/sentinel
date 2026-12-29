@@ -430,6 +430,8 @@ def audit(
                 FROM edge_labels
                 GROUP BY 1, 2
                 HAVING COUNT(*) > 1
+                   AND COUNT(vertex_uuid) = COUNT(*)
+                   AND COUNT(vertex_label) = COUNT(*)
                    AND COUNT(DISTINCT UPPER(vertex_uuid)) = 1
                    AND COUNT(DISTINCT vertex_label) = 1
             )
